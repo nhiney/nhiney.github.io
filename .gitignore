@@ -74,3 +74,4 @@ portfolio/scripts/encrypt-vault.mjs
 
 # Design-tool cache
 .impeccable/
+portfolio/.private-routes/
