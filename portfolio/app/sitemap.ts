@@ -5,6 +5,9 @@ import { LIBRARY_BOOKS } from "@/data/books";
 
 export const dynamic = "force-static";
 
+// trailingSlash is on: list the final URLs, not ones that 301 to them.
+const slash = (url: string) => (url.endsWith("/") ? url : `${url}/`);
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_CONFIG.url;
   const now = new Date();
@@ -46,5 +49,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/privacy`, lastModified: now, changeFrequency: "yearly" as const, priority: 0.2 },
   ];
 
-  return [...staticUrls, ...projectUrls, ...blogUrls, ...bookUrls];
+  return [...staticUrls, ...projectUrls, ...blogUrls, ...bookUrls].map((entry) => ({ ...entry, url: slash(entry.url) }));
 }

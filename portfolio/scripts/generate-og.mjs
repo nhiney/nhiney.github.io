@@ -125,16 +125,13 @@ const PAGE_CARDS = [
   {
     slug: "resume",
     label: "CV",
-    title: "A technical BA profile built from engineering practice",
-    subtitle: "CV snapshot",
+    title: "Product Owner CV",
+    subtitle: "CV · Product Owner",
     description:
-      "Education, projects, and strengths at the intersection of requirements, backend systems, secure databases, and product thinking.",
-    chips: ["Business Analysis", "Backend", "Database Design", "Agile"],
-    footer: "CV · Projects · Technical BA",
-    statLabel: "Path",
-    statValue: "CS",
+      "Product discovery, user stories, backlog and sprint delivery — the experience and projects behind my work as a Product Owner.",
+    chips: ["Product discovery", "User stories", "Backlog", "Agile / Scrum"],
+    footer: "CV · Projects · Product Owner",
     accent: PALETTE.blue,
-    accentAlt: PALETTE.cyan,
   },
   {
     slug: "portfolio",

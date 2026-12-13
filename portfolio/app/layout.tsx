@@ -99,14 +99,13 @@ const jsonLd = {
       "@type": "Person",
       "@id": `${BASE}/#person`,
       name: SITE_CONFIG.fullName,
-      alternateName: ["Yen Nhi", "Nhi Yen", "Nguyễn Thị Yến Nhi"],
+      alternateName: ["Nguyen Thi Yen Nhi", "Yến Nhi", "Yen Nhi", "Nhi Yen"],
+      givenName: "Yến Nhi",
+      familyName: "Nguyễn",
       url: BASE,
-      image: {
-        "@type": "ImageObject",
-        url: SITE_CONFIG.ogImages.home,
-        width: 1200,
-        height: 630,
-      },
+      // A real photo, not the social card: this is what an entity panel shows.
+      image: `${BASE}/avatar.jpg`,
+      worksFor: { "@type": "Organization", name: "Bonbon Mobility" },
       jobTitle: "Product Owner",
       description: SITE_CONFIG.description,
       email: `mailto:${SITE_CONFIG.links.email}`,
@@ -121,16 +120,16 @@ const jsonLd = {
         sameAs: "https://huit.edu.vn",
       },
       knowsAbout: [
-        "Business Analysis",
-        "Requirements Analysis",
+        "Product Ownership",
+        "Product Backlog Management",
         "User Story Writing",
-        "BPMN 2.0",
-        "System Analysis",
-        "Agile Project Management",
+        "Product Discovery",
+        "Sprint Planning",
+        "Agile / Scrum",
+        "Requirements Analysis",
         "Stakeholder Communication",
+        "BPMN 2.0",
         "Product Documentation",
-        "REST API Design",
-        "Data Analysis",
       ],
       hasCredential: [
         { "@type": "EducationalOccupationalCredential", name: "Google Business Intelligence Professional Certificate" },
@@ -190,7 +189,7 @@ export const metadata: Metadata = {
   applicationName: SITE_CONFIG.fullName,
   title: {
     default: SITE_CONFIG.title,        // shown on homepage
-    template: `%s · Yen Nhi`,         // "Projects · Yen Nhi" — short & brandable
+    template: `%s · Yến Nhi`,         // "Blog · Yến Nhi" — short & brandable
   },
   description: SITE_CONFIG.description,
   keywords: SITE_CONFIG.keywords,
@@ -200,7 +199,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Yen Nhi",
+    title: "Yến Nhi",
     statusBarStyle: "default",
   },
   metadataBase: new URL(SITE_CONFIG.url),
@@ -213,6 +212,7 @@ export const metadata: Metadata = {
     url: SITE_CONFIG.url,
     siteName: `${SITE_CONFIG.fullName} Portfolio`,
     locale: "en_US",
+    alternateLocale: ["vi_VN"],
     type: "profile",                   // "profile" beats "website" for personal pages
     images: [
       {

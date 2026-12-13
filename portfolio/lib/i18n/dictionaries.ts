@@ -227,7 +227,7 @@ export const dictionaries = {
     home: {
       hero: {
         title_prefix: "Hi, I'm",
-        name: "Nguyen Thi Yen Nhi",
+        name: "Nguyễn Thị Yến Nhi",
         cta_secondary: "Fellowship VNNIC",
         tech_count_label: "core technologies mastered",
         shipped_prefix: "shipped",

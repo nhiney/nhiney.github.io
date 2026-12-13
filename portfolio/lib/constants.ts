@@ -1,24 +1,25 @@
 export const SITE_CONFIG = {
   name: "Yen Nhi",
-  fullName: "Nguyen Thi Yen Nhi",
+  // Diacritics are how Vietnamese searchers type the name; the ASCII form
+  // lives in the description and in Person.alternateName.
+  fullName: "Nguyễn Thị Yến Nhi",
   // ≤60 chars — primary keyword first for Google ranking signal
-  title: "Nguyen Thi Yen Nhi — Product Owner",
+  title: "Nguyễn Thị Yến Nhi — Product Owner",
   // ≤155 chars — natural keyword density, action-oriented
-  description: "Product Owner in Ho Chi Minh City. I turn user needs into clear user stories and specs, then work with developers until the product ships.",
+  description: "Nguyen Thi Yen Nhi — Product Owner in Ho Chi Minh City. I turn user needs into clear user stories and specs, then ship them with the dev team.",
   // startup.id.vn is the live domain — GitHub Pages redirects to here
   url: "https://startup.id.vn",
   keywords: [
-    "Nguyen Thi Yen Nhi",
-    "Business Analyst Vietnam",
-    "Technical Business Analyst",
-    "Business Analyst Ho Chi Minh City",
-    "Business Analyst Intern",
-    "BPMN 2.0",
-    "User Stories",
-    "System Analysis",
-    "Requirements Analysis",
-    "Agile Business Analyst",
     "Nguyễn Thị Yến Nhi",
+    "Nguyen Thi Yen Nhi",
+    "Yến Nhi Product Owner",
+    "Product Owner Vietnam",
+    "Product Owner Ho Chi Minh City",
+    "Product Owner TP.HCM",
+    "User Stories",
+    "Product Backlog",
+    "Agile Scrum",
+    "Requirements Analysis",
   ],
   links: {
     github: "https://github.com/nhiney",
@@ -31,7 +32,7 @@ export const SITE_CONFIG = {
     // External deployment — there is no internal /mei-closet route
     "Mei Closet": "https://mei-closet.vercel.app",
   },
-  author: "Nguyen Thi Yen Nhi",
+  author: "Nguyễn Thị Yến Nhi",
   // Paste the token from Google Search Console → Settings → Ownership
   // verification → "HTML tag" (the content="..." value). Leave "" to omit.
   // Free, and required to get the site crawled fast + see search queries.
