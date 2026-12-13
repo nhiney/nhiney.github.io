@@ -156,7 +156,8 @@ const jsonLd = {
       name: `${SITE_CONFIG.fullName} — Product Owner Portfolio`,
       description: SITE_CONFIG.description,
       mainEntity: { "@id": `${BASE}/#person` },
-      dateModified: new Date().toISOString().split("T")[0],
+      // Google wants a full datetime with a timezone; a bare date is flagged.
+      dateModified: new Date().toISOString(),
     },
 
     // ── WebSite ───────────────────────────────────────────────────────

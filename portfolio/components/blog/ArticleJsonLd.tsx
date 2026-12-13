@@ -30,6 +30,9 @@ export function ArticleJsonLd({ slug, title, description, date, tags, image, lan
   // Google caps the headline it will use at ~110 characters.
   const headline = title.length > 110 ? `${title.slice(0, 107)}…` : title;
 
+  // Front-matter dates are bare "YYYY-MM-DD"; Google flags dates without a timezone.
+  const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00+07:00` : date;
+
   const data = {
     "@context": "https://schema.org",
     "@graph": [
@@ -40,8 +43,8 @@ export function ArticleJsonLd({ slug, title, description, date, tags, image, lan
         url,
         headline,
         description,
-        datePublished: date,
-        dateModified: date,
+        datePublished: isoDate,
+        dateModified: isoDate,
         inLanguage: lang,
         image: [image],
         author: {
