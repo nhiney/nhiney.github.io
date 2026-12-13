@@ -219,7 +219,7 @@ export const dictionaries = {
       visit_store_hint: "My secondhand & handmade knitwear marketplace",
       view_cv: "View CV",
       based_in: "Ho Chi Minh City, Vietnam",
-      available: "Open to Business Analyst opportunities",
+      available: "Open to Product Owner opportunities",
       back_to_top: "Back to top",
       rights: "All rights reserved.",
       built_with: "Designed & built with Next.js",
@@ -689,7 +689,7 @@ export const dictionaries = {
       },
       portfolio: {
         hero: {
-          status: "Currently at Bonbon Mobility · 2026",
+          status: "Product Owner · 2026",
           headline_pre: "Turning user needs into",
           headline_acc1: "meaningful digital",
           headline_mid: "experiences.",
@@ -825,7 +825,7 @@ export const dictionaries = {
         contact: {
           eyebrow: "Contact",
           heading: "Let's build something useful together.",
-          desc: "I'm open to Business Analyst and Product Owner opportunities, collaborations, and projects that help me keep learning, growing, and creating real value for users.",
+          desc: "I'm open to Product Owner opportunities, collaborations, and projects that help me keep learning, growing, and creating real value for users.",
           cta: "Get in Touch",
           github: "GitHub",
           linkedin: "LinkedIn",
@@ -901,7 +901,7 @@ export const dictionaries = {
         hero: {
           badge: "Credentials",
           title: "Resume",
-          description: "My Business Analyst profile in a single document — requirements analysis, user stories, system flows, and product delivery.",
+          description: "My Product Owner profile in a single document — requirements analysis, user stories, system flows, and product delivery.",
           download: "Download PDF",
           open_tab: "Open in new tab",
         },
@@ -938,7 +938,7 @@ export const dictionaries = {
           title: "Let's talk",
           description: "If my work fits a role, collaboration, or project you have in mind, reach me through the direct contact channels below.",
         },
-        interest_projects: "Project, collaboration, and Business Analyst opportunities are welcome.",
+        interest_projects: "Project, collaboration, and Product Owner opportunities are welcome.",
         interest_articles: "Questions about portfolio projects, system analysis, backend work, or certificates are welcome too.",
         cta_email: "Email me",
         cta_linkedin: "LinkedIn",
@@ -1167,7 +1167,7 @@ export const dictionaries = {
       visit_store_hint: "Cửa hàng thời trang secondhand & đồ len thủ công của mình",
       view_cv: "Xem CV",
       based_in: "TP. Hồ Chí Minh, Việt Nam",
-      available: "Sẵn sàng cho cơ hội Business Analyst",
+      available: "Sẵn sàng cho cơ hội Product Owner",
       back_to_top: "Về đầu trang",
       rights: "Bảo lưu mọi quyền.",
       built_with: "Thiết kế & phát triển bằng Next.js",
@@ -1637,7 +1637,7 @@ export const dictionaries = {
       },
       portfolio: {
         hero: {
-          status: "Hiện làm tại Bonbon Mobility · 2026",
+          status: "Product Owner · 2026",
           headline_pre: "Biến nhu cầu người dùng thành những",
           headline_acc1: "trải nghiệm số",
           headline_mid: "có giá trị.",
@@ -1773,7 +1773,7 @@ export const dictionaries = {
         contact: {
           eyebrow: "Liên hệ",
           heading: "Hãy cùng tạo ra những sản phẩm hữu ích.",
-          desc: "Mình luôn sẵn sàng cho các cơ hội Business Analyst, Product Owner, hợp tác và những dự án giúp mình tiếp tục học hỏi, phát triển và tạo ra giá trị thực tế cho người dùng.",
+          desc: "Mình luôn sẵn sàng cho các cơ hội Product Owner, hợp tác và những dự án giúp mình tiếp tục học hỏi, phát triển và tạo ra giá trị thực tế cho người dùng.",
           cta: "Liên hệ ngay",
           github: "GitHub",
           linkedin: "LinkedIn",
@@ -1886,7 +1886,7 @@ export const dictionaries = {
           title: "Cùng trao đổi nhé",
           description: "Nếu hồ sơ của mình phù hợp với vị trí, cơ hội hợp tác hoặc dự án bạn đang nghĩ tới, hãy liên hệ qua các kênh bên dưới.",
         },
-        interest_projects: "Mình sẵn sàng trao đổi về dự án, hợp tác và cơ hội Business Analyst.",
+        interest_projects: "Mình sẵn sàng trao đổi về dự án, hợp tác và cơ hội Product Owner.",
         interest_articles: "Bạn cũng có thể hỏi về portfolio, phân tích hệ thống, backend hoặc chứng chỉ.",
         cta_email: "Gửi email",
         cta_linkedin: "LinkedIn",

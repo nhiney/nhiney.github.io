@@ -6,7 +6,7 @@ export const SITE_CONFIG = {
   // ≤60 chars — primary keyword first for Google ranking signal
   title: "Nguyễn Thị Yến Nhi — Product Owner",
   // ≤155 chars — natural keyword density, action-oriented
-  description: "Nguyen Thi Yen Nhi — Product Owner in Ho Chi Minh City. I turn user needs into clear user stories and specs, then ship them with the dev team.",
+  description: "Nguyen Thi Yen Nhi — Product Owner in Ho Chi Minh City. Led a 4-person team to ship a healthcare booking app, from user research and specs to sprint delivery.",
   // startup.id.vn is the live domain — GitHub Pages redirects to here
   url: "https://startup.id.vn",
   keywords: [

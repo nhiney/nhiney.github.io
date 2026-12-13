@@ -105,7 +105,6 @@ const jsonLd = {
       url: BASE,
       // A real photo, not the social card: this is what an entity panel shows.
       image: `${BASE}/avatar.jpg`,
-      worksFor: { "@type": "Organization", name: "Bonbon Mobility" },
       jobTitle: "Product Owner",
       description: SITE_CONFIG.description,
       email: `mailto:${SITE_CONFIG.links.email}`,
@@ -165,7 +164,9 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": `${BASE}/#website`,
       url: BASE,
+      // Google builds the site name in results from this; without it it guessed "Startup".
       name: SITE_CONFIG.fullName,
+      alternateName: ["Yến Nhi — Product Owner", "Nguyen Thi Yen Nhi"],
       description: SITE_CONFIG.description,
       author: { "@id": `${BASE}/#person` },
       potentialAction: {
@@ -211,7 +212,7 @@ export const metadata: Metadata = {
     title: SITE_CONFIG.title,
     description: SITE_CONFIG.description,
     url: SITE_CONFIG.url,
-    siteName: `${SITE_CONFIG.fullName} Portfolio`,
+    siteName: SITE_CONFIG.fullName,
     locale: "en_US",
     alternateLocale: ["vi_VN"],
     type: "profile",                   // "profile" beats "website" for personal pages

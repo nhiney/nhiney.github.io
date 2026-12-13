@@ -396,7 +396,6 @@ export function ContactSection() {
 
         <div className={cn(styles.caption, "mt-24 mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between")}>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
-            <span className="text-[color:var(--ink)]">{ui.available}</span>
             <span>{ui.location}</span>
             <span>{ui.localTime} <LocalClock /></span>
           </div>
