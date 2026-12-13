@@ -80,7 +80,12 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
   // client-side language switching, so expose it as an alternate locale instead
   // of leading static metadata with Vietnamese copy.
   const title = post.title;
-  const description = post.description;
+  // Search results cut titles past ~60 chars and descriptions past ~160. Keep
+  // the head of a "Title — subtitle" pair, drop the site suffix when the title
+  // alone is already long, and clamp the description on a word boundary.
+  const searchTitle = title.split(" — ")[0];
+  const pageTitle = searchTitle.length > 55 ? { absolute: searchTitle } : searchTitle;
+  const description = clampOnWord(post.description ?? "", 155);
   const hasVi = Boolean(post.i18n?.vi);
 
   const keywords = Array.from(
@@ -95,7 +100,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     : `${SITE_CONFIG.url}/og/blog/${slug}.png`;
 
   return {
-    title,
+    title: pageTitle,
     description,
     keywords,
     alternates: {
@@ -128,6 +133,13 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
       images: [{ url: ogImage, alt: title }],
     },
   };
+}
+
+function clampOnWord(text: string, max: number) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:—-]+$/, "")}…`;
 }
 
 export default async function BlogPostPage({ params }: PostPageProps) {
