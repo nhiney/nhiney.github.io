@@ -1605,9 +1605,9 @@ body.site-text-palette .text-gradient {
   border-radius: 0 2px 2px 0;
   background: linear-gradient(
     90deg,
-    hsl(244 80% 62% / 0.12),
-    hsl(256 85% 64% / 0.4),
-    hsl(270 85% 66% / 0.65)
+    hsl(285 70% 60% / 0.15),
+    hsl(210 80% 58% / 0.35),
+    hsl(160 70% 50% / 0.55)
   );
 }
 

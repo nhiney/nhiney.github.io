@@ -1,4 +1,4 @@
-// ─── English CV content (extracted from public/cv.pdf) ───────────────────────
+// ─── English CV content (extracted from public/NguyenThiYenNhi_ProductOwner_CV.pdf) ───────────────────────
 
 import type { CVData } from "./cv-types";
 
@@ -8,42 +8,92 @@ export const CV_EN: CVData = {
     phone: "(+84) 326-583-876",
     email: "nhiyen.engineer@gmail.com",
     github:   { handle: "nhiney",      url: "https://github.com/nhiney"        },
-    linkedin: { handle: "nhi-yen-0906", url: "https://linkedin.com/in/nhi-yen-0906" },
+    linkedin: { handle: "nhi-yen", url: "https://www.linkedin.com/in/nhi-yen/" },
   },
   summary: [
-    "Third-year IT student (GPA 3.34/4.0, expected 2027) with a product mindset — experienced in identifying user pain points, defining requirements, and guiding technical teams to ship solutions.",
-    "Led mobile app development end-to-end: from user research and Figma wireframing to sprint coordination and real-device validation, across a 4-member academic team.",
-    "Completed Google Project Management Professional Certificate; applied Agile task decomposition and sprint tracking in academic projects.",
-    "Leverages AI tools (Claude, ChatGPT, Cursor, Whimsical) to accelerate product documentation, prototyping, and workflow design across academic assignments.",
+    "IT student (GPA 3.4/4.0) with a product mindset, interested in understanding user needs, translating ideas into product requirements, and working with teammates to build practical software solutions.",
+    "Hands-on experience through academic projects in user research, requirements analysis, Figma wireframing, and software testing, with an understanding of both product and technical development.",
+    "Completed the Google Project Management Professional Certificate and applied Agile practices to organize tasks and track project progress.",
+    "Familiar with AI tools such as ChatGPT, Claude, Cursor, and Whimsical for brainstorming, documentation, and UI prototyping.",
   ],
   skills: [
-    { category: "Product & Design",     items: "Figma (wireframing, user flow), Whimsical, User Research, Requirement Analysis, User Story Writing" },
-    { category: "Project Management",   items: "Agile/Scrum, Sprint Planning, Task Decomposition, Stakeholder Communication" },
-    { category: "Technical Literacy",   items: "Flutter/Dart, .NET MVC (C#), Python, Firebase, SQL Server, Git/GitHub, REST APIs" },
-    { category: "AI & Data",            items: "Prompt Engineering, AI Workflow Design, SQL (data queries), ChatGPT, Claude, Cursor" },
-    { category: "Soft Skills",          items: "Team Leadership, Critical Thinking, Structured Communication, Problem-Solving" },
+    { category: "Business Analysis & Design", items: "Requirements Analysis, User Stories, Business Rules, User Flows, Use Cases, Wireframing (Figma), Whimsical" },
+    { category: "Project Management",         items: "Agile/Scrum, Sprint Planning, Task Breakdown, Task Tracking, Team Communication" },
+    { category: "Testing",                    items: "Test Case Writing, Manual Testing, Functional Testing, User Feedback" },
+    { category: "Technical Skills",           items: "SQL/SQL Server, REST APIs, JSON, Firebase, Git/GitHub, Flutter/Dart, .NET MVC (C#), Python" },
+    { category: "AI Tools & Soft Skills",     items: "ChatGPT, Claude, Cursor, Teamwork, Communication, Critical Thinking, Problem-Solving" },
   ],
   projects: [
     {
-      title:  "Smart Medical Booking App",
-      role:   "Team Lead & Core Developer",
-      period: "Feb 2026 – Present",
+      title:  "Smart-Logi – AI-Assisted Customs Declaration Platform",
+      role:   "BA & Developer",
+      period: "Aug 2026 – Present",
       status: { label: "In progress", tone: "ongoing" },
       problem:
-        "Built a medical appointment booking app with real-time conflict prevention, voice-assisted access for elderly users, and a more intuitive hospital search experience.",
+        "Customs staff manually entered data from invoices, packing lists, and bills of lading into customs declarations. Checking information across documents took time and could lead to errors.",
       contributions: [
-        "Researched user needs and designed wireframes in Figma to improve the booking flow",
-        "Proposed a voice-assisted feature to make the app easier to use for elderly users",
-        "Defined 3 user groups — Patient, Doctor, and Admin — to design role-appropriate flows for each",
-        "Designed a scheduling conflict check using Firebase Transactions to reduce double-bookings",
-        "Coordinated a 4-member team, split tasks by sprint, and tracked progress throughout",
-        "Executed 100+ manual test scenarios on real devices to validate app stability",
+        "Prepared interview questions for freight forwarders and customs brokers to understand their workflows, document handling, and customs declaration process",
+        "Documented system requirements in an SRS and created BPMN diagrams, user flows, and an ERD to describe business processes, system behavior, and data relationships",
+        "Defined user roles and access rules based on how forwarding agencies work, including staff responsible for preparing and reviewing declarations",
+        "Tested AI document extraction using 12 real documents from 6 shipments and checked extracted data across documents to identify inconsistencies",
+        "Contributed to frontend and backend development and performed role-based testing",
       ],
       results: [
-        "Reduced double-booking incidents during appointment scheduling",
-        "More accessible experience for elderly and less tech-savvy users",
-        "More intuitive hospital search and selection for users",
-        "App tested across multiple real devices before release",
+        "99.5% accuracy on header fields and 100% on line items in the evaluated sample (12 documents, 6 shipments)",
+        "2 access-control issues found through role-based testing",
+        "Requirements documented in an SRS with BPMN diagrams, user flows, and an ERD",
+      ],
+      tech: "TypeScript · NestJS · Next.js · PostgreSQL",
+      techPills: ["TypeScript", "NestJS", "Next.js", "PostgreSQL", "SRS", "BPMN", "ERD"],
+      cover: "/projects/smartlogi-portal.webp",
+      gallery: [
+        { src: "/projects/smartlogi-portal.webp", caption: "Portal preview" },
+      ],
+    },
+    {
+      title:  "StravaOps – Sports Club Operations Platform",
+      role:   "Product Owner & Developer",
+      period: "Apr 2026 – Sep 2026",
+      status: { label: "Completed", tone: "shipped" },
+      problem:
+        "Sports clubs manually collect activity data, calculate weekly scores, and prepare reports. StravaOps helps reduce this work through automatic activity tracking and flexible scoring rules.",
+      contributions: [
+        "Analyzed the workflow of a running club and created user flows for members and admins, covering activity tracking, weekly scoring, leaderboards, and reports",
+        "Defined scoring rules for 4 sport groups, including weekly targets, penalties, and special cases",
+        "Made the scoring rules configurable so other clubs could use the system with their own requirements",
+        "Built automatic Strava activity syncing and contributed to scoring, leaderboard, and penalty features",
+      ],
+      results: [
+        "Less manual data collection and fewer weekly calculations for club admins",
+        "Scoring rules for 4 sport groups, configurable per club",
+        "Activities synced automatically from Strava",
+      ],
+      tech: "Next.js · TypeScript · PostgreSQL · Strava OAuth/API",
+      techPills: ["Next.js", "TypeScript", "PostgreSQL", "Strava OAuth/API"],
+      cover: "/projects/stravaops-rules.webp",
+      gallery: [
+        { src: "/projects/stravaops-rules.webp", caption: "Scoring rules" },
+      ],
+    },
+    {
+      title:  "ICare – Medical Appointment Booking App",
+      role:   "Product Owner & Lead Developer",
+      period: "Feb 2026 – Jun 2026",
+      status: { label: "Completed", tone: "shipped" },
+      problem:
+        "Older patients and people unfamiliar with technology may find online appointment booking difficult. ICare aims to make booking easier while preventing overlapping appointments.",
+      contributions: [
+        "Collected user feedback through surveys and designed Figma wireframes, focusing on simple booking steps",
+        "Developed a voice-assisted booking feature to make the app easier to use for older patients",
+        "Defined booking rules to prevent overlapping appointments and access permissions for 3 roles: Patient, Doctor, and Admin",
+        "Worked with a 4-member team to clarify requirements, divide development tasks, and build the mobile app",
+        "Prepared test cases and tested main booking flows and error cases on real devices",
+      ],
+      results: [
+        "Booking rules that prevent overlapping appointments",
+        "Voice-assisted booking for older patients",
+        "Separate flows and permissions for Patient, Doctor, and Admin",
+        "Main booking flows and error cases tested on real devices",
       ],
       tech: "Flutter · Dart · Firebase · Firestore · Figma · Google Maps API",
       techPills: ["Flutter", "Dart", "Firebase", "Firestore", "Figma", "Google Maps API"],
@@ -151,7 +201,7 @@ export const CV_EN: CVData = {
       school:   "Ho Chi Minh City University of Industry and Trade",
       location: "Ho Chi Minh City, Vietnam",
       degree:   "Bachelor of Information Technology",
-      gpa:      "3.34 / 4.0",
+      gpa:      "3.4 / 4.0",
       expected: "2027",
       notes: [
         "Consistently appointed as team lead in academic projects; coordinated cross-functional delivery across design, development, and QA phases.",
@@ -161,13 +211,15 @@ export const CV_EN: CVData = {
   certifications: [
     {
       title:  "Google Professional Certificates",
-      period: "Apr – May 2026",
+      period: "Apr – Nov 2026",
       source: "Coursera",
       items: [
-        { label: "Project Management",      description: "Agile methodologies, project lifecycle, stakeholder management, team collaboration." },
-        { label: "AI Professional",         description: "Applied AI tools and prompt engineering to accelerate workflows across multiple academic assignments." },
-        { label: "AI Essentials",           description: "Prompt engineering, AI tools in professional workflows, responsible AI usage." },
-        { label: "IT Automation with Python", description: "Python scripting, Git, system administration, cloud technologies." },
+        { label: "Business Intelligence",      description: "Gathering BI requirements from stakeholders, data modeling and ETL pipelines, data warehousing, SQL, and designing dashboards and reports that support business decisions." },
+        { label: "Project Management",         description: "Project planning, Agile/Scrum methodologies, project lifecycle, task management, stakeholder communication, and team collaboration." },
+        { label: "Google UX Design",           description: "User research, understanding user needs, creating wireframes and prototypes in Figma, usability testing, and the UX design process." },
+        { label: "AI Professional",            description: "Applying AI tools and prompt engineering to support research, documentation, content creation, and everyday work tasks." },
+        { label: "AI Essentials",              description: "AI fundamentals, writing effective prompts, using generative AI tools, understanding AI limitations, and responsible AI use." },
+        { label: "IT Automation with Python",  description: "Python scripting, task automation, Git and GitHub, troubleshooting, basic system administration, and cloud computing concepts." },
       ],
     },
   ],

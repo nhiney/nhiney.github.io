@@ -2,9 +2,9 @@ export const SITE_CONFIG = {
   name: "Yen Nhi",
   fullName: "Nguyen Thi Yen Nhi",
   // ≤60 chars — primary keyword first for Google ranking signal
-  title: "Nguyen Thi Yen Nhi — Business Analyst",
+  title: "Nguyen Thi Yen Nhi — Product Owner",
   // ≤155 chars — natural keyword density, action-oriented
-  description: "Business Analyst with a Computer Science background in Ho Chi Minh City. I turn business needs into user stories, system flows & specs. Open to BA roles.",
+  description: "Product Owner in Ho Chi Minh City. I turn user needs into clear user stories and specs, then work with developers until the product ships.",
   // startup.id.vn is the live domain — GitHub Pages redirects to here
   url: "https://startup.id.vn",
   keywords: [
@@ -22,7 +22,7 @@ export const SITE_CONFIG = {
   ],
   links: {
     github: "https://github.com/nhiney",
-    linkedin: "https://www.linkedin.com/in/nhi-yen-410b2a2b7/",
+    linkedin: "https://www.linkedin.com/in/nhi-yen/",
     email: "nhiyen.engineer@gmail.com",
     wakatime: "https://wakatime.com/@nhiney",
     portfolio: "https://startup.id.vn",
@@ -37,14 +37,14 @@ export const SITE_CONFIG = {
   // Free, and required to get the site crawled fast + see search queries.
   googleSiteVerification: "",
   ogImages: {
-    home:         "https://startup.id.vn/og/home.png",
-    blog:         "https://startup.id.vn/og/blog.png",
-    books:        "https://startup.id.vn/og/books.png",
-    projects:     "https://startup.id.vn/og/projects.png",
-    certificates: "https://startup.id.vn/og/certificates.png",
-    mindMap:      "https://startup.id.vn/og/mind-map.png",
-    resume:       "https://startup.id.vn/og/resume.png",
-    portfolio:    "https://startup.id.vn/og/portfolio.png",
+    home:         "https://startup.id.vn/og/home.png?v=2",
+    blog:         "https://startup.id.vn/og/blog.png?v=2",
+    books:        "https://startup.id.vn/og/books.png?v=2",
+    projects:     "https://startup.id.vn/og/projects.png?v=2",
+    certificates: "https://startup.id.vn/og/certificates.png?v=2",
+    mindMap:      "https://startup.id.vn/og/mind-map.png?v=2",
+    resume:       "https://startup.id.vn/og/resume.png?v=2",
+    portfolio:    "https://startup.id.vn/og/portfolio.png?v=2",
   },
 };
 

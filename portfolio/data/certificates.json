@@ -1,5 +1,47 @@
 [
   {
+    "id": "coursera-ZUOZWQN9FDY5",
+    "title": "Google Business Intelligence",
+    "issuer": "Google · Coursera",
+    "date": "Nov 13, 2026",
+    "category": "Data",
+    "description": "A 3-course professional certificate by Google on the day-to-day work of a BI professional: gathering requirements from stakeholders, data modeling and ETL pipelines, data warehouses and data marts with SQL, and building dashboards and reports in Tableau that help teams make business decisions.",
+    "description_vi": "Chứng chỉ chuyên môn gồm 3 khóa học do Google cung cấp về công việc thực tế của chuyên viên BI: thu thập yêu cầu từ các bên liên quan, mô hình hóa dữ liệu và xây dựng ETL pipeline, kho dữ liệu và data mart với SQL, thiết kế dashboard và báo cáo trên Tableau để hỗ trợ ra quyết định kinh doanh.",
+    "url": "https://www.coursera.org/account/accomplishments/specialization/certificate/ZUOZWQN9FDY5",
+    "verifyUrl": "https://coursera.org/verify/professional-cert/ZUOZWQN9FDY5",
+    "image": "/certificates/coursera-ZUOZWQN9FDY5.webp",
+    "courses": [
+      {
+        "title": "Foundations of Business Intelligence",
+        "title_vi": "Nền tảng Business Intelligence",
+        "image": "/certificates/courses/foundations-of-business-intelligence.webp",
+        "verifyUrl": "https://coursera.org/verify/CFHOWP9GQU5Z",
+        "date": "Sep 12, 2026"
+      },
+      {
+        "title": "The Path to Insights: Data Models and Pipelines",
+        "title_vi": "Con đường đến insight: Mô hình dữ liệu và Pipeline",
+        "image": "/certificates/courses/the-path-to-insights-data-models-and-pipelines.webp",
+        "verifyUrl": "https://coursera.org/verify/LT0U2429MGET",
+        "date": "Nov 13, 2026"
+      },
+      {
+        "title": "Decisions, Decisions: Dashboards and Reports",
+        "title_vi": "Ra quyết định: Dashboard và Báo cáo",
+        "image": "/certificates/courses/decisions-decisions-dashboards-and-reports.webp",
+        "verifyUrl": "https://coursera.org/verify/4KBH7S4T0VZS",
+        "date": "Nov 13, 2026"
+      },
+      {
+        "title": "Accelerate Your Job Search with AI",
+        "title_vi": "Tăng tốc quá trình tìm kiếm việc làm với AI",
+        "image": "/certificates/courses/accelerate-your-job-search-with-ai.webp",
+        "verifyUrl": "https://coursera.org/verify/6DHE0HN2O6RB",
+        "date": "May 3, 2026"
+      }
+    ]
+  },
+  {
     "id": "coursera-PFT5WAG2FEDT",
     "title": "Google Digital Marketing & E-commerce",
     "issuer": "Google · Coursera",

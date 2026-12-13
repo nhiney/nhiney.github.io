@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Navbar } from "@/components/layout/Navbar";
 import s from "./planner.module.css";
@@ -25,14 +25,12 @@ type Vault = { v: number; iter: number; salt: string; iv: string; data: string }
 
 const PASS_KEY = "lich24h:pass";
 const DAYS_KEY = "lich24h:days";
-const KINDS = ["Thiết yếu", "Muốn", "Học tập", "Tiết kiệm"];
 const MEALS = ["Sáng", "Trưa", "Phụ", "Tối"];
 const TABS = [
   ["plan", "Lịch"],
   ["todo", "Việc"],
   ["water", "Nước"],
   ["food", "Ăn uống"],
-  ["money", "Chi tiêu"],
   ["tomorrow", "Ngày mai"],
   ["stats", "Thống kê"],
 ] as const;
@@ -40,7 +38,6 @@ type TabId = (typeof TABS)[number][0];
 
 // ---------- helpers ----------
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
-const vnd = (n: number) => n.toLocaleString("vi-VN") + " ₫";
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const parseDate = (x: string) => { const [y, m, d] = x.split("-").map(Number); return new Date(y, m - 1, d); };
 const addDays = (x: string, n: number) => { const d = parseDate(x); d.setDate(d.getDate() + n); return ymd(d); };
@@ -53,20 +50,6 @@ const shortDur = (m: number) => { const h = Math.floor(m / 60), r = m % 60; retu
 const emptyDay = (): Day => ({ done: {}, water: {}, exp: [], plan: {} });
 const WEEKDAYS = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
 const dayLabel = (x: string) => { const d = parseDate(x); return `${WEEKDAYS[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1}`; };
-
-// "35" -> 35.000, "35k" -> 35.000, "1,5tr" -> 1.500.000, "35.000" -> 35.000
-function parseAmount(raw: string) {
-  let x = raw.trim().toLowerCase().replace(/\s/g, "");
-  if (!x) return 0;
-  let m = 1;
-  if (/(k|nghìn|ngàn)$/.test(x)) { m = 1e3; x = x.replace(/(k|nghìn|ngàn)$/, ""); }
-  else if (/(tr|triệu)$/.test(x)) { m = 1e6; x = x.replace(/(tr|triệu)$/, ""); }
-  let n = m > 1 ? Number(x.replace(",", ".")) : Number(x.replace(/[.,]/g, ""));
-  if (!isFinite(n) || n <= 0) return 0;
-  n *= m;
-  if (m === 1 && n < 1000) n *= 1000;
-  return Math.round(n);
-}
 
 function store(key: string, value?: string | null) {
   try {
@@ -95,7 +78,7 @@ function slotsFor(data: Data, date: string): Slot[] {
 
 // ---------- icons ----------
 const Icon = ({ d, size = 18 }: { d: string; size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 );
 const I = {
   todo: "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
@@ -104,16 +87,27 @@ const I = {
   trash: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
   spark: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z", down: "M6 9l6 6 6-6",
   left: "M15 18l-6-6 6-6", right: "M9 18l6-6-6-6", check: "M5 12.5l4.5 4.5L19 7.5", x: "M6 6l12 12M18 6L6 18", plus: "M12 5v14M5 12h14",
-  lock: "M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z",
+  lock: "M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z", save: "M12 3v12M7 10l5 5 5-5M5 21h14",
   plan: "M3 6h18v15H3zM3 10h18M8 3v4M16 3v4", water: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z",
-  money: "M3 6h18v13H3zM3 10h18M16 15h2", food: "M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.5 0-4 2.5-4 6.5S14.5 14 17 14", tomorrow: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", stats: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  food: "M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.5 0-4 2.5-4 6.5S14.5 14 17 14", tomorrow: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", stats: "M4 20V10M10 20V4M16 20v-7M22 20H2",
 };
 
+// One glyph per category, so a block reads at a glance even without its colour.
+const TAG_ICON: Record<Tag, string> = {
+  thesis: "M22 9L12 4 2 9l10 5 10-5zM6 11v5c3 2.5 9 2.5 12 0v-5",
+  code: "M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14",
+  learn: "M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z",
+  life: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",
+};
+
+const noSub = () => () => {};
+
 // ---------- root ----------
-export function Planner({ vault, fontClass }: { vault: Vault; fontClass: string }) {
+export function Planner({ vault }: { vault: Vault }) {
   const [data, setData] = useState<Data | null>(null);
   const [checking, setChecking] = useState(true);
-  const [mounted, setMounted] = useState(false);
+  // true only in the browser: the page portals into <body>, which does not exist during prerender
+  const mounted = useSyncExternalStore(noSub, () => true, () => false);
   // Follow the site theme (the Navbar's toggle flips the "dark" class on <html>), so this page and the rest of the site always match.
   const [dark, setDark] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
   useEffect(() => {
@@ -125,16 +119,16 @@ export function Planner({ vault, fontClass }: { vault: Vault; fontClass: string 
   }, []);
 
   useEffect(() => {
-    setMounted(true);
     const saved = store(PASS_KEY);
-    if (!saved) { setChecking(false); return; }
-    openVault(vault, saved).then(setData).catch(() => store(PASS_KEY, null)).finally(() => setChecking(false));
+    (saved ? openVault(vault, saved).then(setData) : Promise.resolve())
+      .catch(() => store(PASS_KEY, null))
+      .finally(() => setChecking(false));
   }, [vault]);
 
   // Portal to <body>: the layout's <main> is its own stacking context, so the site navbar would otherwise sit on top.
   if (!mounted) return null;
   return createPortal(
-    <div className={cx(s.root, dark && s.dark, fontClass, "ph-no-capture")}>
+    <div className={cx(s.root, dark && s.dark, "ph-no-capture")}>
       {/* The site's own header, same as the home page; the wrapper keeps it from sticking so the date bar below can. */}
       <div className={s.siteNav}><Navbar /></div>
       {data ? (
@@ -220,6 +214,24 @@ function App({ data, onLock }: { data: Data; onLock: () => void }) {
   const sc = score(cur);
   const curIdx = isToday ? slots.findIndex((x) => inSlot(x, nowMin)) : -1;
   const todoLeft = (v.todo ?? []).filter((x) => !x.d).length;
+  const [dialOpen, setDialOpen] = useState(false);
+
+  // The current block drives the focus bar (phones) and the sidebar CTA (desktop).
+  const c = curIdx >= 0 ? slots[curIdx] : null;
+  const cDone = !!c && !!v.done[c.id];
+  const cLeft = c ? span(nowMin, toMin(c.end)) : 0;
+  const cPct = c ? Math.min(1, span(toMin(c.start), nowMin) / (span(toMin(c.start), toMin(c.end)) || 1)) : 0;
+  const nx = curIdx >= 0 ? slots[(curIdx + 1) % slots.length] : null;
+  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+  // Days live only in this browser's localStorage, so offer a plain JSON copy.
+  function backup() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(days, null, 2)], { type: "application/json" }));
+    a.download = `lich24h-${today}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
 
   return (
     <>
@@ -228,7 +240,7 @@ function App({ data, onLock }: { data: Data; onLock: () => void }) {
           <div className={s.dateNav}>
             <button className={s.iconBtn} onClick={() => setCur(addDays(cur, -1))} aria-label="Ngày trước"><Icon d={I.left} /></button>
             <div className={s.dateText}>
-              <strong>{isToday ? "Hôm nay · " : ""}{dayLabel(cur)}</strong>
+              <strong>{isToday && <em className={s.kicker}>Hôm nay</em>}{dayLabel(cur)}</strong>
               <span>
                 {cur < data.start
                   ? `Bắt đầu từ ${dayLabel(data.start)}`
@@ -236,31 +248,62 @@ function App({ data, onLock }: { data: Data; onLock: () => void }) {
               </span>
             </div>
             <button className={s.iconBtn} onClick={() => setCur(addDays(cur, 1))} aria-label="Ngày sau"><Icon d={I.right} /></button>
-            {!isToday && <button className={s.btn} onClick={() => setCur(today)}>Hôm nay</button>}
+            {!isToday && <button className={cx(s.btn, s.btnSm)} onClick={() => setCur(today)}>Hôm nay</button>}
           </div>
           <div className={s.topRight}>
-            <span className={s.pill}><b>{sc.n}</b>/{sc.tot}<span className={s.hideSm}>&nbsp;mục xong</span></span>
+            <div className={s.prog} role="img" aria-label={`${sc.n} trên ${sc.tot} mục đã xong`}>
+              <span className={s.progNum}><b>{sc.n}</b>/{sc.tot} mục xong</span>
+              <i className={s.progBar}><i style={{ width: `${sc.tot ? (sc.n / sc.tot) * 100 : 0}%` }} /></i>
+            </div>
+            <button className={s.iconBtn} onClick={backup} aria-label="Tải bản sao lưu dữ liệu" title="Sao lưu dữ liệu (JSON)"><Icon d={I.save} /></button>
             <button className={s.iconBtn} onClick={onLock} aria-label="Khóa trang" title="Khóa trang"><Icon d={I.lock} /></button>
           </div>
+        </div>
+        {/* Below 1024px the sidebar folds into this bar; the chevron unfolds the full dial. */}
+        <div className={cx(s.focus, c ? s[c.tag] : undefined)}>
+          <div className={s.focusIn}>
+            <span className={s.focusTime}>{isToday ? hhmm : `${sc.n}/${sc.tot}`}</span>
+            <span className={s.focusText}>
+              <b>{c ? c.label : isToday ? "Ngoài lịch" : "mục đã xong"}</b>
+              {c && <small>còn {fmtDur(cLeft)}</small>}
+            </span>
+            {c && (
+              <button className={cx(s.btn, s.btnSm, !cDone && s.btnPrimary)} onClick={() => toggleSlot(c.id, !cDone)} aria-label={cDone ? `Bỏ đánh dấu ${c.label}` : `Xong ${c.label}`}>
+                {cDone ? "Bỏ" : <><Icon d={I.check} size={15} />Xong</>}
+              </button>
+            )}
+            <button className={cx(s.iconBtn, s.chev, dialOpen && s.chevOn)} onClick={() => setDialOpen(!dialOpen)}
+              aria-expanded={dialOpen} aria-controls="planner-dial" aria-label={dialOpen ? "Thu gọn vòng 24 giờ" : "Mở vòng 24 giờ"}>
+              <Icon d={I.down} />
+            </button>
+          </div>
+          {c && <i className={s.focusBar} style={{ width: `${cPct * 100}%` }} aria-hidden="true" />}
         </div>
       </header>
 
       <main className={s.wrap}>
         <div className={s.layout}>
-          <aside className={s.left}>
+          <aside id="planner-dial" className={cx(s.left, dialOpen && s.leftOpen)}>
+            {c && nx && (
+              <section className={cx(s.card, s.nowCard, s[c.tag])}>
+                <div className={s.nowTop}>
+                  <span className={s.nowTag}><Icon d={TAG_ICON[c.tag]} size={15} />{data.tags[c.tag]}</span>
+                  <span className={s.nowRange}>{c.start} – {c.end}</span>
+                </div>
+                <h2 className={s.nowTitle}>{c.label}</h2>
+                {c.note && <p className={s.nowNote}>{c.note}</p>}
+                <div className={s.nowProg}>
+                  <i className={s.nowBar}><i style={{ width: `${cPct * 100}%` }} /></i>
+                  <span>còn <b>{fmtDur(cLeft)}</b></span>
+                </div>
+                <button className={cx(s.btn, s.block, s.cta, !cDone && s.btnPrimary)} onClick={() => toggleSlot(c.id, !cDone)}>
+                  {cDone ? "Bỏ đánh dấu" : <><Icon d={I.check} size={17} /><span>Xong việc này</span></>}
+                </button>
+                <p className={cx(s.next, s[nx.tag])}><i className={s.dot} />Tiếp theo <b>{nx.start}</b> · {nx.label}</p>
+              </section>
+            )}
             <section className={s.card}>
               <Dial slots={slots} tags={data.tags} done={v.done} nowMin={isToday ? nowMin : null} score={sc} />
-              {curIdx >= 0 && (() => {
-                const c = slots[curIdx], nx = slots[(curIdx + 1) % slots.length], on = !!v.done[c.id];
-                return (
-                  <div className={s.nowBox}>
-                    <button className={cx(s.btn, s.block, on ? undefined : s.btnPrimary)} onClick={() => toggleSlot(c.id, !on)}>
-                      {on ? "Bỏ đánh dấu" : <><Icon d={I.check} size={16} />Xong: {c.label}</>}
-                    </button>
-                    <p className={s.next}>Tiếp theo <b>{nx.start}</b> · {nx.label}</p>
-                  </div>
-                );
-              })()}
             </section>
             <Countdown data={data} date={cur} />
           </aside>
@@ -271,7 +314,7 @@ function App({ data, onLock }: { data: Data; onLock: () => void }) {
                 <button key={id} role="tab" aria-selected={tab === id} className={cx(s.tab, tab === id && s.tabOn)} onClick={() => {
                   setTab(id);
                   // Phones stack the dial above the panel: jump to the panel so the tap shows its content.
-                  if (window.innerWidth <= 960) requestAnimationFrame(() => document.getElementById("planner-panel")?.scrollIntoView({ block: "start" }));
+                  if (window.innerWidth < 1024) requestAnimationFrame(() => document.getElementById("planner-panel")?.scrollIntoView({ block: "start" }));
                 }}>
                   <Icon d={I[id]} size={18} /><span>{label}</span>
                   {id === "todo" && todoLeft > 0 && <b className={s.badge} aria-label={`${todoLeft} việc chưa xong`}>{todoLeft}</b>}
@@ -282,10 +325,9 @@ function App({ data, onLock }: { data: Data; onLock: () => void }) {
               {tab === "plan" && <PlanTab data={data} days={days} cur={cur} slots={slots} v={v} curIdx={curIdx} toggle={toggleSlot} />}
               {tab === "todo" && <TodoTab key={cur} cur={cur} days={days} v={v} isToday={isToday} nowMin={nowMin} update={update} />}
               {tab === "water" && <WaterTab data={data} v={v} isToday={isToday} nowMin={nowMin} toggle={toggleCup} />}
-              {tab === "food" && <FoodTab data={data} days={days} v={v} update={update} />}
-              {tab === "money" && <MoneyTab days={days} cur={cur} v={v} update={update} />}
+              {tab === "food" && <FoodTab data={data} days={days} cur={cur} v={v} update={update} />}
               {tab === "tomorrow" && <TomorrowTab fields={data.planFields} cur={cur} v={v} update={update} />}
-              {tab === "stats" && <StatsTab days={days} start={data.start} goal={kcalGoals(data.kcal).total} today={today} cur={cur} score={score} onPick={setCur} />}
+              {tab === "stats" && <StatsTab data={data} days={days} start={data.start} goal={kcalGoals(data.kcal).total} today={today} cur={cur} score={score} onPick={setCur} />}
             </div>
           </section>
         </div>
@@ -295,7 +337,7 @@ function App({ data, onLock }: { data: Data; onLock: () => void }) {
 }
 
 // ---------- 24h dial ----------
-const C = 150, R = 116, W = 24;
+const C = 150, R = 120, W = 14;
 const ang = (m: number) => (m / 1440) * 360 - 90;
 const pt = (r: number, deg: number) => { const a = (deg * Math.PI) / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
 function arc(a0: number, a1: number, r: number) {
@@ -307,7 +349,6 @@ function Dial({ slots, tags, done, nowMin, score }: {
   slots: Slot[]; tags: Record<Tag, string>; done: Record<string, boolean>; nowMin: number | null; score: { n: number; tot: number };
 }) {
   const cur = nowMin === null ? null : slots.find((x) => inSlot(x, nowMin)) ?? null;
-  const left = cur && nowMin !== null ? span(nowMin, toMin(cur.end)) : 0;
   const hh = nowMin === null ? "" : `${String(Math.floor(nowMin / 60)).padStart(2, "0")}:${String(nowMin % 60).padStart(2, "0")}`;
   return (
     <div className={s.dial}>
@@ -315,31 +356,25 @@ function Dial({ slots, tags, done, nowMin, score }: {
       <svg viewBox="0 0 300 300" role="img" aria-label="Vòng 24 giờ, màu theo nhóm việc; phần đậm là việc đã xong">
         <circle cx={C} cy={C} r={R} className={s.dialTrack} strokeWidth={W} />
         {Array.from({ length: 24 }, (_, h) => {
-          const [x0, y0] = pt(R - W / 2 - 4, ang(h * 60)), [x1, y1] = pt(R - W / 2 - (h % 6 ? 8 : 12), ang(h * 60));
-          return <line key={h} x1={x0} y1={y0} x2={x1} y2={y1} className={s.tick} />;
+          const len = h % 6 === 0 ? 8 : 4;
+          const [x0, y0] = pt(R + W / 2 + 4, ang(h * 60)), [x1, y1] = pt(R + W / 2 + 4 + len, ang(h * 60));
+          return <line key={h} x1={x0} y1={y0} x2={x1} y2={y1} className={cx(s.tick, h % 6 === 0 && s.tickMajor)} />;
         })}
-        {[0, 6, 12, 18].map((h) => { const [x, y] = pt(R - W / 2 - 24, ang(h * 60)); return <text key={h} x={x} y={y} className={s.hour}>{h}h</text>; })}
+        {[0, 6, 12, 18].map((h) => { const [x, y] = pt(R - W / 2 - 14, ang(h * 60)); return <text key={h} x={x} y={y} className={s.hour}>{h}h</text>; })}
         {slots.map((sl) => {
           const m0 = toMin(sl.start); let m1 = toMin(sl.end); if (m1 <= m0) m1 += 1440;
           const isCur = cur?.id === sl.id;
-          return <path key={sl.id} d={arc(ang(m0) + 0.7, ang(m1) - 0.7, R)} strokeWidth={isCur ? W + 8 : W}
+          return <path key={sl.id} d={arc(ang(m0) + 0.7, ang(m1) - 0.7, R)} strokeWidth={isCur ? W + 10 : W}
             className={cx(s.seg, s[sl.tag], done[sl.id] ? s.segDone : s.segTodo, isCur && s.segCur)} />;
         })}
-        {nowMin !== null && (() => { const [x, y] = pt(R, ang(nowMin)); return <circle cx={x} cy={y} r={7} className={s.nowDot} />; })()}
+        {nowMin !== null && (() => {
+          const [x0, y0] = pt(R - W / 2 - 4, ang(nowMin)), [x1, y1] = pt(R + W / 2 + 14, ang(nowMin)), [x, y] = pt(R + W / 2 + 14, ang(nowMin));
+          return <g className={s.hand}><line x1={x0} y1={y0} x2={x1} y2={y1} /><circle cx={x} cy={y} r={3.5} /></g>;
+        })()}
       </svg>
       <div className={s.dialCenter}>
-        {cur ? (
-          <>
-            <span className={s.dialTime}>{hh}</span>
-            <span className={s.dialLabel}>{cur.label}</span>
-            <span className={s.dialLeft}>còn {fmtDur(left)}</span>
-          </>
-        ) : (
-          <>
-            <span className={s.dialTime}>{score.tot ? Math.round((score.n / score.tot) * 100) : 0}%</span>
-            <span className={s.dialLabel}>{score.n}/{score.tot} mục đã xong</span>
-          </>
-        )}
+        <span className={s.dialTime}>{nowMin === null ? `${score.tot ? Math.round((score.n / score.tot) * 100) : 0}%` : hh}</span>
+        <span className={s.dialLeft}>{score.n}/{score.tot} mục xong</span>
       </div>
       </div>
       <div className={s.legend}>
@@ -379,24 +414,29 @@ function PlanTab({ data, days, cur, slots, v, curIdx, toggle }: {
 }) {
   const yp = days[addDays(cur, -1)]?.plan ?? {};
   const top3 = [yp.m1, yp.m2, yp.m3].filter(Boolean);
+  // Opening the tab lands on the live block instead of 06:00.
+  useEffect(() => { document.querySelector("[data-now]")?.scrollIntoView({ block: "center" }); }, []);
   return (
     <>
       <Head title="Lịch trong ngày" note={`Ăn ${data.kcal}`} />
       {top3.length > 0 && <p className={s.top3}><b>3 việc chính hôm nay:</b> {top3.join(" · ")}</p>}
-      <ol className={s.list}>
+      <ol className={s.tline}>
         {slots.map((sl, i) => {
-          const on = !!v.done[sl.id], isNow = i === curIdx;
+          const on = !!v.done[sl.id], isNow = i === curIdx, dur = span(toMin(sl.start), toMin(sl.end));
           return (
-            <li key={sl.id} className={cx(s.row, on && s.rowDone, isNow && s.rowNow)}>
-              <label className={s.rowLabel}>
-                <span className={s.rowTime}><b>{sl.start}</b><span>{sl.end}</span></span>
-                <span className={s.rowBody}>
-                  <span className={s.rowTitle}>{sl.label}{isNow && <em className={s.nowChip}>Đang diễn ra</em>}</span>
-                  <span className={s.rowNote}>{sl.note}</span>
-                  <span className={s.rowMeta}><span className={cx(s.tagPill, s[sl.tag])}>{data.tags[sl.tag]}</span> {shortDur(span(toMin(sl.start), toMin(sl.end)))}</span>
+            <li key={sl.id} className={cx(s.tl, s[sl.tag], on && s.tlDone, isNow && s.tlNow)} data-now={isNow || undefined}>
+              <label className={s.tlLabel}>
+                <span className={s.tlTime}><b>{sl.start}</b><span>{sl.end}</span></span>
+                {/* capsule height grows with the block's length, like a calendar but compact */}
+                <span className={s.tlRail}><span className={s.cap} style={{ height: Math.round(Math.min(112, 44 + dur * 0.3)) }}><Icon d={on ? I.check : TAG_ICON[sl.tag]} size={20} /></span></span>
+                <span className={s.tlBody}>
+                  {isNow && <em className={s.nowChip}>Đang diễn ra</em>}
+                  <span className={s.tlTitle}>{sl.label}</span>
+                  {sl.note && <span className={s.tlNote}>{sl.note}</span>}
+                  <span className={s.tlMeta}><span className={s.tlTag}>{data.tags[sl.tag]}</span> · {shortDur(dur)}</span>
                 </span>
-                <input type="checkbox" className={s.vh} checked={on} onChange={(e) => toggle(sl.id, e.target.checked)} />
-                <span className={s.check} aria-hidden="true"><Icon d={I.check} size={14} /></span>
+                <input type="checkbox" className={s.vh} checked={on} onChange={(e) => toggle(sl.id, e.target.checked)} aria-label={`${sl.start} ${sl.label}`} />
+                <span className={s.check} aria-hidden="true"><Icon d={I.check} size={15} /></span>
               </label>
             </li>
           );
@@ -611,92 +651,39 @@ function WaterTab({ data, v, isToday, nowMin, toggle }: { data: Data; v: Day; is
   const total = data.water.reduce((a, c) => a + c.ml, 0);
   const drunk = data.water.reduce((a, c, i) => a + (v.water[i] ? c.ml : 0), 0);
   const next = data.water.findIndex((_, i) => !v.water[i]);
+  const pct = total ? Math.round((drunk / total) * 100) : 0;
+  // Pacing: cups whose time has passed vs cups ticked so far.
+  const behind = isToday ? Math.max(0, data.water.filter((c) => toMin(c.time) <= nowMin).length - data.water.filter((_, i) => v.water[i]).length) : 0;
   return (
     <>
       <Head title="Uống nước" note={`Ly cuối ${data.water[data.water.length - 1]?.time}, sau đó ngừng`} />
-      <div className={s.waterTop}>
-        <div className={s.big}>{drunk.toLocaleString("vi-VN")}<small> / {total.toLocaleString("vi-VN")} ml</small></div>
-        <div className={s.bar}><i style={{ width: `${Math.round((drunk / total) * 100)}%` }} /></div>
-        <button className={cx(s.btn, s.btnPrimary, s.block)} disabled={next < 0} onClick={() => toggle(next, true)}>
-          {next < 0 ? "Đã đủ nước hôm nay" : <><Icon d={I.plus} size={16} />Uống ly {data.water[next].time} · {data.water[next].ml} ml</>}
+      <div className={s.meter}>
+        <div className={s.meterTop}>
+          <div className={s.big}>{drunk.toLocaleString("vi-VN")}<small> / {total.toLocaleString("vi-VN")} ml</small></div>
+          <span className={s.meterPct}>{pct}%</span>
+        </div>
+        <div className={s.cells} aria-hidden="true">{data.water.map((_, i) => <i key={i} className={cx(v.water[i] && s.cellOn)} />)}</div>
+        <p className={cx(s.pace, behind > 0 && s.paceLate)}>
+          {next < 0 ? "Đủ nước hôm nay rồi." : behind > 0 ? `Đang chậm ${behind} ly so với giờ. Uống bù từ từ, đừng dồn một lúc.` : isToday ? "Đúng nhịp. Giữ đều như vậy nhé." : `${data.water.length} ly trong ngày.`}
+        </p>
+        <button className={cx(s.btn, s.block, s.btnWater)} disabled={next < 0} onClick={() => toggle(next, true)}>
+          {next < 0 ? "Đã đủ nước hôm nay" : <><Icon d={I.water} size={17} />Uống ly {data.water[next].time} · {data.water[next].ml} ml</>}
         </button>
       </div>
-      <div className={s.cups}>
+      <ul className={s.cups}>
         {data.water.map((c, i) => {
           const on = !!v.water[i], due = isToday && !on && toMin(c.time) <= nowMin;
           return (
-            <button key={i} className={cx(s.cup, on && s.cupOn, due && s.cupDue)} aria-pressed={on} onClick={() => toggle(i, !on)}>
-              <b>{c.time}</b><span>{c.ml} ml</span><em>{on ? "Đã uống" : due ? "Đến giờ" : c.note}</em>
-            </button>
+            <li key={i}>
+              <button className={cx(s.cup, on && s.cupOn, due && s.cupDue, i === next && s.cupNext)} aria-pressed={on} onClick={() => toggle(i, !on)}>
+                <span className={s.cupIcon}><Icon d={on ? I.check : I.water} size={16} /></span>
+                <span className={s.cupText}><b>{c.time}</b><em>{on ? "Đã uống" : due ? "Đến giờ uống" : c.note}</em></span>
+                <span className={s.cupMl}>{c.ml} ml</span>
+              </button>
+            </li>
           );
         })}
-      </div>
-    </>
-  );
-}
-
-function MoneyTab({ days, cur, v, update }: { days: Record<string, Day>; cur: string; v: Day; update: (fn: (d: Day) => Day) => void }) {
-  const [name, setName] = useState("");
-  const [amount, setAmount] = useState("");
-  const [kind, setKind] = useState(KINDS[0]);
-  const [hint, setHint] = useState("");
-  const parsed = parseAmount(amount);
-
-  function add(e: FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) return;
-    if (!parsed) { setHint("Số tiền chưa đúng. Ví dụ: 35, 35k, 1,5tr"); return; }
-    update((d) => ({ ...d, exp: [...d.exp, { n: name.trim(), a: parsed, k: kind }] }));
-    setName(""); setAmount(""); setHint("");
-  }
-
-  const total = v.exp.reduce((a, x) => a + x.a, 0);
-  const by = KINDS.map((k) => [k, v.exp.filter((x) => x.k === k).reduce((a, x) => a + x.a, 0)] as const).filter(([, n]) => n > 0);
-  const sumDays = (n: number) => Array.from({ length: n }, (_, i) => days[addDays(cur, -i)]?.exp ?? []).flat().reduce((a, x) => a + x.a, 0);
-
-  return (
-    <>
-      <Head title="Chi tiêu" note={dayLabel(cur)} />
-      <form className={s.expForm} onSubmit={add} autoComplete="off">
-        <input className={s.input} placeholder="Khoản chi, vd: cơm trưa" aria-label="Khoản chi" value={name} onChange={(e) => setName(e.target.value)} />
-        <div className={s.amt}>
-          <input className={s.input} inputMode="decimal" placeholder="35" aria-label="Số tiền" value={amount} onChange={(e) => { setAmount(e.target.value); setHint(""); }} />
-          <span>₫</span>
-        </div>
-        <div className={s.segCtl} role="radiogroup" aria-label="Nhóm chi tiêu">
-          {KINDS.map((k) => (
-            <button type="button" key={k} role="radio" aria-checked={kind === k} className={cx(kind === k && s.segOn)} onClick={() => setKind(k)}>{k}</button>
-          ))}
-        </div>
-        <button className={cx(s.btn, s.btnPrimary)} disabled={!name.trim() || !amount}><Icon d={I.plus} size={16} />Thêm</button>
-      </form>
-      <p className={s.hint}>{hint || (parsed ? `= ${vnd(parsed)}` : "Gõ tắt: 35 = 35.000 ₫ · 1,5tr = 1.500.000 ₫")}</p>
-
-      <div className={s.moneyGrid}>
-        <div>
-          {v.exp.length === 0 ? (
-            <p className={s.empty}>Chưa có khoản nào. Ghi ngay khi vừa trả tiền để khỏi quên.</p>
-          ) : (
-            <ul className={s.expList}>
-              {v.exp.map((x, i) => (
-                <li key={i}>
-                  <span className={s.expName}>{x.n}<small>{x.k}</small></span>
-                  <b>{vnd(x.a)}</b>
-                  <button className={s.del} aria-label={`Xóa ${x.n}`} onClick={() => update((d) => ({ ...d, exp: d.exp.filter((_, j) => j !== i) }))}><Icon d={I.x} size={14} /></button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div className={s.sums}>
-          <div className={s.sumRow}><span>Hôm nay</span><b>{vnd(total)}</b></div>
-          {by.map(([k, n]) => (
-            <div key={k} className={cx(s.kind, s[`k${KINDS.indexOf(k)}`])}><span>{k}</span><div className={s.bar}><i style={{ width: `${Math.round((n / total) * 100)}%` }} /></div><b>{vnd(n)}</b></div>
-          ))}
-          <div className={s.sumRow}><span>7 ngày</span><b>{vnd(sumDays(7))}</b></div>
-          <div className={s.sumRow}><span>30 ngày</span><b>{vnd(sumDays(30))}</b></div>
-        </div>
-      </div>
+      </ul>
     </>
   );
 }
@@ -710,7 +697,7 @@ function kcalGoals(line: string) {
 const eaten = (d?: Day) => (d?.food ?? []).reduce((a, x) => a + x.k, 0);
 const mealNow = () => { const h = new Date().getHours(); return h < 10 ? 0 : h < 14 ? 1 : h < 17 ? 2 : 3; };
 
-function FoodTab({ data, days, v, update }: { data: Data; days: Record<string, Day>; v: Day; update: (fn: (d: Day) => Day) => void }) {
+function FoodTab({ data, days, cur, v, update }: { data: Data; days: Record<string, Day>; cur: string; v: Day; update: (fn: (d: Day) => Day) => void }) {
   const [name, setName] = useState("");
   const [kcal, setKcal] = useState("");
   const [meal, setMeal] = useState(mealNow);
@@ -744,9 +731,24 @@ function FoodTab({ data, days, v, update }: { data: Data; days: Record<string, D
 
   const total = eaten(v);
   const left = goals.total - total;
+  const byMeal = MEALS.map((_, i) => list.filter((x) => x.m === i).reduce((a, x) => a + x.k, 0));
+  const scale = Math.max(goals.total, total, 1);
+  const kc = (n: number) => n.toLocaleString("vi-VN");
   return (
     <>
-      <Head title="Ăn uống" note={`Mục tiêu ${goals.total.toLocaleString("vi-VN")} kcal`} />
+      <Head title="Ăn uống" note={dayLabel(cur)} />
+      <div className={s.kcal}>
+        <div className={s.kcalNums}>
+          <div><span>Mục tiêu</span><b>{kc(goals.total)}</b></div>
+          <div><span>Đã nạp</span><b>{kc(total)}</b></div>
+          <div className={left < 0 ? s.over : undefined}><span>{left >= 0 ? "Còn lại" : "Vượt"}</span><b>{kc(Math.abs(left))}</b></div>
+        </div>
+        {/* one segment per meal, in meal colours, against the day's target */}
+        <div className={s.kcalBar} aria-hidden="true">
+          {byMeal.map((n, i) => n > 0 && <i key={i} className={s[`k${i}`]} style={{ width: `${(n / scale) * 100}%` }} />)}
+        </div>
+        <div className={s.kcalKey}>{MEALS.map((m, i) => <span key={m} className={s[`k${i}`]}><i className={s.dot} />{m} <b>{kc(byMeal[i])}</b>{goals.meals[i] ? `/${kc(goals.meals[i])}` : ""}</span>)}</div>
+      </div>
       <form className={s.foodForm} onSubmit={add} autoComplete="off">
         <input className={s.input} placeholder="Gõ bữa ăn, vd: 2 trứng, 1 chén cơm, rau luộc" aria-label="Bữa ăn" value={name} onChange={(e) => { setName(e.target.value); setHint(""); }} />
         <div className={cx(s.amt, s.amtWide)}>
@@ -784,60 +786,74 @@ function FoodTab({ data, days, v, update }: { data: Data; days: Record<string, D
         </div>
       )}
 
-      <div className={s.moneyGrid}>
-        <div>
-          {list.length === 0 ? (
-            <p className={s.empty}>Chưa ghi món nào. Ghi ngay sau mỗi bữa, kể cả đồ uống.</p>
-          ) : (
-            <ul className={s.expList}>
-              {list.map((x, i) => (
-                <li key={i}>
-                  <span className={s.expName}>{x.n}<small>{MEALS[x.m]}{x.q ? ` · ${x.q}` : ""}</small></span>
-                  <b>{x.k} kcal</b>
-                  <button className={s.del} aria-label={`Xóa ${x.n}`} onClick={() => update((d) => ({ ...d, food: (d.food ?? []).filter((_, j) => j !== i) }))}><Icon d={I.x} size={14} /></button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div className={s.sums}>
-          <div className={s.sumRow}><span>Đã nạp</span><b>{total.toLocaleString("vi-VN")} kcal</b></div>
-          <div className={cx(s.bar, left < 0 && s.barOver)}><i style={{ width: `${Math.min(100, Math.round((total / (goals.total || 1)) * 100))}%` }} /></div>
-          <div className={s.sumRow}><span>{left >= 0 ? "Còn được ăn" : "Vượt mục tiêu"}</span><b className={left < 0 ? s.over : undefined}>{Math.abs(left).toLocaleString("vi-VN")} kcal</b></div>
-          {MEALS.map((m, i) => {
-            const n = list.filter((x) => x.m === i).reduce((a, x) => a + x.k, 0), g = goals.meals[i];
-            return (
-              <div key={m} className={cx(s.kind, s[`k${i}`])}>
-                <span>{m}</span>
-                <div className={cx(s.bar, g > 0 && n > g && s.barOver)}><i style={{ width: `${g ? Math.min(100, Math.round((n / g) * 100)) : 0}%` }} /></div>
-                <b className={g > 0 && n > g ? s.over : undefined}>{n}{g ? `/${g}` : ""}</b>
-              </div>
-            );
-          })}
-        </div>
+      <div className={s.meals}>
+        {MEALS.map((m, mi) => {
+          const g = goals.meals[mi], n = byMeal[mi], rows = list.map((x, i) => ({ x, i })).filter((r) => r.x.m === mi);
+          return (
+            <section key={m} className={cx(s.meal, s[`k${mi}`], mi === meal && s.mealOn)}>
+              <header className={s.mealHead}>
+                <button type="button" className={s.mealName} onClick={() => setMeal(mi)} aria-pressed={mi === meal} title="Chọn bữa này để thêm món">Bữa {m.toLowerCase()}</button>
+                <span className={cx(s.mealKcal, g > 0 && n > g && s.over)}><b>{kc(n)}</b>{g ? ` / ${kc(g)}` : ""} kcal</span>
+              </header>
+              <div className={cx(s.bar, g > 0 && n > g && s.barOver)}><i style={{ width: `${g ? Math.min(100, Math.round((n / g) * 100)) : n ? 100 : 0}%` }} /></div>
+              {rows.length === 0 ? (
+                <p className={s.mealEmpty}>Chưa ghi món nào.</p>
+              ) : (
+                <ul className={s.mealList}>
+                  {rows.map(({ x, i }) => (
+                    <li key={i}>
+                      <span className={s.expName}>{x.n}{x.q && <small>{x.q}</small>}</span>
+                      <b>{x.k}</b>
+                      <button className={s.del} aria-label={`Xóa ${x.n}`} onClick={() => update((d) => ({ ...d, food: (d.food ?? []).filter((_, j) => j !== i) }))}><Icon d={I.x} size={14} /></button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
       </div>
     </>
   );
 }
 
 function TomorrowTab({ fields, cur, v, update }: { fields: [string, string][]; cur: string; v: Day; update: (fn: (d: Day) => Day) => void }) {
+  // m1–m3 are the day's "3 việc chính": they show on tomorrow's Lịch tab and feed tomorrow's Việc carry-over.
+  const top = fields.filter(([k]) => /^m\d$/.test(k)), rest = fields.filter(([k]) => !/^m\d$/.test(k));
+  const set = (k: string, val: string) => update((d) => ({ ...d, plan: { ...d.plan, [k]: val } }));
+  const filled = top.filter(([k]) => (v.plan[k] ?? "").trim()).length;
   return (
     <>
-      <Head title={`Plan cho ${dayLabel(addDays(cur, 1))}`} note="3 việc đầu sẽ hiện ở tab Lịch ngày mai" />
-      <div className={s.planForm}>
-        {fields.map(([k, label]) => (
-          <label key={k} className={s.field}>
-            <span>{label}</span>
-            <input className={s.input} value={v.plan[k] ?? ""} onChange={(e) => update((d) => ({ ...d, plan: { ...d.plan, [k]: e.target.value } }))} />
-          </label>
-        ))}
-      </div>
+      <Head title={`Plan cho ${dayLabel(addDays(cur, 1))}`} note={`${filled}/${top.length} việc chính`} />
+      {top.length > 0 && (
+        <section className={s.topPlan}>
+          <h3 className={s.subHead}>3 việc chính<span>Hiện đầu tab Lịch và được gợi ý chép sang tab Việc của ngày mai</span></h3>
+          <ol className={s.topList}>
+            {top.map(([k, label], i) => (
+              <li key={k}>
+                <span className={cx(s.topNo, (v.plan[k] ?? "").trim() && s.topNoOn)}>{i + 1}</span>
+                <input className={s.input} value={v.plan[k] ?? ""} placeholder={label.replace(/^\d+\s*·\s*/, "")} aria-label={label} onChange={(e) => set(k, e.target.value)} />
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {rest.length > 0 && (
+        <div className={s.planForm}>
+          {rest.map(([k, label]) => (
+            <label key={k} className={s.field}>
+              <span>{label}</span>
+              <input className={s.input} value={v.plan[k] ?? ""} onChange={(e) => set(k, e.target.value)} />
+            </label>
+          ))}
+        </div>
+      )}
     </>
   );
 }
 
-function StatsTab({ days, start, goal, today, cur, score, onPick }: {
-  days: Record<string, Day>; start: string; goal: number; today: string; cur: string; score: (d: string) => { n: number; tot: number }; onPick: (d: string) => void;
+function StatsTab({ data, days, start, goal, today, cur, score, onPick }: {
+  data: Data; days: Record<string, Day>; start: string; goal: number; today: string; cur: string; score: (d: string) => { n: number; tot: number }; onPick: (d: string) => void;
 }) {
   const range = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13)).filter((d) => d >= start);
   if (range.length === 0) {
@@ -849,27 +865,42 @@ function StatsTab({ days, start, goal, today, cur, score, onPick }: {
     );
   }
   const pct = range.map((d) => { const x = score(d); return x.tot ? x.n / x.tot : 0; });
-  const spend = range.map((d) => (days[d]?.exp ?? []).reduce((a, x) => a + x.a, 0));
-  const maxSpend = Math.max(...spend, 1);
   const kcal = range.map((d) => eaten(days[d]));
   const maxKcal = Math.max(...kcal, goal, 1);
   const avg = Math.round((pct.reduce((a, b) => a + b, 0) / range.length) * 100);
+  // Minutes of ticked blocks per category across the range.
+  const mins: Record<Tag, number> = { thesis: 0, code: 0, learn: 0, life: 0 };
+  for (const d of range) for (const sl of slotsFor(data, d)) if (days[d]?.done[sl.id]) mins[sl.tag] += span(toMin(sl.start), toMin(sl.end));
+  const focusH = (mins.thesis + mins.code + mins.learn) / 60;
+  const allMin = Object.values(mins).reduce((a, b) => a + b, 0);
+  const waterDays = range.filter((d) => data.water.every((_, i) => days[d]?.water[i])).length;
+  const fed = kcal.filter((k) => k > 0);
+  const avgKcal = fed.length ? Math.round(fed.reduce((a, b) => a + b, 0) / fed.length) : 0;
+  const hrs = (m: number) => (m / 60).toLocaleString("vi-VN", { maximumFractionDigits: 1 });
   return (
     <>
-      <Head title={`${range.length} ngày gần nhất`} note={`Hoàn thành trung bình ${avg}%`} />
+      <Head title={`${range.length} ngày gần nhất`} note={`${dayLabel(range[0])} – ${dayLabel(range[range.length - 1])}`} />
+      <div className={s.kpis}>
+        <div className={cx(s.kpi, s.learn)}><span>Hoàn thành TB</span><b>{avg}%</b></div>
+        <div className={s.kpi}><span>Giờ tập trung</span><b>{focusH.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}<small> giờ</small></b></div>
+        <div className={cx(s.kpi, s.k0)}><span>Ngày đủ nước</span><b>{waterDays}<small>/{range.length}</small></b></div>
+        <div className={cx(s.kpi, s.thesis)}><span>Kcal TB/ngày</span><b>{avgKcal ? avgKcal.toLocaleString("vi-VN") : "–"}</b></div>
+      </div>
+      <h3 className={s.chartTitle}>Thời gian theo nhóm <span>{hrs(allMin)} giờ đã tick</span></h3>
+      <div className={s.alloc}>
+        {(Object.keys(mins) as Tag[]).map((g) => (
+          <div key={g} className={cx(s.allocRow, s[g])}>
+            <span><i className={s.dot} />{data.tags[g]}</span>
+            <div className={s.bar}><i style={{ width: `${allMin ? (mins[g] / allMin) * 100 : 0}%` }} /></div>
+            <b>{hrs(mins[g])} giờ<small>{allMin ? ` · ${Math.round((mins[g] / allMin) * 100)}%` : ""}</small></b>
+          </div>
+        ))}
+      </div>
       <h3 className={s.chartTitle}>Mức hoàn thành</h3>
       <div className={s.chart}>
         {range.map((d, i) => (
           <button key={d} className={cx(s.col, d === cur && s.colSel, d === today && s.colToday)} onClick={() => onPick(d)} aria-label={`${dayLabel(d)}: ${Math.round(pct[i] * 100)}%`}>
             <i style={{ height: `${Math.max(3, pct[i] * 100)}%` }} /><span>{parseDate(d).getDate()}</span>
-          </button>
-        ))}
-      </div>
-      <h3 className={s.chartTitle}>Chi tiêu mỗi ngày <span>cao nhất {vnd(maxSpend === 1 ? 0 : maxSpend)}</span></h3>
-      <div className={s.chart}>
-        {range.map((d, i) => (
-          <button key={d} className={cx(s.col, s.colSpend, d === cur && s.colSel)} onClick={() => onPick(d)} aria-label={`${dayLabel(d)}: ${vnd(spend[i])}`}>
-            <i style={{ height: `${Math.max(3, (spend[i] / maxSpend) * 100)}%` }} /><span>{parseDate(d).getDate()}</span>
           </button>
         ))}
       </div>

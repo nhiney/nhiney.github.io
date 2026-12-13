@@ -2,22 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Check, Copy } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, ArrowUp, ArrowUpRight, Check, Copy } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
 import { SITE_CONFIG } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import wakatimeTotal from "@/data/wakatime.json";
 
-import { Rich } from "./Rich";
-import { WORK_MOCKUPS } from "./WorkMockups";
 import { certVerifyUrl, useHomeCopy } from "./homeCopy";
+import { HOME_PROJECTS } from "./homeProjects";
 import styles from "./home.module.css";
 
-// Every section below is one "scene" of the particle layer (see ParticleScene):
-// `data-scene` tells it where the particles change shape. Text sits beside the
-// shape (left/right) or centred over the scattered field, as in the reference.
+// Below the hero the page reads like a printed CV: each section is a numbered
+// label column beside dated entries split by hairlines. `data-scene` still marks
+// where the particle layer (ParticleScene) changes; behind CV text it stays a dim scatter.
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -35,215 +34,208 @@ function Reveal({ children, className, delay = 0 }: { children: React.ReactNode;
   );
 }
 
-type Side = "left" | "right" | "center";
-
-function Scene({ id, scene, side, tall, children, labelledBy }: {
-  id?: string; scene?: number; side: Side; tall?: boolean; children: React.ReactNode; labelledBy?: string;
+function CvSection({ id, scene, index, title, wide, children }: {
+  id: string; scene?: number; index: number; title: string; wide?: boolean; children: React.ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      data-scene={scene}
-      className={cn(styles.scene, tall && styles.sceneTall)}
-      aria-labelledby={labelledBy}
-    >
+    <section id={id} data-scene={scene} className={styles.cvSection} aria-labelledby={`${id}-title`}>
       <Container className="w-full">
-        <div className={side === "left" ? styles.colLeft : side === "right" ? styles.colRight : styles.colCenter}>
-          {children}
+        <div className={cn(styles.cvGrid, wide && styles.cvGridWide)}>
+          <header className={styles.cvHead}>
+            <span className={styles.cvIndex}>{String(index).padStart(2, "0")}</span>
+            <h2 id={`${id}-title`} className={styles.cvTitle}>{title}</h2>
+          </header>
+          <div className={styles.cvBody}>{children}</div>
         </div>
       </Container>
     </section>
   );
 }
 
-/** Outlined four-leaf clover, the page's icon (same shape as the particles). */
-const LEAF = "M0 0C-7-6-10-9.5-10-13A5 5 0 0 1 0-15A5 5 0 0 1 10-13C10-9.5 7-6 0 0Z";
-function Clover({ className, style }: { className?: string; style?: React.CSSProperties }) {
+/** One dated CV entry: the date column, then title, meta line and details. */
+function CvEntry({ date, title, meta, delay = 0, children }: {
+  date: string; title: string; meta?: string; delay?: number; children?: React.ReactNode;
+}) {
   return (
-    <svg viewBox="-27 -27 54 54" className={className} style={style} aria-hidden="true">
-      <g fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-        {[45, 135, 225, 315].map((a) => (
-          <path key={a} d={LEAF} transform={`rotate(${a})`} />
-        ))}
-      </g>
-      <path d="M0 0Q2 12 6 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
+    <motion.li
+      className={styles.cvEntry}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15, margin: "0px 0px -8% 0px" }}
+      transition={{ duration: 0.8, ease: EASE, delay }}
+    >
+      <p className={styles.cvDate}>{date}</p>
+      <div>
+        <h3 className={styles.h3}>{title}</h3>
+        {meta && <p className={cn(styles.caption, "mt-1.5")}>{meta}</p>}
+        {children}
+      </div>
+    </motion.li>
   );
 }
 
-const CLOVER_COLORS = ["#8052ff", "#ffb829", "#29c7a8", "#f24db8", "#4d85ff", "#9e6bff"];
-
-// ─── 1. About: the tree close-up on the left, the introduction on the right ───
+// ─── 01 About: summary, profile facts, figures ───────────────────────────────
 
 export function AboutSection() {
-  const { copy, ui } = useHomeCopy();
-  const { about } = copy;
-
-  return (
-    <Scene id="about" scene={1} side="right" labelledBy="about-title">
-      <Reveal>
-        <p className={styles.eyebrow}>{about.eyebrow}</p>
-        <h2 id="about-title" className={cn(styles.h2, "mt-5")}>{ui.aboutHeading}</h2>
-        <p className={cn(styles.body, "mt-7")}><Rich text={about.p1} /></p>
-      </Reveal>
-    </Scene>
-  );
-}
-
-// ─── 2. At a glance: figures, one line on how she works, four traits ────────
-// One screen, built to be skimmed by a recruiter in a few seconds.
-
-export function ManifestoSection() {
   const { copy, ui, language } = useHomeCopy();
-  const { stats, traits } = copy;
+  const { about, stats } = copy;
   const hours = new Intl.NumberFormat(language === "vi" ? "vi-VN" : "en-US").format(wakatimeTotal.hours);
-  const figures = [...stats.slice(0, 3), { value: `${hours}h`, label: ui.statHours }];
+  const figures: { value: string; label: string; href?: string }[] = [
+    ...stats.slice(0, 3),
+    { value: `${hours}h`, label: ui.statHours, href: SITE_CONFIG.links.wakatime },
+  ];
+  const facts = [
+    { label: ui.factRole, value: ui.role },
+    { label: ui.factEducation, value: ui.education },
+    { label: ui.factFocus, value: ui.focus },
+    { label: ui.factLocation, value: ui.location },
+  ];
 
   return (
-    <Scene scene={2} side="center" labelledBy="glance-title">
-      <h2 id="glance-title" className="sr-only">{ui.glanceTitle}</h2>
+    <CvSection id="about" scene={1} index={1} title={about.eyebrow}>
       <Reveal>
-        <dl className={styles.figures}>
+        <p className={styles.cvLead}>{ui.summary}</p>
+        <p className={cn(styles.body, "mt-4")}>{ui.glanceLine}</p>
+      </Reveal>
+      <Reveal delay={0.08}>
+        <dl className={cn(styles.cvFacts, "mt-10")}>
+          {facts.map((f) => (
+            <div key={f.label}>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Reveal>
+      <Reveal delay={0.12}>
+        <dl className={cn(styles.figures, "mt-10")}>
           {figures.map((s) => (
-            <div key={s.label} className="flex flex-col-reverse items-center">
-              <dt className={cn(styles.caption, "mt-3")}>{s.label}</dt>
+            <div key={s.label} className={cn(styles.figureCell, "flex flex-col-reverse")}>
+              <dt className={cn(styles.caption, styles.figureLabel, "mt-2")}>
+                {s.label}
+                {s.href && (
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.sourceChip}
+                    data-analytics-event="wakatime_clicked"
+                  >
+                    <span className={styles.sourceDot} aria-hidden="true" />
+                    {ui.statSource}
+                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                )}
+              </dt>
               <dd className={styles.figure}>{s.value}</dd>
             </div>
           ))}
         </dl>
       </Reveal>
-      <Reveal delay={0.08}>
-        <p className={cn(styles.statement, "mx-auto mt-14 max-w-[46rem]")}><Rich text={ui.glanceLine} /></p>
-      </Reveal>
-      <Reveal delay={0.16}>
-        <ul className={cn(styles.traitTags, "mt-10")} aria-label={ui.principles}>
-          {traits.map((t) => <li key={t.title}>{t.title}</li>)}
-        </ul>
-      </Reveal>
-    </Scene>
+    </CvSection>
   );
 }
 
-// ─── 3. Projects: the light bulb on the left, then a carousel ────────────────
-
-const PROJECT_REPOS = [
-  "https://github.com/nhiney/smart-clinic-booking-app",
-  "https://github.com/nhiney/web-programing",
-  "https://github.com/nhiney/english-app",
-];
-
-// Detail pages that exist under /projects (the shoe shop has none yet, so it links to the list).
-const PROJECT_PAGES = ["/projects/smart-medical-booking-app/", "/projects/", "/projects/english-learning-app/"];
-
-// Each project tints its own mockup stage.
-const PROJECT_ACCENTS = ["#8052ff", "#ffb829", "#29c7a8"];
+// ─── 02 Projects ─────────────────────────────────────────────────────────────
 
 export function WorkSection() {
-  const { copy, ui } = useHomeCopy();
-  const { projects } = copy;
+  const { copy, ui, language } = useHomeCopy();
+  const items = HOME_PROJECTS[language] ?? HOME_PROJECTS.en;
 
   return (
-    <>
-      <Scene id="projects" scene={3} side="right" labelledBy="projects-title">
-        <Reveal>
-          <p className={styles.eyebrow}>{projects.eyebrow}</p>
-          <h2 id="projects-title" className={cn(styles.h2, "mt-5")}>{ui.projectsHeading}</h2>
-          <p className={cn(styles.body, "mt-7")}>{projects.desc}</p>
-          <Link href="/projects/" className={cn(styles.textLink, "mt-8")}>
-            {projects.all_cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </Reveal>
-      </Scene>
-      <ProjectCarousel />
-    </>
-  );
-}
-
-function ProjectCarousel() {
-  const { copy, ui } = useHomeCopy();
-  const { projects } = copy;
-  const items = projects.items;
-  const [index, setIndex] = useState(0);
-  const go = (d: number) => setIndex((i) => (i + d + items.length) % items.length);
-  const p = items[index];
-  const Mock = WORK_MOCKUPS[index % WORK_MOCKUPS.length];
-
-  return (
-    <section data-scene={4} className={styles.scene} aria-roledescription="carousel" aria-label={projects.heading}>
-      <Container className="w-full">
-        <div className={styles.carousel}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={index}
-              className={styles.slide}
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-              transition={{ duration: 0.32, ease: EASE }}
-              aria-roledescription="slide"
-              aria-label={ui.projectOf.replace("{n}", String(index + 1)).replace("{total}", String(items.length))}
+    <CvSection id="projects" scene={2} index={2} title={copy.projects.eyebrow} wide>
+      <ol className={styles.projectList}>
+        {items.map((p, i) => {
+          const v = p.visual;
+          return (
+            <motion.li
+              key={p.title}
+              className={styles.projectCard}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15, margin: "0px 0px -8% 0px" }}
+              transition={{ duration: 0.8, ease: EASE, delay: i * 0.05 }}
             >
-              <div className={styles.slideCard} style={{ ["--accent" as string]: PROJECT_ACCENTS[index % PROJECT_ACCENTS.length] }}>
-                <Mock />
+              <div className={styles.projectShot} data-kind={v.kind} aria-hidden="true">
+                {v.src.map((src) => (
+                  <picture key={src}>
+                    {v.tall && <source media="(min-width: 1180px)" srcSet={v.tall} />}
+                    <img src={src} alt="" loading="lazy" decoding="async" />
+                  </picture>
+                ))}
               </div>
-
-              <div className={styles.slideInfo}>
-                <p className={styles.roleLabel}>{p.role}</p>
-                <h3 className={cn(styles.slideTitle, "mt-3")}>{p.title}</h3>
-                <p className={cn(styles.caption, "mt-3")}>{p.tag}, {p.period}</p>
-
-                <p className={cn(styles.eyebrow, "mt-9")}>{projects.label_problem}</p>
-                <p className={cn(styles.body, "mt-3 text-[16px]")}><Rich text={p.problem} /></p>
-
-                <p className={cn(styles.eyebrow, "mt-7")}>{projects.label_impact}</p>
-                <ul className={cn(styles.bullets, "mt-3 space-y-1.5")}>
-                  {p.impact.slice(0, 3).map((item) => <li key={item}>{item}</li>)}
-                </ul>
-
-                <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-3">
-                  <Link
-                    href={PROJECT_PAGES[index]}
-                    className={styles.textLink}
-                    data-analytics-event="project_page_clicked"
-                    data-analytics-label={p.title}
-                  >
-                    {ui.linkProject} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  {PROJECT_REPOS[index] && (
-                    <a
-                      href={PROJECT_REPOS[index]}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.btnGhost}
-                      data-analytics-event="project_repo_clicked"
-                      data-analytics-label={p.title}
-                    >
-                      {ui.caseStudy} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
+              <div className={styles.projectBody}>
+                <div className={styles.projectMeta}>
+                  <span>{p.period}</span>
+                  {p.status && (
+                    <span className={styles.projectStatus} data-tone={p.status.tone}>{p.status.label}</span>
                   )}
                 </div>
+                <h3 className={cn(styles.h3, "mt-3")}>
+                  {p.page ? (
+                    <Link href={p.page} className={styles.projectTitle} data-analytics-event="project_page_clicked" data-analytics-label={p.title}>
+                      {p.title}
+                    </Link>
+                  ) : p.title}
+                  <span className={styles.projectSubtitle}> · {p.subtitle}</span>
+                </h3>
+                <p className={cn(styles.caption, "mt-1.5")}>{p.role}</p>
+                <p className={cn(styles.body, "mt-4")}>{p.problem}</p>
+                <p className={cn(styles.projectLabel, "mt-5")}>{ui.contribution}</p>
+                <ul className={cn(styles.projectChecks, "mt-2.5")}>
+                  {p.actions.map((item) => (
+                    <li key={item}><Check className="h-4 w-4" aria-hidden="true" />{item}</li>
+                  ))}
+                </ul>
+                <ul className={cn(styles.cvTags, "mt-5")} aria-label="Tech stack">
+                  {p.tech.map((t) => <li key={t}>{t}</li>)}
+                </ul>
+                {(p.live || p.page || p.repo) && (
+                  <div className={styles.projectActions}>
+                    {p.live && (
+                      <a
+                        href={p.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.btnOutline}
+                        data-analytics-event="project_live_clicked"
+                        data-analytics-label={p.title}
+                      >
+                        {ui.liveSite} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    )}
+                    {p.page && (
+                      <Link href={p.page} className={styles.btnOutline} data-analytics-event="project_page_clicked" data-analytics-label={p.title}>
+                        {ui.caseStudyCta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    )}
+                    {p.repo && (
+                      <a
+                        href={p.repo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.btnGhost}
+                        data-analytics-event="project_repo_clicked"
+                        data-analytics-label={p.title}
+                      >
+                        {ui.caseStudy} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
-            </motion.div>
-          </AnimatePresence>
-
-          <div className={styles.carouselNav}>
-            <button type="button" className={styles.navBtn} onClick={() => go(-1)} aria-label={ui.prevProject}>
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button type="button" className={styles.navBtn} onClick={() => go(1)} aria-label={ui.nextProject}>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <span className={cn(styles.caption, "ml-3 tabular-nums")} aria-live="polite">
-              {String(index + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
-            </span>
-          </div>
-        </div>
-      </Container>
-    </section>
+            </motion.li>
+          );
+        })}
+      </ol>
+      <Link href="/projects/" className={cn(styles.textLink, "mt-8")}>
+        {copy.projects.all_cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
+    </CvSection>
   );
 }
 
-// ─── 4. Experience + skills: the globe on the right ──────────────────────────
+// ─── 03 Experience ───────────────────────────────────────────────────────────
 
 // Where each kind of experience is evidenced on the site.
 const EXPERIENCE_LINKS = {
@@ -257,45 +249,36 @@ export function ProofSection() {
   const { experience } = copy;
 
   return (
-    <Scene id="experience" scene={5} side="left" tall labelledBy="experience-title">
-      <Reveal>
-        <p className={styles.eyebrow}>{experience.eyebrow}</p>
-        <h2 id="experience-title" className={cn(styles.h2, "mt-5")}>{ui.experienceHeading}</h2>
-        <p className={cn(styles.body, "mt-7")}>{experience.desc}</p>
-      </Reveal>
-
-      <ol className="mt-16 grid gap-14">
+    <CvSection id="experience" scene={3} index={3} title={experience.eyebrow}>
+      <ol className={styles.cvList}>
         {experience.items.map((item, i) => (
-          <li key={item.title}>
-            <Reveal delay={i * 0.06}>
-              <p className={styles.eyebrow}>{item.period}</p>
-              <h3 className={cn(styles.h3, "mt-3")}>{item.title}</h3>
-              <p className={cn(styles.roleLabel, "mt-2")}>{item.org}</p>
-              <p className={cn(styles.body, "mt-4 text-[16px]")}>{item.desc}</p>
-              <Link href={EXPERIENCE_LINKS[item.kind].href} className={cn(styles.textLink, "mt-5")}>
-                {ui[EXPERIENCE_LINKS[item.kind].label]} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Reveal>
-          </li>
+          <CvEntry key={item.title} delay={i * 0.05} date={item.period} title={item.title} meta={item.org}>
+            <p className={cn(styles.body, "mt-4")}>{item.desc}</p>
+            {item.evidence.length > 0 && (
+              <ul className={cn(styles.cvTags, "mt-4")}>
+                {item.evidence.map((e) => <li key={e}>{e}</li>)}
+              </ul>
+            )}
+            <Link href={EXPERIENCE_LINKS[item.kind].href} className={cn(styles.textLink, "mt-5")}>
+              {ui[EXPERIENCE_LINKS[item.kind].label]} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </CvEntry>
         ))}
       </ol>
-    </Scene>
+    </CvSection>
   );
 }
 
+// ─── 04 Skills ───────────────────────────────────────────────────────────────
+
 export function CapabilitiesSection() {
-  const { copy, ui } = useHomeCopy();
+  const { copy } = useHomeCopy();
   const { skills } = copy;
 
   return (
-    <Scene id="skills" side="left" labelledBy="skills-title">
+    <CvSection id="skills" index={4} title={skills.eyebrow}>
       <Reveal>
-        <p className={styles.eyebrow}>{skills.eyebrow}</p>
-        <h2 id="skills-title" className={cn(styles.h2, "mt-5")}>{ui.skillsHeading}</h2>
-        <p className={cn(styles.body, "mt-6")}>{skills.desc}</p>
-      </Reveal>
-      <Reveal delay={0.1}>
-        <dl className={cn(styles.skillTable, "mt-10")}>
+        <dl className={styles.cvFacts}>
           {skills.groups.map((g) => (
             <div key={g.category}>
               <dt>{g.category}</dt>
@@ -304,59 +287,38 @@ export function CapabilitiesSection() {
           ))}
         </dl>
       </Reveal>
-    </Scene>
+    </CvSection>
   );
 }
 
-// ─── 5. Certificates: names beside large clovers, scattered ──────────────────
+// ─── 05 Certificates ─────────────────────────────────────────────────────────
 
 export function CredentialsSection() {
   const { copy, ui } = useHomeCopy();
   const { certifications } = copy;
 
   return (
-    <section id="certifications" data-scene={6} className={styles.scene} aria-labelledby="certifications-title">
-      <Container className="w-full">
-        <div className={styles.investors}>
-          <Reveal className={styles.investorsHead}>
-            <p className={styles.eyebrow}>{certifications.eyebrow}</p>
-            <h2 id="certifications-title" className={cn(styles.h2, "mt-5")}>{ui.certsHeading}</h2>
-            <p className={cn(styles.body, "mt-7")}>{certifications.desc}</p>
-            <Link href="/certificates/" className={cn(styles.textLink, "mt-8")}>
-              {ui.certCta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </Reveal>
-
-          <ul className={styles.investorList}>
-            {certifications.items.map((c, i) => (
-              <li key={c.title}>
-                <Reveal delay={i * 0.08}>
-                  <a
-                    href={certVerifyUrl(c.title)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.investor}
-                    data-analytics-event="certificate_verify_clicked"
-                    data-analytics-label={c.title}
-                  >
-                    <Clover
-                      className={styles.investorIcon}
-                      style={{ color: CLOVER_COLORS[i % CLOVER_COLORS.length], rotate: `${(i * 37) % 60 - 30}deg` }}
-                    />
-                    <span>
-                      <span className={styles.investorName}>{c.title}</span>
-                      <span className={cn(styles.caption, "mt-1 flex items-center gap-1.5")}>
-                        {c.issuer}, {c.date} · {ui.verify} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </span>
-                    </span>
-                  </a>
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Container>
-    </section>
+    <CvSection id="certifications" scene={4} index={5} title={certifications.eyebrow}>
+      <ol className={styles.cvList}>
+        {certifications.items.map((c, i) => (
+          <CvEntry key={c.title} delay={i * 0.04} date={c.date} title={c.title} meta={c.issuer}>
+            <a
+              href={certVerifyUrl(c.title)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(styles.textLink, "mt-3")}
+              data-analytics-event="certificate_verify_clicked"
+              data-analytics-label={c.title}
+            >
+              {ui.verify} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </CvEntry>
+        ))}
+      </ol>
+      <Link href="/certificates/" className={cn(styles.textLink, "mt-8")}>
+        {ui.certCta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
+    </CvSection>
   );
 }
 
@@ -390,21 +352,21 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" data-scene={7} className={cn(styles.scene, styles.contact)} aria-labelledby="contact-title">
+    <section id="contact" data-scene={5} className={cn(styles.scene, styles.contact)} aria-labelledby="contact-title">
       <Container className="w-full">
-        <Reveal className="mx-auto max-w-[60rem] text-center">
-          <h2 id="contact-title" className={cn(styles.display, "mx-auto")}>{ui.contactHeading}</h2>
-          <p className={cn(styles.body, "mx-auto mt-7 max-w-[34rem]")}>{contact.desc}</p>
+        <Reveal className="mx-auto max-w-[60rem] lg:text-center">
+          <h2 id="contact-title" className={cn(styles.display, "lg:mx-auto")}>{ui.contactHeading}</h2>
+          <p className={cn(styles.body, "mt-7 max-w-[34rem] lg:mx-auto")}>{contact.desc}</p>
           <a
             href={`mailto:${SITE_CONFIG.links.email}`}
-            className={cn(styles.btnPrimary, "mt-10")}
+            className={cn(styles.btnPrimary, "mt-10 w-full min-h-12 sm:w-auto")}
             data-analytics-event="contact_channel_clicked"
             data-analytics-label="email_button"
           >
             {ui.ctaEmail}
           </a>
 
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-2 lg:mt-10 lg:justify-center">
             <button type="button" onClick={copyEmail} className={styles.btnGhost} aria-live="polite">
               {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
               {copied ? ui.copied : SITE_CONFIG.links.email}
@@ -434,9 +396,7 @@ export function ContactSection() {
 
         <div className={cn(styles.caption, "mt-24 mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between")}>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
-            <span className="inline-flex items-center gap-2 text-[color:var(--ink)]">
-              <span className={styles.liveDot} aria-hidden="true" /> {ui.available}
-            </span>
+            <span className="text-[color:var(--ink)]">{ui.available}</span>
             <span>{ui.location}</span>
             <span>{ui.localTime} <LocalClock /></span>
           </div>

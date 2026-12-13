@@ -219,7 +219,7 @@ export const dictionaries = {
       visit_store_hint: "My secondhand & handmade knitwear marketplace",
       view_cv: "View CV",
       based_in: "Ho Chi Minh City, Vietnam",
-      available: "Open to internship opportunities",
+      available: "Open to Business Analyst opportunities",
       back_to_top: "Back to top",
       rights: "All rights reserved.",
       built_with: "Designed & built with Next.js",
@@ -689,7 +689,7 @@ export const dictionaries = {
       },
       portfolio: {
         hero: {
-          status: "Open to Internship Opportunities · 2026",
+          status: "Currently at Bonbon Mobility · 2026",
           headline_pre: "Turning user needs into",
           headline_acc1: "meaningful digital",
           headline_mid: "experiences.",
@@ -704,9 +704,8 @@ export const dictionaries = {
           cta_contact: "Contact Me",
         },
         stats: [
-          { value: "4",    label: "Projects Shipped" },
-          { value: "3.34", label: "GPA / 4.0"        },
-          { value: "6",    label: "Google Programs" },
+          { value: "4",    label: "Projects completed" },
+          { value: "7",    label: "Google certificates" },
         ],
         about: {
           eyebrow: "About Me",
@@ -715,7 +714,7 @@ export const dictionaries = {
           heading_3: "and the builder's.",
           p1: "I'm drawn to how a product comes to life — from **understanding user needs** and **analyzing problems** to building experiences that are **genuinely useful**.",
           p2: "As **Team Lead** on academic projects, I work across the full cycle: **user research**, **Figma wireframes**, **functional specs**, **sprint coordination**, and **real-device testing**. On the build side, I've used **Flutter, Firebase, ASP.NET MVC, and REST APIs** to ship ideas into real products.",
-          p3: "I've completed **6 verified Google programs** spanning **Project Management, AI, UX Design, IT Automation, and Digital Marketing**, while leading a **healthcare mobile app**. To me, a good product doesn't just work — it solves the **right problem** with a **great experience**.",
+          p3: "I've completed **7 verified Google programs** spanning **Business Intelligence, Project Management, AI, UX Design, IT Automation, and Digital Marketing**, and led a **healthcare mobile app**. To me, a good product doesn't just work — it solves the **right problem** with a **great experience**.",
           tags: ["Business Analysis", "Product Thinking", "UX / UI", "Team Leadership"],
         },
         traits: [
@@ -806,15 +805,15 @@ export const dictionaries = {
           heading: "The three proof points that matter most",
           desc: "Not a long list — just the clearest evidence of how I lead, research, and keep learning to build better products.",
           items: [
-            { kind: "leadership", period: "Feb 2026 – Present", title: "Leading a voice-assisted booking app", org: "Academic Project · Team Lead", desc: "Leading a 4-person team building a Flutter/Firebase app with conflict prevention and voice support for elderly users.", evidence: ["4-person team", "100+ test scenarios"] },
+            { kind: "leadership", period: "Feb – Jun 2026", title: "Led a voice-assisted booking app", org: "Academic Project · Product Owner & Lead Developer", desc: "Led a 4-person team that built a Flutter/Firebase booking app with overlap prevention and voice-assisted booking for older patients.", evidence: ["4-person team", "3 user roles"] },
             { kind: "research", period: "Mar 2026", title: "Co-authored student AI research", org: "HUIT · Research Competition", desc: "Co-authored an AI-integrated student social network project, contributing the system architecture and core user interactions.", evidence: ["AI social network", "System architecture"] },
-            { kind: "learning", period: "Apr–Jul 2026", title: "6 verified Google programs", org: "Google · Coursera", desc: "Completed six Google credentials spanning UX, project management, AI, Python automation, and digital marketing.", evidence: ["UX · Project Mgmt", "AI · Python · Marketing"] },
+            { kind: "learning", period: "Apr–Nov 2026", title: "7 verified Google programs", org: "Google · Coursera", desc: "Completed seven Google credentials spanning business intelligence, UX, project management, AI, Python automation, and digital marketing.", evidence: ["BI · UX · Project Mgmt", "AI · Python · Marketing"] },
           ],
         },
         certifications: {
           eyebrow: "Certifications",
           heading: "Learning is a continuous journey",
-          desc: "I completed verified Google programs across Product, UX, AI, IT Automation, and Digital Marketing, then applied that learning to real projects.",
+          desc: "I completed verified Google programs across Business Intelligence, Product, UX, AI, IT Automation, and Digital Marketing, then applied that learning to real projects.",
           all_cta: "View all",
           items: [
             { emoji: "📋", title: "Google Project Management", issuer: "Google · Coursera", date: "May 2026" },
@@ -826,7 +825,7 @@ export const dictionaries = {
         contact: {
           eyebrow: "Contact",
           heading: "Let's build something useful together.",
-          desc: "I'm open to internship opportunities, collaborations, and projects that help me keep learning, growing, and creating real value for users.",
+          desc: "I'm open to Business Analyst and Product Owner opportunities, collaborations, and projects that help me keep learning, growing, and creating real value for users.",
           cta: "Get in Touch",
           github: "GitHub",
           linkedin: "LinkedIn",
@@ -939,7 +938,7 @@ export const dictionaries = {
           title: "Let's talk",
           description: "If my work fits a role, collaboration, or project you have in mind, reach me through the direct contact channels below.",
         },
-        interest_projects: "Project, internship, and Business Analyst opportunities are welcome.",
+        interest_projects: "Project, collaboration, and Business Analyst opportunities are welcome.",
         interest_articles: "Questions about portfolio projects, system analysis, backend work, or certificates are welcome too.",
         cta_email: "Email me",
         cta_linkedin: "LinkedIn",
@@ -1168,7 +1167,7 @@ export const dictionaries = {
       visit_store_hint: "Cửa hàng thời trang secondhand & đồ len thủ công của mình",
       view_cv: "Xem CV",
       based_in: "TP. Hồ Chí Minh, Việt Nam",
-      available: "Sẵn sàng cho cơ hội thực tập",
+      available: "Sẵn sàng cho cơ hội Business Analyst",
       back_to_top: "Về đầu trang",
       rights: "Bảo lưu mọi quyền.",
       built_with: "Thiết kế & phát triển bằng Next.js",
@@ -1638,7 +1637,7 @@ export const dictionaries = {
       },
       portfolio: {
         hero: {
-          status: "Đang tìm kiếm cơ hội thực tập · 2026",
+          status: "Hiện làm tại Bonbon Mobility · 2026",
           headline_pre: "Biến nhu cầu người dùng thành những",
           headline_acc1: "trải nghiệm số",
           headline_mid: "có giá trị.",
@@ -1654,8 +1653,7 @@ export const dictionaries = {
         },
         stats: [
           { value: "4",    label: "Dự án đã hoàn thành" },
-          { value: "3.34", label: "GPA / 4.0"           },
-          { value: "6",    label: "Chương trình Google" },
+          { value: "7",    label: "Chứng chỉ Google" },
         ],
         about: {
           eyebrow: "Về mình",
@@ -1664,7 +1662,7 @@ export const dictionaries = {
           heading_3: "người dùng lẫn người xây dựng.",
           p1: "Mình bị cuốn hút bởi cách một sản phẩm được hình thành — từ **thấu hiểu nhu cầu người dùng** và **phân tích vấn đề** đến xây dựng những trải nghiệm **thực sự hữu ích**.",
           p2: "Với vai trò **Team Lead** trong các dự án học thuật, mình tham gia toàn bộ quy trình: **nghiên cứu người dùng**, **wireframe Figma**, **đặc tả chức năng**, **điều phối sprint** và **kiểm thử trên thiết bị thực**. Về phần xây dựng, mình đã dùng **Flutter, Firebase, ASP.NET MVC và REST APIs** để biến ý tưởng thành sản phẩm thực tế.",
-          p3: "Mình đã hoàn thành **6 chương trình Google có liên kết xác minh** về **Project Management, AI, UX Design, IT Automation và Digital Marketing**, đồng thời dẫn dắt một **ứng dụng y tế di động**. Với mình, một sản phẩm tốt không chỉ hoạt động được — nó giải quyết **đúng vấn đề** với một **trải nghiệm tuyệt vời**.",
+          p3: "Mình đã hoàn thành **7 chương trình Google có liên kết xác minh** về **Business Intelligence, Project Management, AI, UX Design, IT Automation và Digital Marketing**, đồng thời đã dẫn dắt một **ứng dụng y tế di động**. Với mình, một sản phẩm tốt không chỉ hoạt động được — nó giải quyết **đúng vấn đề** với một **trải nghiệm tuyệt vời**.",
           tags: ["Phân tích Nghiệp vụ", "Tư duy Sản phẩm", "UX / UI", "Lãnh đạo Nhóm"],
         },
         traits: [
@@ -1755,15 +1753,15 @@ export const dictionaries = {
           heading: "Ba dấu mốc đáng giá nhất",
           desc: "Không phải một danh sách dài — chỉ là ba bằng chứng rõ nhất cho cách mình dẫn dắt, nghiên cứu và học để làm sản phẩm tốt hơn.",
           items: [
-            { kind: "leadership", period: "02/2026 – Hiện tại", title: "Dẫn dắt ứng dụng đặt khám hỗ trợ giọng nói", org: "Dự án học thuật · Trưởng nhóm", desc: "Dẫn dắt nhóm 4 người xây ứng dụng Flutter/Firebase có chống trùng lịch và hỗ trợ giọng nói cho người cao tuổi.", evidence: ["Nhóm 4 người", "100+ kịch bản kiểm thử"] },
+            { kind: "leadership", period: "02 – 06/2026", title: "Dẫn dắt ứng dụng đặt khám hỗ trợ giọng nói", org: "Dự án học thuật · Product Owner & Lập trình viên chính", desc: "Dẫn dắt nhóm 4 người xây dựng ứng dụng đặt lịch Flutter/Firebase có chống trùng lịch và đặt lịch bằng giọng nói cho người lớn tuổi.", evidence: ["Nhóm 4 người", "3 vai trò người dùng"] },
             { kind: "research", period: "03/2026", title: "Đồng tác giả nghiên cứu AI sinh viên", org: "HUIT · Cuộc thi NCKH sinh viên", desc: "Đồng tác giả đề tài mạng xã hội tích hợp AI cho sinh viên, đóng góp kiến trúc hệ thống và tương tác cốt lõi.", evidence: ["Mạng xã hội AI", "Kiến trúc hệ thống"] },
-            { kind: "learning", period: "04–07/2026", title: "6 chương trình Google có xác minh", org: "Google · Coursera", desc: "Hoàn thành sáu chương trình về UX, quản lý dự án, AI, tự động hóa Python và digital marketing.", evidence: ["UX · Quản lý dự án", "AI · Python · Marketing"] },
+            { kind: "learning", period: "04–11/2026", title: "7 chương trình Google có xác minh", org: "Google · Coursera", desc: "Hoàn thành bảy chương trình về business intelligence, UX, quản lý dự án, AI, tự động hóa Python và digital marketing.", evidence: ["BI · UX · Quản lý dự án", "AI · Python · Marketing"] },
           ],
         },
         certifications: {
           eyebrow: "Chứng chỉ",
           heading: "Học hỏi là một quá trình liên tục",
-          desc: "Mình đã hoàn thành các chương trình Google có xác minh về Product, UX, AI, IT Automation và Digital Marketing, sau đó áp dụng những gì học được vào dự án thực tế.",
+          desc: "Mình đã hoàn thành các chương trình Google có xác minh về Business Intelligence, Product, UX, AI, IT Automation và Digital Marketing, sau đó áp dụng những gì học được vào dự án thực tế.",
           all_cta: "Xem tất cả",
           items: [
             { emoji: "📋", title: "Google Project Management", issuer: "Google · Coursera", date: "05/2026" },
@@ -1775,7 +1773,7 @@ export const dictionaries = {
         contact: {
           eyebrow: "Liên hệ",
           heading: "Hãy cùng tạo ra những sản phẩm hữu ích.",
-          desc: "Mình luôn sẵn sàng cho các cơ hội thực tập, hợp tác và những dự án giúp mình tiếp tục học hỏi, phát triển và tạo ra giá trị thực tế cho người dùng.",
+          desc: "Mình luôn sẵn sàng cho các cơ hội Business Analyst, Product Owner, hợp tác và những dự án giúp mình tiếp tục học hỏi, phát triển và tạo ra giá trị thực tế cho người dùng.",
           cta: "Liên hệ ngay",
           github: "GitHub",
           linkedin: "LinkedIn",
@@ -1888,7 +1886,7 @@ export const dictionaries = {
           title: "Cùng trao đổi nhé",
           description: "Nếu hồ sơ của mình phù hợp với vị trí, cơ hội hợp tác hoặc dự án bạn đang nghĩ tới, hãy liên hệ qua các kênh bên dưới.",
         },
-        interest_projects: "Mình sẵn sàng trao đổi về dự án, thực tập và cơ hội Business Analyst.",
+        interest_projects: "Mình sẵn sàng trao đổi về dự án, hợp tác và cơ hội Business Analyst.",
         interest_articles: "Bạn cũng có thể hỏi về portfolio, phân tích hệ thống, backend hoặc chứng chỉ.",
         cta_email: "Gửi email",
         cta_linkedin: "LinkedIn",

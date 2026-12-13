@@ -4,6 +4,8 @@ import React from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 
+import { useMediaQuery } from "@/lib/useMediaQuery";
+
 const SeedField = dynamic(() => import("./SeedField"), { ssr: false });
 
 // Inner pages that get the quiet 3D seed field. Skipped: the homepage (its own
@@ -22,6 +24,8 @@ function wantsSeedField(path: string) {
 
 export function BackgroundEffects() {
   const pathname = usePathname();
+  // Phones and tablets skip the WebGL seed field.
+  const desktop = useMediaQuery("(min-width: 1024px)");
   // The homepage keeps a plain, transparent backdrop — no orb loops.
   const hasHeroAtmosphere = pathname === "/";
   const path = (pathname ?? "/").replace(/\/$/, "") || "/";
@@ -69,7 +73,7 @@ export function BackgroundEffects() {
           />
 
           {/* ── Light 3D: drifting dandelion seeds (both themes) ── */}
-          {wantsSeedField(path) && <SeedField />}
+          {wantsSeedField(path) && desktop && <SeedField />}
         </div>
       )}
     </>

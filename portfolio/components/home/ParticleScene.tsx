@@ -19,27 +19,25 @@ import { createDandelion, createGlobe, createIdeaNetwork, createScatter, mulberr
 // width, y/s are world units (the view is 2.69 units tall at z = 0).
 type Scene = { shape: number; x: number; y: number; s: number; rx: number; ry: number; spin: number; dim: number };
 
+// Below the hero the page reads as a CV, so the shapes dissolve into a dim,
+// slowly turning scatter that never competes with the text.
 const DESKTOP: Scene[] = [
   { shape: 0, x: 0.2, y: 0.02, s: 0.82, rx: 0.06, ry: 0, spin: 0.03, dim: 1 }, // hero: the dandelion
-  { shape: 0, x: -0.27, y: -0.55, s: 1.55, rx: 0.15, ry: 0.5, spin: 0.03, dim: 0.9 }, // about: the seed head up close
-  { shape: 1, x: 0, y: 0, s: 1, rx: 0, ry: 0, spin: 0.025, dim: 0.6 }, // manifesto: seeds in the air
-  { shape: 2, x: -0.2, y: 0, s: 0.82, rx: 0.25, ry: 0, spin: 0.07, dim: 1 }, // projects: ideas branching from a problem
-  { shape: 1, x: 0, y: 0, s: 1, rx: 0, ry: 0.6, spin: 0.025, dim: 0.4 }, // project carousel
-  { shape: 3, x: 0.27, y: -0.02, s: 0.86, rx: 0.32, ry: -0.6, spin: 0.07, dim: 1 }, // experience + skills: connection
-  { shape: 1, x: 0, y: 0, s: 1, rx: 0, ry: 1.2, spin: 0.025, dim: 0.5 }, // certificates
-  { shape: 1, x: 0, y: 0, s: 1.15, rx: 0, ry: 1.6, spin: 0.025, dim: 0.55 }, // contact
+  { shape: 1, x: 0, y: 0, s: 1, rx: 0, ry: 0, spin: 0.025, dim: 0.3 }, // about
+  { shape: 1, x: 0, y: 0, s: 1, rx: 0, ry: 0.6, spin: 0.025, dim: 0.24 }, // projects
+  { shape: 1, x: 0, y: 0, s: 1, rx: 0, ry: 1.2, spin: 0.025, dim: 0.24 }, // experience + skills
+  { shape: 1, x: 0, y: 0, s: 1, rx: 0, ry: 1.6, spin: 0.025, dim: 0.24 }, // certificates
+  { shape: 1, x: 0, y: 0, s: 1.15, rx: 0, ry: 2, spin: 0.025, dim: 0.4 }, // contact
 ];
 
 // Phones: shapes sit centred and dim behind full-width text.
 const MOBILE: Scene[] = [
   { shape: 0, x: 0.05, y: 0.62, s: 0.46, rx: 0.06, ry: 0, spin: 0.03, dim: 1 },
-  { shape: 0, x: 0, y: -0.2, s: 0.9, rx: 0.15, ry: 0.5, spin: 0.03, dim: 0.35 },
-  { shape: 1, x: 0, y: 0, s: 0.8, rx: 0, ry: 0, spin: 0.025, dim: 0.45 },
-  { shape: 2, x: 0, y: 0.15, s: 0.7, rx: 0.25, ry: 0, spin: 0.07, dim: 0.35 },
-  { shape: 1, x: 0, y: 0, s: 0.8, rx: 0, ry: 0.6, spin: 0.025, dim: 0.3 },
-  { shape: 3, x: 0, y: 0.15, s: 0.85, rx: 0.32, ry: -0.6, spin: 0.07, dim: 0.35 },
-  { shape: 1, x: 0, y: 0, s: 0.8, rx: 0, ry: 1.2, spin: 0.025, dim: 0.35 },
-  { shape: 1, x: 0, y: 0, s: 0.9, rx: 0, ry: 1.6, spin: 0.025, dim: 0.4 },
+  { shape: 1, x: 0, y: 0, s: 0.8, rx: 0, ry: 0, spin: 0.025, dim: 0.3 },
+  { shape: 1, x: 0, y: 0, s: 0.8, rx: 0, ry: 0.6, spin: 0.025, dim: 0.25 },
+  { shape: 1, x: 0, y: 0, s: 0.8, rx: 0, ry: 1.2, spin: 0.025, dim: 0.25 },
+  { shape: 1, x: 0, y: 0, s: 0.8, rx: 0, ry: 1.6, spin: 0.025, dim: 0.25 },
+  { shape: 1, x: 0, y: 0, s: 0.9, rx: 0, ry: 2, spin: 0.025, dim: 0.4 },
 ];
 
 // ─── Shaders ─────────────────────────────────────────────────────────────────

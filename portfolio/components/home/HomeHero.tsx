@@ -7,7 +7,9 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 
 import { Container } from "@/components/ui/Container";
 import { useLanguage } from "@/context/LanguageContext";
+import { GithubIcon, LinkedinIcon } from "@/components/widgets/Icons";
 import { SITE_CONFIG } from "@/lib/constants";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { cn } from "@/lib/utils";
 
 import { Rich } from "./Rich";
@@ -47,6 +49,8 @@ export function HomeHero() {
   const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
+  // Phones scroll natively; content drifting under the thumb feels laggy, so the parallax is desktop-only.
+  const desktop = useMediaQuery("(min-width: 1024px)");
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
   const contentY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -90]);
@@ -60,7 +64,7 @@ export function HomeHero() {
 
   return (
     <section ref={sectionRef} data-scene={0} className={styles.hero} aria-labelledby="home-hero-title">
-      <motion.div style={{ y: contentY, opacity: contentOpacity }} className={styles.heroContent}>
+      <motion.div style={desktop ? { y: contentY, opacity: contentOpacity } : undefined} className={styles.heroContent}>
         <Container>
           <div className={styles.heroCol}>
             <motion.p {...fadeUp(0.1)} className={styles.heroRole}>
@@ -79,7 +83,7 @@ export function HomeHero() {
               <Rich text={ui.statement} />
             </motion.p>
 
-            <motion.div {...fadeUp(0.9)} className="mt-8 flex flex-wrap items-center gap-3">
+            <motion.div {...fadeUp(0.9)} className={cn(styles.heroActions, "mt-8")}>
               <Link
                 href="/resume/"
                 className={styles.btnPrimary}
@@ -97,6 +101,15 @@ export function HomeHero() {
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 {ui.ctaEmail}
               </Link>
+            </motion.div>
+
+            <motion.div {...fadeUp(1)} className={cn(styles.heroSocial, styles.mobileOnly, "mt-6")}>
+              <a href={SITE_CONFIG.links.linkedin} target="_blank" rel="noopener noreferrer">
+                <LinkedinIcon size={16} /> LinkedIn
+              </a>
+              <a href={SITE_CONFIG.links.github} target="_blank" rel="noopener noreferrer">
+                <GithubIcon size={16} /> GitHub
+              </a>
             </motion.div>
           </div>
         </Container>

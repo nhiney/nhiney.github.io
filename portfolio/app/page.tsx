@@ -19,14 +19,14 @@ export const metadata: Metadata = {
       width: 1200,
       height: 630,
       type: "image/png",
-      alt: `${SITE_CONFIG.fullName} — Business Analyst & Product Owner`,
+      alt: `${SITE_CONFIG.fullName} — Product Owner`,
     }],
   },
   twitter: {
     card: "summary_large_image",
     images: [{
       url: SITE_CONFIG.ogImages.home,
-      alt: `${SITE_CONFIG.fullName} — Business Analyst & Product Owner`,
+      alt: `${SITE_CONFIG.fullName} — Product Owner`,
     }],
   },
 };

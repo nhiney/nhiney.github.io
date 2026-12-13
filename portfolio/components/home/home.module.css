@@ -31,8 +31,8 @@
 
 :global(.dark) .page {
   --ink: #fff;
-  --soft: #9a9a9a;
-  --mist: #bdbdbd;
+  --soft: #a3a3ab;
+  --mist: #c9c9cf;
   --line: hsl(0 0% 100% / 0.14);
   --line-strong: hsl(0 0% 100% / 0.35);
   --surface: hsl(0 0% 100% / 0.05);
@@ -161,9 +161,9 @@
 
 /* How she works: quieter text, key phrases lifted so a skim still gets it. */
 .heroStatement {
-  color: var(--soft);
+  color: var(--mist);
   font-size: clamp(1rem, 1.2vw, 1.1rem);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.7;
   max-width: 32rem;
 }
@@ -266,45 +266,17 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 100svh;
+  min-height: 88svh;
   padding-block: 6rem;
   scroll-margin-top: 4rem;
 }
 
-.sceneTall {
-  min-height: 140svh;
-}
-
 /* Phones: shorter scenes, the particles sit dimmed behind full-width text. */
 @media (max-width: 1023px) {
-  .scene,
-  .sceneTall {
+  .scene {
     min-height: 80svh;
     padding-block: 4.5rem;
   }
-}
-
-.colLeft,
-.colRight {
-  max-width: 34rem;
-}
-
-@media (min-width: 1024px) {
-  .colLeft {
-    max-width: min(34rem, 44%);
-  }
-
-  .colRight {
-    max-width: min(32rem, 40%);
-    margin-left: auto;
-    margin-right: 4%;
-  }
-}
-
-.colCenter {
-  max-width: 58rem;
-  margin-inline: auto;
-  text-align: center;
 }
 
 /* Type scale: hierarchy from size, not weight. */
@@ -317,14 +289,6 @@
   text-wrap: balance;
 }
 
-.h2 {
-  font-weight: 500;
-  font-size: clamp(1.8rem, 2.7vw, 2.4rem);
-  line-height: 1.14;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
 .h3 {
   font-weight: 500;
   font-size: clamp(1.15rem, 1.4vw, 1.3rem);
@@ -332,37 +296,27 @@
   letter-spacing: -0.02em;
 }
 
-:global(html[lang="vi"]) .display,
-:global(html[lang="vi"]) .h2 {
+:global(html[lang="vi"]) .display {
   line-height: 1.22;
 }
 
 .body {
   color: var(--mist);
-  font-size: 15.5px;
-  font-weight: 300;
+  font-size: 16.5px;
+  font-weight: 400;
   line-height: 1.65;
 }
 
 .caption {
   color: var(--soft);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
 /* Emphasis is white, not amber: amber stays rare (labels, links). */
-.body strong,
-.statement strong {
+.body strong {
   color: var(--ink);
   font-weight: 400;
-}
-
-.roleLabel {
-  color: var(--role);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .textLink {
@@ -380,92 +334,185 @@
   gap: 12px;
 }
 
-/* ─── Manifesto ────────────────────────────────────────────────────────────── */
-
-.statement {
-  color: var(--mist);
-  font-size: clamp(1.2rem, 1.8vw, 1.55rem);
-  font-weight: 400;
-  line-height: 1.45;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
 }
+
+/* ─── CV sections: a numbered label column beside dated entries ───────────── */
+
+.cvSection {
+  position: relative;
+  padding-block: 4.5rem;
+  scroll-margin-top: 4rem;
+}
+
+.cvGrid {
+  display: grid;
+  gap: 2rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.cvHead {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+@media (min-width: 1024px) {
+  .cvSection {
+    padding-block: 6.5rem;
+  }
+
+  .cvGrid {
+    grid-template-columns: 14rem minmax(0, 46rem);
+    column-gap: clamp(3rem, 7vw, 7rem);
+  }
+
+  /* The label stays in view while its entries scroll past. */
+  .cvHead {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+.cvIndex {
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cvTitle {
+  color: var(--ink);
+  font-size: clamp(1.5rem, 2vw, 1.85rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.cvLead {
+  color: var(--ink);
+  font-size: clamp(1.15rem, 1.5vw, 1.3rem);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+.cvLead strong {
+  font-weight: 500;
+}
+
+/* Label → value rows (profile facts, skills), like a spec sheet. */
+.cvFacts > div {
+  display: grid;
+  gap: 4px 2rem;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.cvFacts > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 640px) {
+  .cvFacts > div {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+}
+
+.cvFacts dt {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cvFacts dd {
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+/* Dated entries (projects, experience, certificates) split by hairlines. */
+.cvList > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.cvEntry {
+  display: grid;
+  gap: 6px 2rem;
+  padding-block: 1.75rem;
+}
+
+.cvEntry:first-child {
+  padding-top: 0;
+}
+
+@media (min-width: 640px) {
+  .cvEntry {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+  }
+}
+
+.cvDate {
+  padding-top: 3px;
+  color: var(--soft);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cvTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cvTags li {
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: var(--mist);
+  font-size: 12.5px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* ─── About figures: three numbers under the profile facts ────────────────── */
 
 .figures {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 3rem 1.5rem;
+  gap: 2rem 1.5rem;
 }
 
 @media (min-width: 768px) {
   .figures {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    column-gap: clamp(2rem, 4vw, 3.5rem);
   }
 }
 
 .figure {
   font-weight: 500;
-  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-size: clamp(2.2rem, 3vw, 2.8rem);
   line-height: 1;
   letter-spacing: -0.045em;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* The four ways she works, as quiet tags: skimmable at a glance. */
-.traitTags {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
 
-.traitTags li {
-  padding: 8px 16px;
-  border-radius: 999px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-/* ─── Project carousel: mockup card + details, violet round arrows ────────── */
-
-.carousel {
-  display: grid;
-  gap: 2.5rem;
-}
-
-.slide {
-  display: grid;
-  gap: 2.5rem;
-  align-items: center;
-}
-
-@media (min-width: 1024px) {
-  .slide {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    gap: 5rem;
-  }
-}
-
-.slideCard {
-  height: clamp(420px, 62svh, 600px);
-  border-radius: 24px;
-  overflow: hidden;
-}
-
-.slideTitle {
-  font-weight: 500;
-  font-size: clamp(1.8rem, 2.7vw, 2.4rem);
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-}
 
 .bullets {
   color: var(--mist);
-  font-size: 15.5px;
-  font-weight: 300;
+  font-size: 16px;
+  font-weight: 400;
   line-height: 1.55;
 }
 
@@ -484,129 +531,234 @@
   background: var(--soft);
 }
 
-.carouselNav {
+
+
+
+/* ─── Projects: one card per project, screenshot first ──────────────────────
+   A recruiter scans the picture, title, status and "what I did" in seconds;
+   the card is the one place below the hero that earns a panel. */
+
+.projectList {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.projectCard {
+  overflow: hidden;
+  border-radius: 16px;
+  background: hsl(var(--background) / 0.78);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 250ms ease;
+}
+
+.projectCard:hover {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.projectShot {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.navBtn {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--iris);
-  transition: background 200ms ease, transform 200ms ease;
-}
-
-.navBtn:hover {
-  background: var(--iris-hover);
-}
-
-.navBtn:active {
-  transform: scale(0.94);
-}
-
-/* ─── Skills: a two-column table, like a spec sheet ────────────────────────── */
-
-.skillTable > div {
-  display: grid;
-  gap: 4px 2rem;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-}
-
-.skillTable > div:last-child {
+  justify-content: center;
+  align-items: flex-start;
+  gap: 18px;
+  height: clamp(200px, 34vw, 300px);
+  padding: 28px 24px 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, hsl(256 76% 57% / 0.14), transparent 70%),
+    var(--surface);
   border-bottom: 1px solid var(--line);
 }
 
-@media (min-width: 640px) {
-  .skillTable > div {
-    grid-template-columns: 11rem minmax(0, 1fr);
-  }
-}
-
-.skillTable dt {
-  color: var(--ink);
-  font-size: 14.5px;
-  font-weight: 500;
-}
-
-.skillTable dd {
-  color: var(--mist);
-  font-size: 14.5px;
-  font-weight: 300;
-  line-height: 1.55;
-}
-
-/* ─── Certificates: names beside big clovers, loosely staggered ───────────── */
-
-.investors {
-  display: grid;
-  gap: 4rem;
-}
-
-@media (min-width: 1024px) {
-  .investors {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: center;
-  }
-
-  .investorsHead {
-    order: 2;
-  }
-}
-
-.investorList {
-  display: grid;
-  gap: 2.5rem;
-}
-
-@media (min-width: 640px) {
-  .investorList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3.5rem 2rem;
-  }
-
-  /* Stagger like scattered constellation points. */
-  .investorList > li:nth-child(even) {
-    transform: translate(12%, 55%);
-  }
-
-  .investorList > li:nth-child(3) {
-    transform: translateX(-6%);
-  }
-}
-
-.investor {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.investorIcon {
-  flex: none;
-  width: 64px;
-  height: 64px;
-  transition: transform 400ms var(--ease-out);
-}
-
-.investor:hover .investorIcon {
-  transform: scale(1.12) rotate(20deg);
-}
-
-.investorName {
+.projectShot img {
   display: block;
-  font-size: clamp(1.25rem, 1.7vw, 1.55rem);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 600ms var(--ease-out);
+}
+
+.projectShot[data-kind="window"] img {
+  width: min(92%, 640px);
+  height: auto;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 0 0 1px var(--line), 0 18px 40px -18px hsl(240 30% 4% / 0.55);
+}
+
+.projectShot[data-kind="phone"] img {
+  width: clamp(112px, 22%, 170px);
+  aspect-ratio: 1206 / 2622;
+  border-radius: 22px;
+  box-shadow: 0 0 0 5px hsl(240 10% 8%), 0 0 0 6px var(--line-strong), 0 18px 40px -18px hsl(240 30% 4% / 0.6);
+}
+
+.projectShot[data-kind="phone"] img + img {
+  margin-top: 36px;
+}
+
+.projectSubtitle {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.projectShot picture {
+  display: contents;
+}
+
+.projectCard:hover .projectShot img {
+  transform: translateY(-6px);
+}
+
+.projectBody {
+  padding: 22px 20px 20px;
+}
+
+@media (min-width: 640px) {
+  .projectStatus {
+    margin-left: auto;
+  }
+
+  .projectBody {
+    padding: 26px 28px 24px;
+  }
+}
+
+.projectMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  color: var(--soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.projectStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.projectStatus::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--amber);
+}
+
+.projectStatus[data-tone="ongoing"]::before {
+  background: #22c55e;
+}
+
+.projectTitle {
+  color: var(--ink);
   transition: color 200ms ease;
 }
 
-.investor:hover .investorName {
-  color: var(--amber);
+.projectTitle:hover {
+  color: var(--role);
+}
+
+.projectLabel {
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.projectChecks {
+  display: grid;
+  gap: 8px;
+  color: var(--mist);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.projectChecks li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.projectChecks svg {
+  margin-top: 3px;
+  color: var(--role);
+}
+
+.projectActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* Wide screens: the projects column grows and each card lies on its side,
+   screenshot left, story right, so all three fit in fewer scrolls. */
+@media (min-width: 1024px) {
+  .cvGridWide {
+    grid-template-columns: 14rem minmax(0, 66rem);
+  }
+}
+
+@media (min-width: 1180px) {
+  .projectCard {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .projectShot {
+    height: auto;
+    align-items: center;
+    padding: 32px 28px;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  /* Landscape shots fill the whole panel edge to edge instead of floating small. */
+  .projectShot[data-kind="window"] {
+    padding: 0;
+  }
+
+  .projectShot[data-kind="window"] img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-position: top;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .projectCard:hover .projectShot[data-kind="window"] img {
+    transform: scale(1.03);
+  }
+
+  .projectShot[data-kind="phone"] img {
+    width: min(42%, 190px);
+  }
+
+  .projectBody {
+    padding: 30px 32px 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projectShot img {
+    transition: none;
+  }
+  .projectCard:hover .projectShot img {
+    transform: none;
+  }
 }
 
 /* ─── Contact ──────────────────────────────────────────────────────────────── */
@@ -615,102 +767,215 @@
   padding-bottom: 0;
 }
 
-/* Device mockups — subtle 3D tilt driven by --rx / --ry from the pointer. */
-.mockStage {
-  perspective: 1200px;
-  display: grid;
-  place-items: center;
-  min-height: 340px;
-  height: 100%;
-  background:
-    radial-gradient(60% 65% at 50% 58%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 72%),
-    hsl(var(--foreground) / 0.025);
-  overflow: hidden;
+
+
+.figureCell {
+  align-items: flex-start;
+  justify-content: flex-end; /* column-reverse: numbers line up on top */
 }
 
-.mock {
-  transform: rotateX(var(--rx, 6deg)) rotateY(var(--ry, -12deg)) translateZ(0);
-  transform-style: preserve-3d;
-  transition: transform 600ms var(--ease-out);
-}
-
-.phone {
-  width: 210px;
-  height: 420px;
-  padding: 10px;
-  border-radius: 38px;
-  background: #0d0d14;
-  box-shadow:
-    inset 0 0 0 2px #2a2a36,
-    0 40px 60px -32px rgba(15, 15, 40, 0.45);
-}
-
-.screen {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 29px;
-  background: #fbfbfe;
-  color: #11111a;
-}
-
-.browser {
-  width: min(440px, 100%);
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
-  color: #11111a;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.06),
-    0 40px 60px -32px rgba(15, 15, 40, 0.4);
-}
-
-.chrome {
+/* Label stacks over its optional source chip; follows the cell's alignment. */
+.figureLabel {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  background: #f1f1f5;
-  border-bottom: 1px solid #e6e6ee;
+  flex-direction: column;
+  align-items: inherit;
+  gap: 12px;
 }
 
-.chrome i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #d9d9e3;
-}
-
-.mic {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--accent);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent);
-}
-
-.floatChip {
-  position: absolute;
+.sourceChip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 11px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #11111a;
-  background: #fff;
-  box-shadow: 0 12px 28px -14px rgba(15, 15, 40, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.06);
-  transform: translateZ(50px);
+  padding: 4px 10px 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: color 200ms ease, box-shadow 200ms ease;
 }
 
-.mockStage {
-  border-radius: 24px;
+.sourceChip:hover,
+.sourceChip:focus-visible {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
+
+/* Status-green dot: the figure is a live, auto-synced number. */
+.sourceDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgb(34 197 94 / 0.18);
+}
+
+/* ─── Phones & tablets: no WebGL, type does the work ──────────────────────────
+   The particle scene is not mounted below 1024px (HomeClient). After the
+   reference portfolio: a big bold name, large readable text, generous spacing,
+   and a faint speckle of seeds down the right edge instead of a 3D shape. */
+
+.heroSocial {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+
+.heroSocial a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  color: var(--soft);
+  font-size: 14.5px;
+  transition: color 200ms ease;
+}
+
+.heroSocial a:hover {
+  color: var(--ink);
+}
+
+@media (min-width: 1024px) {
+  .mobileOnly {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1023px) {
+
+  /* Seed specks down the right edge, fading out before the text column. */
+  .page::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 38%;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><circle cx='46.0' cy='22.5' r='1.5' fill='%236a40e6' fill-opacity='0.64'/><circle cx='14.8' cy='81.3' r='1.2' fill='%236a40e6' fill-opacity='0.38'/><circle cx='58.9' cy='34.7' r='1.2' fill='%236a40e6' fill-opacity='0.64'/><circle cx='18.8' cy='32.4' r='1.5' fill='%236a40e6' fill-opacity='0.37'/><circle cx='81.6' cy='8.7' r='0.7' fill='%236a40e6' fill-opacity='0.65'/><circle cx='41.4' cy='21.6' r='0.6' fill='%236a40e6' fill-opacity='0.55'/><circle cx='94.8' cy='16.0' r='1.2' fill='%23c27a1a' fill-opacity='0.41'/><circle cx='76.5' cy='10.5' r='0.6' fill='%23c27a1a' fill-opacity='0.45'/><circle cx='74.3' cy='107.7' r='1' fill='%236a40e6' fill-opacity='0.51'/><circle cx='42.8' cy='110.0' r='1.5' fill='%23c27a1a' fill-opacity='0.32'/><circle cx='42.8' cy='69.3' r='0.8' fill='%23c27a1a' fill-opacity='0.39'/><circle cx='135.3' cy='18.1' r='1' fill='%236a40e6' fill-opacity='0.47'/><circle cx='128.9' cy='59.4' r='1.5' fill='%236a40e6' fill-opacity='0.55'/><circle cx='109.3' cy='113.3' r='0.8' fill='%23c27a1a' fill-opacity='0.48'/><circle cx='80.9' cy='64.0' r='0.6' fill='%2314141a' fill-opacity='0.26'/><circle cx='92.3' cy='10.3' r='1.5' fill='%236a40e6' fill-opacity='0.55'/><circle cx='94.6' cy='62.6' r='1.5' fill='%236a40e6' fill-opacity='0.58'/><circle cx='5.1' cy='64.8' r='0.7' fill='%23c27a1a' fill-opacity='0.45'/><circle cx='31.7' cy='41.1' r='1.5' fill='%236a40e6' fill-opacity='0.49'/><circle cx='120.5' cy='13.0' r='1' fill='%236a40e6' fill-opacity='0.45'/><circle cx='20.6' cy='60.6' r='1.2' fill='%236a40e6' fill-opacity='0.50'/><circle cx='50.8' cy='122.3' r='0.7' fill='%236a40e6' fill-opacity='0.41'/><circle cx='33.5' cy='33.7' r='1' fill='%2314141a' fill-opacity='0.21'/><circle cx='40.3' cy='21.8' r='1.2' fill='%236a40e6' fill-opacity='0.55'/><circle cx='131.6' cy='95.9' r='1.2' fill='%2314141a' fill-opacity='0.29'/><circle cx='102.6' cy='64.1' r='1.5' fill='%23c27a1a' fill-opacity='0.42'/><circle cx='56.3' cy='16.1' r='1.5' fill='%236a40e6' fill-opacity='0.42'/><circle cx='135.9' cy='61.9' r='0.6' fill='%236a40e6' fill-opacity='0.37'/><circle cx='2.0' cy='22.6' r='0.6' fill='%2314141a' fill-opacity='0.28'/><circle cx='11.6' cy='30.3' r='1' fill='%236a40e6' fill-opacity='0.44'/></svg>");
+    background-size: 140px 140px;
+    -webkit-mask-image: linear-gradient(to left, #000 15%, transparent 100%);
+    mask-image: linear-gradient(to left, #000 15%, transparent 100%);
+  }
+
+  :global(.dark) .page::before {
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><circle cx='46.0' cy='22.5' r='1.5' fill='%23b9a3ff' fill-opacity='0.91'/><circle cx='14.8' cy='81.3' r='1.2' fill='%23b9a3ff' fill-opacity='0.54'/><circle cx='58.9' cy='34.7' r='1.2' fill='%23b9a3ff' fill-opacity='0.91'/><circle cx='18.8' cy='32.4' r='1.5' fill='%23b9a3ff' fill-opacity='0.53'/><circle cx='81.6' cy='8.7' r='0.7' fill='%23b9a3ff' fill-opacity='0.93'/><circle cx='41.4' cy='21.6' r='0.6' fill='%23b9a3ff' fill-opacity='0.78'/><circle cx='94.8' cy='16.0' r='1.2' fill='%23ffcf70' fill-opacity='0.62'/><circle cx='76.5' cy='10.5' r='0.6' fill='%23ffcf70' fill-opacity='0.67'/><circle cx='74.3' cy='107.7' r='1' fill='%23b9a3ff' fill-opacity='0.73'/><circle cx='42.8' cy='110.0' r='1.5' fill='%23ffcf70' fill-opacity='0.49'/><circle cx='42.8' cy='69.3' r='0.8' fill='%23ffcf70' fill-opacity='0.58'/><circle cx='135.3' cy='18.1' r='1' fill='%23b9a3ff' fill-opacity='0.67'/><circle cx='128.9' cy='59.4' r='1.5' fill='%23b9a3ff' fill-opacity='0.78'/><circle cx='109.3' cy='113.3' r='0.8' fill='%23ffcf70' fill-opacity='0.72'/><circle cx='80.9' cy='64.0' r='0.6' fill='%23ffffff' fill-opacity='0.59'/><circle cx='92.3' cy='10.3' r='1.5' fill='%23b9a3ff' fill-opacity='0.79'/><circle cx='94.6' cy='62.6' r='1.5' fill='%23b9a3ff' fill-opacity='0.83'/><circle cx='5.1' cy='64.8' r='0.7' fill='%23ffcf70' fill-opacity='0.67'/><circle cx='31.7' cy='41.1' r='1.5' fill='%23b9a3ff' fill-opacity='0.70'/><circle cx='120.5' cy='13.0' r='1' fill='%23b9a3ff' fill-opacity='0.64'/><circle cx='20.6' cy='60.6' r='1.2' fill='%23b9a3ff' fill-opacity='0.71'/><circle cx='50.8' cy='122.3' r='0.7' fill='%23b9a3ff' fill-opacity='0.59'/><circle cx='33.5' cy='33.7' r='1' fill='%23ffffff' fill-opacity='0.47'/><circle cx='40.3' cy='21.8' r='1.2' fill='%23b9a3ff' fill-opacity='0.78'/><circle cx='131.6' cy='95.9' r='1.2' fill='%23ffffff' fill-opacity='0.66'/><circle cx='102.6' cy='64.1' r='1.5' fill='%23ffcf70' fill-opacity='0.63'/><circle cx='56.3' cy='16.1' r='1.5' fill='%23b9a3ff' fill-opacity='0.60'/><circle cx='135.9' cy='61.9' r='0.6' fill='%23b9a3ff' fill-opacity='0.53'/><circle cx='2.0' cy='22.6' r='0.6' fill='%23ffffff' fill-opacity='0.65'/><circle cx='11.6' cy='30.3' r='1' fill='%23b9a3ff' fill-opacity='0.63'/></svg>");
+    opacity: 0.8;
+  }
+
+  /* Hero: starts right under the header, name in two bold lines. */
+  .hero {
+    min-height: auto;
+  }
+
+  .heroContent {
+    padding: 2.75rem 0 3.5rem;
+  }
+
+  .heroTitle {
+    white-space: normal;
+    font-size: clamp(2.5rem, 12.4vw, 3.6rem);
+    font-weight: 650;
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .heroTagline {
+    max-width: none;
+    font-size: 1.3rem;
+    line-height: 1.42;
+  }
+
+  .heroStatement {
+    max-width: none;
+    color: var(--mist);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.65;
+  }
+
+  .heroActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .heroActions > * {
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+
+  /* Sections: content height, generous spacing, no full-screen scenes. */
+  .scene {
+    min-height: auto;
+    padding-block: 3.75rem;
+  }
+
+  .h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .body,
+  .bullets {
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  .caption {
+    font-size: 14px;
+  }
+
+  /* Figures: a 2×2 spec grid with hairlines, numbers bold. */
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    padding-top: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  /* An odd count leaves the last cell alone: let it span the row. */
+  .figureCell:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .figureCell {
+    align-items: flex-start;
+    justify-content: flex-end; /* column-reverse: number on top */
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .figureCell:nth-child(odd) {
+    padding-right: 16px;
+    border-right: 1px solid var(--line);
+  }
+
+  .figureCell:nth-child(even) {
+    padding-left: 20px;
+  }
+
+  .figure {
+    font-size: 2.3rem;
+    font-weight: 600;
+  }
+
+  /* Experience: a vertical timeline. */
+  
+
+  .display {
+    font-size: clamp(2rem, 9vw, 2.6rem);
+    font-weight: 600;
+  }
+}
+
 
 /* ─── Accessibility ────────────────────────────────────────────────────────── */
 
@@ -720,9 +985,3 @@
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mock,
-  .investorIcon {
-    transition: none;
-  }
-}

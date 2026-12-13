@@ -8,8 +8,8 @@ import { Heading } from "@/components/ui/Heading";
 import { Badge } from "@/components/ui/Badge";
 import { useLanguage } from "@/context/LanguageContext";
 
-const CV_PATH = "/cv.pdf";
-const CV_FILENAME = "NguyenThiYenNhi_CV.pdf";
+const CV_PATH = "/NguyenThiYenNhi_ProductOwner_CV.pdf";
+const CV_FILENAME = "NguyenThiYenNhi_ProductOwner_CV.pdf";
 
 export function ResumeClient() {
   const { t } = useLanguage();

@@ -75,7 +75,7 @@ export function Footer() {
               )
             )}
             <a
-              href="/cv.pdf"
+              href="/NguyenThiYenNhi_ProductOwner_CV.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"

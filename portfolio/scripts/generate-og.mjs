@@ -68,16 +68,16 @@ const PAGE_CARDS = [
   {
     slug: "home",
     label: "Nguyen Thi Yen Nhi",
-    title: "Business Analyst",
-    subtitle: "Tech-savvy · IT background",
-    description:
-      "I turn business needs into user stories, system flows, and clear specs — bridging stakeholders and engineering, backed by a Computer Science foundation.",
-    chips: ["User Stories", "BPMN 2.0", "Data Modeling", "Agile / Scrum", "SQL"],
-    footer: "Business Analysis · Data · Product",
-    statLabel: "Focus",
-    statValue: "BA",
+    name: "Nguyễn Thị Yến Nhi",
+    title: "Product Owner",
+    description: "I turn user needs into clear specs, then work with developers sprint by sprint until the product ships.",
+    // Facts from the homepage copy (homeCopy.ts / homeProjects.ts).
+    highlights: [
+      ["Led a 4-person team", "· ICare healthcare app"],
+      ["99.5% AI extraction", "· Smart-Logi pilot"],
+      ["Specs that match the code", "· Flutter, ASP.NET"],
+    ],
     accent: PALETTE.blue,
-    accentAlt: PALETTE.violet,
   },
   {
     slug: "blog",
@@ -198,22 +198,25 @@ const FONTS_DIR = resolve(__dirname, "fonts");
 // Satori keeps only one font per (name, weight), so subsets must each get their
 // OWN name and be listed together in the CSS fontFamily stack — that is how a
 // glyph missing in "latin" falls through to "latin-ext" and "vietnamese".
-function loadSubsetFonts(base, baseName, weights) {
+function loadSubsetFonts(base, baseName, weights, style = "normal") {
   const subsets = { latin: baseName, "latin-ext": `${baseName}X`, vietnamese: `${baseName}V` };
   const out = [];
   for (const weight of weights) {
     for (const [subset, name] of Object.entries(subsets)) {
-      const filePath = resolve(FONTS_DIR, `${base}-${subset}-${weight}.woff`);
+      const suffix = style === "italic" ? "-italic" : "";
+      const filePath = resolve(FONTS_DIR, `${base}-${subset}-${weight}${suffix}.woff`);
       if (!existsSync(filePath)) continue;
-      out.push({ name, data: toArrayBuffer(readFileSync(filePath)), weight, style: "normal" });
+      out.push({ name, data: toArrayBuffer(readFileSync(filePath)), weight, style });
     }
   }
   return out;
 }
 
 // Full fontFamily stacks (latin → latin-ext → vietnamese → unicode fallback).
+// Be Vietnam Pro (drawn for Vietnamese, so diacritics stay clean) for text;
+// Fraunces, a soft editorial serif, for headlines.
 const SANS = "'OGSans', 'OGSansX', 'OGSansV', 'OGUni'";
-const DISP = "'OGDisp', 'OGDispX', 'OGDispV', 'OGSansV', 'OGUni'";
+const DISP = "'OGDisp', 'OGDispX', 'OGDispV', 'OGUni'";
 
 function el(type, props, ...rest) {
   const children = rest
@@ -231,7 +234,10 @@ function el(type, props, ...rest) {
 function truncate(value, max) {
   const chars = Array.from(String(value ?? "").replace(/\s+/g, " ").trim());
   if (chars.length <= max) return chars.join("");
-  return `${chars.slice(0, max - 1).join("").trimEnd()}…`;
+  const cut = chars.slice(0, max - 1).join("");
+  const space = cut.lastIndexOf(" ");
+  // Break on a word boundary so the ellipsis never lands mid-word.
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:·—-]+$/, "")}…`;
 }
 
 function compactDate(value) {
@@ -260,68 +266,48 @@ function titleSize(title, base = 58) {
   return base;
 }
 
-function chip(text, accent) {
-  return el(
-    "div",
-    {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        height: "36px",
-        padding: "0 16px",
-        borderRadius: "7px",
-        background: `${accent}0f`,
-        border: `1px solid ${accent}2e`,
-        fontFamily: SANS,
-        color: "#3a4a63",
-        fontSize: "14px",
-        fontWeight: 600,
-        whiteSpace: "nowrap",
-      },
-    },
-    truncate(text, 24),
-  );
+// Dark "profile card" layout: name pill + site badge on top, one big headline,
+// a line of context, highlight tags, then a meta line and one stat badge.
+// Sizes stay legible when chat apps shrink the card to ~500px wide.
+
+const DARK = {
+  bg: "#0C0A0E",
+  text: "#FBF4F7",
+  muted: "#B9A9B2",
+  faint: "#8A7882",
+  chip: "rgba(255,255,255,0.05)",
+  chipLine: "rgba(255,255,255,0.08)",
+  rule: "rgba(255,255,255,0.09)",
+};
+
+// One rose accent across every card, softened so it reads on the dark plum base.
+const ROSE = "#F59AC3";
+
+function text(value, style) {
+  return el("div", { style: { display: "flex", ...style } }, value);
 }
 
-function dot(color, size = 9) {
+function rgba(hex, alpha) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+function glow(left, top, size, hex, alpha) {
   return el("div", {
     style: {
       display: "flex",
-      width: `${size}px`,
-      height: `${size}px`,
+      position: "absolute",
+      left,
+      top,
+      width: size,
+      height: size,
       borderRadius: "50%",
-      background: color,
+      background: `radial-gradient(circle at center, ${rgba(hex, alpha)} 0%, ${rgba(hex, alpha * 0.45)} 35%, ${rgba(hex, 0)} 70%)`,
     },
   });
 }
 
-function brandPill({ accent }) {
-  return el(
-    "div",
-    {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: "8px",
-        height: "38px",
-        padding: "0 14px",
-        borderRadius: "999px",
-        background: "rgba(255,255,255,0.9)",
-        border: "1px solid #dbe6f3",
-        boxShadow: `0 14px 34px ${accent}18`,
-        fontFamily: SANS,
-        color: "#16243C",
-        fontSize: "16px",
-        fontWeight: 700,
-      },
-    },
-    dot(accent),
-    SITE.name,
-  );
-}
-
-function topBrand({ accent }) {
+function namePill(value, accent) {
   return el(
     "div",
     {
@@ -329,279 +315,469 @@ function topBrand({ accent }) {
         display: "flex",
         alignItems: "center",
         gap: "10px",
+        height: "40px",
+        padding: "0 18px",
+        borderRadius: "999px",
+        background: `${accent}24`,
+        color: accent,
+        fontSize: "18px",
+        fontWeight: 600,
       },
     },
-    dot(accent, 11),
-    el(
-      "div",
-      {
-        style: {
-          display: "flex",
-          fontFamily: SANS,
-          color: "#51617a",
-          fontSize: "17px",
-          fontWeight: 600,
-        },
-      },
-      SITE.domain,
-    ),
+    el("div", { style: { display: "flex", width: "8px", height: "8px", borderRadius: "50%", background: accent } }),
+    value,
   );
 }
 
-function statBox({ label, value, accent }) {
+const AVATAR = `data:image/jpeg;base64,${readFileSync(resolve(ROOT_DIR, "public/avatar.jpg")).toString("base64")}`;
+
+function siteBadge(accent) {
+  return el(
+    "div",
+    { style: { display: "flex", alignItems: "center", gap: "12px" } },
+    el("img", {
+      src: AVATAR,
+      width: 40,
+      height: 40,
+      style: { borderRadius: "50%", border: `2px solid ${accent}` },
+    }),
+    text(SITE.domain, { color: DARK.muted, fontSize: "18px", fontWeight: 400 }),
+  );
+}
+
+function tag(value) {
+  return text(value, {
+    alignItems: "center",
+    height: "36px",
+    padding: "0 14px",
+    borderRadius: "6px",
+    background: DARK.chip,
+    border: `1px solid ${DARK.chipLine}`,
+    color: "#E6D5DE",
+    fontSize: "16px",
+    fontWeight: 400,
+    whiteSpace: "nowrap",
+  });
+}
+
+function statBadge([k, v], accent) {
   return el(
     "div",
     {
       style: {
         display: "flex",
         flexDirection: "column",
-        gap: "5px",
-        alignItems: "flex-end",
-        justifyContent: "center",
-        minWidth: "114px",
-        height: "60px",
-        padding: "0 16px",
+        gap: "4px",
+        padding: "12px 20px",
         borderRadius: "10px",
-        border: `1px solid ${accent}30`,
-        background: `${accent}10`,
+        background: rgba(accent, 0.1),
+        border: `1px solid ${rgba(accent, 0.35)}`,
       },
     },
-    el(
-      "div",
-      {
-        style: {
-            display: "flex",
-            fontFamily: SANS,
-            color: accent,
-          fontSize: "11px",
-          fontWeight: 700,
-          textTransform: "uppercase",
-          letterSpacing: "0.08em",
-        },
-      },
-      label,
-    ),
-    el(
-      "div",
-      {
-        style: {
-            display: "flex",
-            fontFamily: DISP,
-            color: PALETTE.ink,
-          fontSize: "24px",
-          lineHeight: 1,
-          fontWeight: 800,
-        },
-      },
-      value,
-    ),
+    text(k.toUpperCase(), { color: accent, fontSize: "13px", fontWeight: 600, letterSpacing: "0.14em" }),
+    text(v, { color: DARK.text, fontSize: "28px", fontWeight: 600, letterSpacing: "-0.01em" }),
   );
 }
 
-function softWash({ accent, accentAlt }) {
-  return [
-    el("div", {
-      style: {
-        display: "flex",
-        position: "absolute",
-        left: "-110px",
-        top: "-110px",
-        width: "410px",
-        height: "300px",
-        borderRadius: "999px",
-        background: `radial-gradient(circle at center, ${accent}22 0%, ${accent}0f 36%, rgba(255,255,255,0) 70%)`,
-      },
-    }),
-    el("div", {
-      style: {
-        display: "flex",
-        position: "absolute",
-        right: "-115px",
-        bottom: "-120px",
-        width: "390px",
-        height: "260px",
-        borderRadius: "999px",
-        background: `radial-gradient(circle at center, ${accentAlt}18 0%, ${accentAlt}0c 38%, rgba(255,255,255,0) 72%)`,
-      },
-    }),
-  ];
+// ── Dandelion ────────────────────────────────────────────────────────────────
+// A 2D take on the homepage's particle dandelion (components/home/sceneShapes.ts):
+// same Fibonacci-sphere seed directions, filaments to small tufts, a curved stem,
+// and a few seeds drifting off. Rendered as an SVG <img> so satori stays fast.
+
+const VIOLET = "#A68AFF";
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-function socialCard(config, { article = false } = {}) {
-  const accent = config.accent;
-  const accentAlt = config.accentAlt ?? config.accent;
-  const title = truncate(config.title, article ? 104 : 92);
-  const description = truncate(config.description, article ? 168 : 158);
-  const meta = article
-    ? `${config.label}${config.date ? ` · ${compactDate(config.date)}` : ""}`
-    : config.subtitle;
-  const footer = `${SITE.domain} · ${config.footer ?? "Business Analysis · Data · Product"}`;
+function mix(a, b, t) {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (sh) => Math.round(((pa >> sh) & 255) * (1 - t) + ((pb >> sh) & 255) * t);
+  // Hex out, so mixes can be mixed again.
+  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, "0")}`;
+}
+
+// A 3D seed head projected with perspective. Each seed is a beak plus a pappus:
+// a soft umbrella of slightly curved hairs. The windward side has gaps where
+// seeds already left; those seeds drift off along a curved gust. The head is
+// drawn twice — blurred underneath for a soft bloom, crisp on top.
+function dandelionSvg({ w, h, cx, cy, R, seed = 29, drift = 9, stem = true }) {
+  const rnd = mulberry32(seed);
+  const f = (n) => n.toFixed(1);
+  const D = 4.6;
+  const ry = 0.5;
+  const rx = 0.3;
+  const rot = ([x, y, z]) => {
+    const x1 = x * Math.cos(ry) + z * Math.sin(ry);
+    const z1 = -x * Math.sin(ry) + z * Math.cos(ry);
+    return [x1, y * Math.cos(rx) - z1 * Math.sin(rx), y * Math.sin(rx) + z1 * Math.cos(rx)];
+  };
+  const project = (p, at = [0, 0, 0]) => {
+    const [x, y, z] = rot(p);
+    const zz = z + at[2];
+    const s = D / (D - zz);
+    return { x: cx + (x + at[0]) * R * s, y: cy - (y + at[1]) * R * s, z: zz, s };
+  };
+  const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+  const scale = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const norm = (a) => scale(a, 1 / Math.hypot(...a));
+  const basis = (d) => {
+    const u0 = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const u = norm([d[1] * u0[2] - d[2] * u0[1], d[2] * u0[0] - d[0] * u0[2], d[0] * u0[1] - d[1] * u0[0]]);
+    return [u, [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]]];
+  };
+  const hair = (d, depth) => {
+    // Lavender at the rim, pink toward the light, near-white at the front.
+    const base = mix(VIOLET, ROSE, Math.min(1, Math.max(0, (d[1] * 0.6 - d[0] * 0.5 + 1) / 2)));
+    return mix(base, "#FFE4F0", Math.max(0, depth - 0.6) * 0.8);
+  };
+
+  // A pappus: fine silky hairs that open like a parasol and droop at the ends.
+  // No dots on the tips: real pappus hairs taper away, and dots read as a node graph.
+  const pappus = (tipW, d, size, color, op, at) => {
+    const out = [];
+    const tip = project(tipW, at);
+    const [u, v] = basis(d);
+    const silk = mix(color, "#FFF0F6", 0.45);
+    const n = 15;
+    const twist = rnd() * Math.PI;
+    for (let j = 0; j < n; j++) {
+      const phi = twist + (j / n) * Math.PI * 2 + (rnd() - 0.5) * 0.3;
+      const theta = 1.1 + rnd() * 0.3; // opening angle from the beak axis
+      const len = size * (0.85 + rnd() * 0.3);
+      const side = add(scale(u, Math.cos(phi)), scale(v, Math.sin(phi)));
+      const dirH = norm(add(scale(d, Math.cos(theta)), side, Math.sin(theta)));
+      // Rise first, then sag: the control point sits above the end point.
+      const ctrl = project(add(add(tipW, dirH, len * 0.55), d, len * 0.28), at);
+      const end = project(add(add(tipW, dirH, len), d, -len * 0.04), at);
+      out.push(
+        `<path d="M${f(tip.x)} ${f(tip.y)} Q${f(ctrl.x)} ${f(ctrl.y)} ${f(end.x)} ${f(end.y)}" fill="none" stroke="${silk}" stroke-opacity="${(op * 0.85).toFixed(2)}" stroke-width="${(0.5 * end.s).toFixed(2)}" stroke-linecap="round"/>`,
+      );
+    }
+    return out.join("");
+  };
+
+  const N = 190;
+  const dirs = [];
+  // Windward side (upper right) loses seeds first: thin it out irregularly.
+  const wind = norm([0.75, 0.55, 0.2]);
+  for (let k = 0; k < N; k++) {
+    const y = 1 - (2 * (k + 0.5)) / N;
+    if (y < -0.78) continue;
+    const r = Math.sqrt(1 - y * y);
+    const a = k * 2.399963;
+    const d = norm([Math.cos(a) * r + (rnd() - 0.5) * 0.08, y + (rnd() - 0.5) * 0.08, Math.sin(a) * r + (rnd() - 0.5) * 0.08]);
+    const facing = d[0] * wind[0] + d[1] * wind[1] + d[2] * wind[2];
+    if (facing > 0.45 && rnd() < (facing - 0.45) * 1.6) continue;
+    dirs.push(d);
+  }
+  dirs.sort((p, q) => rot(p)[2] - rot(q)[2]);
+
+  const far = [];
+  const front = [];
+  for (const d of dirs) {
+    const depth = (rot(d)[2] + 1) / 2;
+    const color = hair(d, depth);
+    const reach = 0.8 + rnd() * 0.08;
+    const tipW = scale(d, reach);
+    const tip = project(tipW);
+    const base = project(scale(d, 0.13));
+    const op = (0.34 + depth * 0.6).toFixed(2);
+    const svg =
+      `<line x1="${f(base.x)}" y1="${f(base.y)}" x2="${f(tip.x)}" y2="${f(tip.y)}" stroke="${color}" stroke-opacity="${(op * 0.5).toFixed(2)}" stroke-width="${(0.5 * tip.s).toFixed(2)}"/>` +
+      pappus(tipW, d, 0.17 + rnd() * 0.04, color, op);
+    (depth < 0.42 ? far : front).push(svg);
+  }
+
+  // Core: a domed receptacle studded with seed sockets, lit from the upper left.
+  const core = [];
+  for (let k = 0; k < 220; k++) {
+    const y = 1 - 2 * rnd();
+    const r = Math.sqrt(1 - y * y);
+    const a = rnd() * Math.PI * 2;
+    const dW = [Math.cos(a) * r, y, Math.sin(a) * r];
+    const p = project(scale(dW, 0.085));
+    const lit = Math.max(0, (-dW[0] * 0.6 + dW[1] * 0.8 + rot(dW)[2]) / 1.8);
+    core.push({
+      z: p.z,
+      svg: `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${(0.9 + lit * 1.1).toFixed(2)}" fill="${mix("#B0508A", "#FFD9EA", lit)}" fill-opacity="${(0.6 + lit * 0.4).toFixed(2)}"/>`,
+    });
+  }
+  core.sort((p, q) => p.z - q.z);
+
+  const head =
+    `<g filter="url(#dof)">${far.join("")}</g>` + core.map((c) => c.svg).join("") + front.join("");
+
+  // Stem: a tapering, translucent tube with a highlight on its lit edge.
+  let stemSvg = "";
+  if (stem) {
+    const s0 = project([0, -0.12, 0]);
+    const path = (dx) =>
+      `M${f(s0.x + dx)} ${f(s0.y)} C ${f(s0.x - R * 0.04 + dx)} ${f(s0.y + R * 0.75)} ${f(s0.x - R * 0.3 + dx)} ${f(s0.y + R * 1.25)} ${f(s0.x - R * 0.16 + dx)} ${h + 30}`;
+    stemSvg =
+      `<path d="${path(0)}" fill="none" stroke="url(#stem)" stroke-width="5" stroke-linecap="round"/>` +
+      `<path d="${path(-1.4)}" fill="none" stroke="#FFE0EE" stroke-opacity="0.4" stroke-width="1" stroke-linecap="round"/>`;
+  }
+
+  // Seeds riding a curved gust up and to the right; size and focus vary with depth.
+  const drifting = [];
+  const blurred = [];
+  for (let k = 0; k < drift; k++) {
+    const t = (k + 0.6) / drift;
+    const pos = [0.95 + t * 1.25, 0.35 + t * 0.9 + Math.sin(t * 5) * 0.12, (rnd() - 0.5) * 1.4];
+    const dir = norm([0.3 + rnd() * 0.5, 1, (rnd() - 0.5) * 0.9]);
+    const color = mix(ROSE, VIOLET, rnd() * 0.6);
+    const op = (0.85 - t * 0.35).toFixed(2);
+    const beakEnd = scale(dir, -0.2);
+    const b0 = project([0, 0, 0], pos);
+    const b1 = project(beakEnd, pos);
+    const svg =
+      `<line x1="${f(b0.x)}" y1="${f(b0.y)}" x2="${f(b1.x)}" y2="${f(b1.y)}" stroke="${color}" stroke-opacity="${op}" stroke-width="${(0.8 * b0.s).toFixed(2)}"/>` +
+      `<circle cx="${f(b1.x)}" cy="${f(b1.y)}" r="${(1.6 * b1.s).toFixed(2)}" fill="${color}" fill-opacity="${op}"/>` +
+      pappus([0, 0, 0], dir, 0.17, color, op, pos);
+    (pos[2] > 0.45 || pos[2] < -0.5 ? blurred : drifting).push(svg);
+  }
+  // One seed right in front of the lens: big and out of focus.
+  const lensDir = norm([0.5, 1, 0.3]);
+  const lens = drift ? pappus([0, 0, 0], lensDir, 0.3, mix(ROSE, VIOLET, 0.3), "0.5", [0.85, -0.6, 2]) : "";
+
+  const dust = [];
+  for (let k = 0; k < 120; k++) {
+    dust.push(
+      `<circle cx="${f(rnd() * w)}" cy="${f(rnd() * h)}" r="${(0.4 + rnd() * 1.1).toFixed(2)}" fill="${mix(ROSE, VIOLET, rnd())}" fill-opacity="${(0.06 + rnd() * 0.3).toFixed(2)}"/>`,
+    );
+  }
+  const bokeh = [];
+  for (let k = 0; k < 8; k++) {
+    bokeh.push(
+      `<circle cx="${f(cx + (rnd() - 0.3) * R * 2.8)}" cy="${f(cy + (rnd() - 0.5) * R * 2.6)}" r="${f(8 + rnd() * 28)}" fill="${mix(ROSE, VIOLET, rnd())}" fill-opacity="${(0.05 + rnd() * 0.1).toFixed(2)}"/>`,
+    );
+  }
+
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+    `<defs>` +
+    `<radialGradient id="g"><stop offset="0" stop-color="${ROSE}" stop-opacity="0.26"/><stop offset="0.5" stop-color="${VIOLET}" stop-opacity="0.08"/><stop offset="1" stop-color="${VIOLET}" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="stem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${VIOLET}" stop-opacity="0.8"/><stop offset="1" stop-color="${ROSE}" stop-opacity="0.15"/></linearGradient>` +
+    `<filter id="dof" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.1"/></filter>` +
+    `<filter id="bloom" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>` +
+    `<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>` +
+    `<filter id="lens" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.8"/></filter>` +
+    `<filter id="mid" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter>` +
+    `<g id="head">${head}</g>` +
+    `</defs>` +
+    `<circle cx="${cx}" cy="${cy}" r="${R * 1.55}" fill="url(#g)"/>` +
+    `<g filter="url(#soft)">${bokeh.join("")}</g>` +
+    dust.join("") +
+    stemSvg +
+    `<use xlink:href="#head" href="#head" filter="url(#bloom)" opacity="0.75"/>` +
+    `<use xlink:href="#head" href="#head"/>` +
+    `<g filter="url(#mid)">${blurred.join("")}</g>` +
+    drifting.join("") +
+    (lens ? `<g filter="url(#lens)">${lens}</g>` : "") +
+    `</svg>`
+  );
+}
+
+// Rasterize each dandelion once and reuse the PNG: ~100 article cards share one.
+const artCache = new Map();
+function dandelionPng(opts) {
+  const key = JSON.stringify(opts);
+  if (!artCache.has(key)) {
+    const png = new Resvg(dandelionSvg(opts), { fitTo: { mode: "width", value: opts.w } }).render().asPng();
+    artCache.set(key, `data:image/png;base64,${Buffer.from(png).toString("base64")}`);
+  }
+  return artCache.get(key);
+}
+
+function art(src, w, h, style = {}) {
+  return el("img", { src, width: w, height: h, style: { position: "absolute", left: 0, top: 0, ...style } });
+}
+
+// Homepage card: name pill + site badge on top, the role as the headline, one
+// line about the work, then three highlights — with the 3D dandelion on the right.
+function homeCard(config) {
+  const accent = ROSE;
+  const highlight = ([strong, rest]) =>
+    el(
+      "div",
+      { style: { display: "flex", alignItems: "center", gap: "14px" } },
+      el("div", {
+        style: { display: "flex", width: "9px", height: "9px", borderRadius: "2px", background: accent, transform: "rotate(45deg)" },
+      }),
+      el(
+        "div",
+        { style: { display: "flex", gap: "8px", fontSize: "21px" } },
+        text(strong, { color: DARK.text, fontWeight: 600 }),
+        text(rest, { color: DARK.muted, fontWeight: 400 }),
+      ),
+    );
 
   return el(
     "div",
     {
       style: {
         display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
         width: "1200px",
         height: "630px",
-        background: "#eef4fc",
+        padding: "52px 68px 58px",
+        background: DARK.bg,
         fontFamily: SANS,
-        padding: "36px",
         position: "relative",
         overflow: "hidden",
       },
     },
+    art(dandelionPng({ w: 1200, h: 630, cx: 900, cy: 320, R: 190 }), 1200, 630),
     el(
       "div",
-      {
-        style: {
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          width: "1128px",
-          height: "558px",
-          padding: "50px 52px 44px",
-          borderRadius: "28px",
-          background: "#ffffff",
-          border: "1px solid #dbe6f3",
-          boxShadow: "0 26px 70px rgba(37, 99, 235, 0.10)",
-          position: "relative",
-          overflow: "hidden",
+      { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
+      namePill(config.name, accent),
+      siteBadge(accent),
+    ),
+    el(
+      "div",
+      { style: { display: "flex", flexDirection: "column", width: "640px" } },
+      el(
+        "div",
+        {
+          style: {
+            display: "flex",
+            gap: "20px",
+            alignItems: "baseline",
+            fontFamily: DISP,
+            color: DARK.text,
+            fontSize: "84px",
+            fontWeight: 600,
+            letterSpacing: "-0.02em",
+            lineHeight: 1.05,
+          },
         },
-      },
-      ...softWash({ accent, accentAlt }),
-      el("div", {
-        style: {
-          display: "flex",
-          position: "absolute",
-          left: 0,
-          top: "118px",
-          width: "4px",
-          height: "390px",
-          background: `linear-gradient(180deg, ${accent}, ${accentAlt}55)`,
-        },
+        // Last word in pink italic: "Product *Owner*".
+        ...config.title.split(" ").map((word, i, all) =>
+          text(word, i === all.length - 1 ? { fontStyle: "italic", fontWeight: 400, color: "#FFB3D3" } : {}),
+        ),
+      ),
+      text(config.description, {
+        marginTop: "18px",
+        color: DARK.muted,
+        fontSize: "24px",
+        lineHeight: 1.45,
+        fontWeight: 400,
+        maxWidth: "600px",
       }),
       el(
         "div",
-        {
-          style: {
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            position: "relative",
-          },
-        },
-        brandPill({ accent }),
-      ),
-      el(
-        "div",
-        {
-          style: {
-            display: "flex",
-            flexDirection: "column",
-            gap: "18px",
-            maxWidth: article ? "925px" : "900px",
-            position: "relative",
-          },
-        },
-        el(
-          "div",
-          {
-            style: {
-              display: "flex",
-              fontFamily: SANS,
-              color: accent,
-              fontSize: "15px",
-              fontWeight: 700,
-              letterSpacing: "0.13em",
-              textTransform: "uppercase",
-            },
-          },
-          meta.toUpperCase(),
-        ),
-        el(
-          "div",
-          {
-            style: {
-              display: "flex",
-              fontFamily: DISP,
-              color: PALETTE.ink,
-              fontSize: `${titleSize(title, article ? 56 : 62)}px`,
-              lineHeight: 1.08,
-              fontWeight: 800,
-              letterSpacing: "-0.018em",
-            },
-          },
-          title,
-        ),
-        el(
-          "div",
-          {
-            style: {
-              display: "flex",
-              fontFamily: SANS,
-              color: "#51617a",
-              fontSize: article ? "21px" : "22px",
-              lineHeight: 1.5,
-              fontWeight: 400,
-              maxWidth: article ? "860px" : "890px",
-            },
-          },
-          description,
-        ),
-      ),
-      el(
-        "div",
-        {
-          style: {
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            gap: "24px",
-            position: "relative",
-          },
-        },
-        el(
-          "div",
-          {
-            style: {
-              display: "flex",
-              flexDirection: "column",
-              gap: "68px",
-            },
-          },
-          el(
-            "div",
-            {
-              style: {
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "8px",
-                maxWidth: "760px",
-              },
-            },
-            ...(config.chips ?? []).slice(0, 5).map((item) => chip(item, accent)),
-          ),
-          el(
-            "div",
-            {
-              style: {
-                display: "flex",
-                fontFamily: SANS,
-                color: "#8aa0bd",
-                fontSize: "15px",
-                fontWeight: 400,
-              },
-            },
-            footer,
-          ),
-        ),
+        { style: { display: "flex", flexDirection: "column", gap: "14px", marginTop: "34px" } },
+        ...config.highlights.map(highlight),
       ),
     ),
   );
 }
 
+function socialCard(config, { article = false } = {}) {
+  const accent = ROSE;
+  const title = truncate(config.title, article ? 90 : 80);
+  const description = truncate(config.description, 140);
+  const pill = config.pill ?? (article ? config.label : config.subtitle);
+  const meta =
+    config.meta ??
+    [SITE.name, article && config.date ? compactDate(config.date) : null].filter(Boolean).join(" · ");
+  const stat =
+    config.stat ??
+    // Only real numbers earn the badge ("5 min", "60+"), not words like "Verified".
+    (/\d/.test(config.statValue ?? "") ? [config.statLabel, config.statValue] : null);
+
+  return el(
+    "div",
+    {
+      style: {
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        width: "1200px",
+        height: "630px",
+        padding: "52px 68px 46px",
+        background: DARK.bg,
+        fontFamily: SANS,
+        position: "relative",
+        overflow: "hidden",
+      },
+    },
+    glow("-260px", "-380px", "980px", accent, 0.3),
+    art(dandelionPng({ w: 1200, h: 630, cx: 1120, cy: 305, R: 160, seed: 7, drift: 0, stem: false }), 1200, 630, { opacity: 0.5 }),
+    el("div", {
+      style: {
+        display: "flex",
+        position: "absolute",
+        left: "20px",
+        top: "20px",
+        width: "1160px",
+        height: "590px",
+        borderRadius: "22px",
+        border: `1px solid ${DARK.rule}`,
+      },
+    }),
+    el(
+      "div",
+      { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
+      namePill(pill, accent),
+      siteBadge(accent),
+    ),
+    el(
+      "div",
+      { style: { display: "flex", flexDirection: "column", gap: "20px" } },
+      text(title, {
+        fontFamily: DISP,
+        color: DARK.text,
+        fontSize: `${titleSize(title, 64)}px`,
+        fontWeight: 600,
+        lineHeight: 1.12,
+        letterSpacing: "-0.03em",
+        maxWidth: "900px",
+      }),
+      text(description, {
+        color: DARK.muted,
+        fontSize: "24px",
+        lineHeight: 1.45,
+        fontWeight: 400,
+        maxWidth: "860px",
+      }),
+      el(
+        "div",
+        { style: { display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "6px" } },
+        ...(config.chips ?? []).slice(0, 4).map((t) => tag(truncate(t, 34))),
+      ),
+    ),
+    el(
+      "div",
+      {
+        style: {
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          minHeight: "92px",
+          paddingTop: "22px",
+          borderTop: `1px solid ${DARK.rule}`,
+        },
+      },
+      text(meta, { color: DARK.muted, fontSize: "18px", fontWeight: 400 }),
+      stat ? statBadge(stat, accent) : null,
+    ),
+  );
+}
+
 function buildPageCard(config) {
+  if (config.highlights) return homeCard(config);
   return socialCard(config);
 }
 
@@ -705,10 +881,9 @@ function bookConfig(book) {
       book.coverNote?.en ??
       points[0] ??
       `${book.title} by ${book.author} — reading notes and reflection.`,
-    chips: [book.author, "Reading notes", "Reflection"].filter(Boolean),
-    footer: "Reading notes · Reflection · Books",
-    statLabel: "Book",
-    statValue: "Notes",
+    chips: [],
+    footer: book.author ? `${book.author} · Reading notes` : "Reading notes",
+    stat: book.author ? ["by", book.author] : null,
     accent: PALETTE.amber,
     accentAlt: PALETTE.rose,
     variant: "editorial",
@@ -736,8 +911,9 @@ async function main() {
     "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
   ]);
   const fonts = [
-    ...loadSubsetFonts("inter", "OGSans", [400, 600, 700]),
-    ...loadSubsetFonts("plus-jakarta-sans", "OGDisp", [700, 800]),
+    ...loadSubsetFonts("be-vietnam-pro", "OGSans", [400, 500, 600]),
+    ...loadSubsetFonts("fraunces", "OGDisp", [600]),
+    ...loadSubsetFonts("fraunces", "OGDisp", [400, 500], "italic"),
     ...(unicode.byteLength
       ? [
           { name: "OGUni", data: unicode, weight: 400, style: "normal" },

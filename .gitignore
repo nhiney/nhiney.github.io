@@ -71,3 +71,6 @@ portfolio/app/nguyenthiyennhi-klcn-ai-logistics-doc-extractor/**
 
 # Private planner: only the encrypted page ships; the encrypt script and plain data (docs/lich24h/) stay local.
 portfolio/scripts/encrypt-vault.mjs
+
+# Design-tool cache
+.impeccable/

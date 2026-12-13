@@ -1,4 +1,4 @@
-// ─── CV content types — shared between cv-en.ts and cv-vi.ts ─────────────────
+// ─── CV content types — used by cv-en.ts ─────────────────
 
 export type Project = {
   title: string;
