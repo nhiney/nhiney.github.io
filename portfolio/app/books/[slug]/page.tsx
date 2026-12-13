@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogImage = `${SITE_CONFIG.url}/og/books/${slug}.png`;
 
   return {
-    title: b.title,
+    title: `${b.title} · Book notes`, // distinct from a blog post on the same book
     description,
     alternates: { canonical: `/books/${slug}` },
     openGraph: {
