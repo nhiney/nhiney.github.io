@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ICare QR Check-in — Máy check-in tại quầy (demo)</title>
+<meta name="description" content="Demo máy check-in QR tại quầy lễ tân: quét mã hẹn, cấp số thứ tự ưu tiên người cao tuổi, tra cứu thủ công và báo cáo ca trực.">
+<meta name="theme-color" content="#0F1B33">
+<link rel="icon" href="../img/logo.webp">
+<link rel="stylesheet" href="../shared.css">
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded');</script>
+<style>
+body { background: #0B1220; color: var(--ink); }
+.top { height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px; color: #CBD5E1; font-size: 13.5px; }
+.top a { color: #CBD5E1; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; padding: 6px 10px; border-radius: 10px; }
+.top a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.top .i { width: 16px; height: 16px; }
+.top b { color: #fff; }
+.stage { display: flex; justify-content: center; padding: 0 16px 20px; }
+.dev { --w: min(1280px, calc(100vw - 32px), calc((100dvh - 76px) * 1.6)); width: var(--w); height: calc(var(--w) / 1.6); min-height: 560px; background: #111827; border-radius: 26px; padding: 12px; box-shadow: 0 0 0 2px #1F2937, 0 40px 80px -30px rgba(0, 0, 0, .8); }
+.scr { position: relative; height: 100%; border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: 264px 1fr; background: #F4F7FB; }
+.scr.login { grid-template-columns: 1fr; }
+
+/* sidebar */
+.side { background: #0F1B33; color: #CBD5E1; display: flex; flex-direction: column; padding: 18px 14px; gap: 14px; min-height: 0; }
+.dev-name { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+.dev-name img { width: 36px; height: 36px; border-radius: 10px; background: #fff; padding: 3px; }
+.dev-name b { color: #fff; display: block; font-size: 14.5px; }
+.dev-name small { font-size: 12px; color: #94A3B8; }
+.staff { background: rgba(255, 255, 255, .06); border-radius: 14px; padding: 12px; display: flex; gap: 10px; align-items: center; }
+.staff .av { background: #1E3A8A; color: #fff; }
+.staff b { color: #fff; font-size: 14px; display: block; }
+.staff small { font-size: 12px; color: #94A3B8; }
+.snav { display: grid; gap: 4px; }
+.snav button { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; color: #CBD5E1; font-weight: 600; font-size: 14px; text-align: left; }
+.snav button:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+.snav button.on { background: #1D4ED8; color: #fff; }
+.snav .i { width: 19px; height: 19px; }
+.sstats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sstats div { background: rgba(255, 255, 255, .05); border-radius: 12px; padding: 10px; }
+.sstats b { color: #fff; font-size: 20px; display: block; }
+.sstats span { font-size: 11.5px; color: #94A3B8; }
+.side-foot { margin-top: auto; display: grid; gap: 8px; }
+.net { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); font-size: 13px; font-weight: 600; text-align: left; }
+.net .lbl { display: inline-flex; align-items: center; gap: 7px; }
+.net .lbl .i { width: 17px; height: 17px; flex: none; }
+.net.on .lbl { color: #86EFAC; }
+.net.off .lbl { color: #FCD34D; }
+.side-foot .btn { background: rgba(255, 255, 255, .06); color: #E2E8F0; border: 0; }
+.side-foot .btn:hover { background: rgba(255, 255, 255, .12); }
+.side-lang { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 12px; font-size: 13px; font-weight: 600; color: #94A3B8; }
+
+/* content */
+.content { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); background: #fff; }
+.bar h1 { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.bar p { font-size: 13px; color: var(--muted); }
+.clock { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 20px; color: var(--ink); text-align: right; white-space: nowrap; }
+.clock small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+.body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px; }
+
+/* scan */
+.scan { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; }
+.cam { background: #0B1220; border-radius: 20px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #CBD5E1; padding: 44px 20px 24px; min-height: 340px; }
+.finder { width: min(62%, 260px); aspect-ratio: 1; position: relative; border-radius: 18px; background: repeating-linear-gradient(45deg, #111A2E 0 10px, #0E1628 10px 20px); }
+.finder i { position: absolute; width: 38px; height: 38px; border: 4px solid #E2E8F0; }
+.finder i:nth-child(1) { top: -2px; left: -2px; border-right: 0; border-bottom: 0; border-radius: 16px 0 0 0; }
+.finder i:nth-child(2) { top: -2px; right: -2px; border-left: 0; border-bottom: 0; border-radius: 0 16px 0 0; }
+.finder i:nth-child(3) { bottom: -2px; left: -2px; border-right: 0; border-top: 0; border-radius: 0 0 0 16px; }
+.finder i:nth-child(4) { bottom: -2px; right: -2px; border-left: 0; border-top: 0; border-radius: 0 0 16px 0; }
+.finder .line { position: absolute; left: 8%; right: 8%; height: 2px; background: #4ADE80; top: 10%; animation: sweep 2.2s ease-in-out infinite alternate; }
+@keyframes sweep { to { top: 88%; } }
+.finder.busy .line { animation-duration: .35s; }
+.cam h2 { color: #fff; font-size: 18px; font-weight: 800; text-align: center; }
+.cam p { font-size: 13.5px; color: #94A3B8; text-align: center; max-width: 360px; line-height: 1.5; margin-top: 4px; }
+.cam form { display: flex; gap: 8px; width: min(100%, 360px); }
+.cam input { flex: 1; min-width: 0; height: 44px; border-radius: 12px; border: 1px solid #334155; background: #111A2E; color: #fff; padding: 0 12px; font: inherit; font-weight: 700; letter-spacing: .04em; }
+.cam input::placeholder { color: #64748B; font-weight: 500; letter-spacing: 0; }
+.cam input:focus { outline: 2px solid #60A5FA; outline-offset: 1px; }
+.cam .note { position: absolute; top: 14px; left: 14px; font-size: 12px; font-weight: 700; color: #94A3B8; display: inline-flex; gap: 6px; align-items: center; }
+.cam .note .i { width: 15px; height: 15px; }
+.phones { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.phones h3 { font-size: 14px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.phones h3 small { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+.plist { display: grid; gap: 8px; }
+.pqr { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #fff; border-radius: 14px; border: 1.5px solid var(--line); text-align: left; }
+.pqr:hover { border-color: var(--primary); }
+.pqr .mini { width: 44px; height: 44px; flex: none; }
+.pqr .when { text-align: right; font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.pqr .when b { display: block; font-size: 16px; color: var(--ink); }
+.scen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.scen button { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1.5px dashed #CBD5E1; font-size: 13px; font-weight: 700; color: var(--ink-2); text-align: left; }
+.scen button:hover { border-color: var(--primary); border-style: solid; }
+.scen .i { width: 17px; height: 17px; flex: none; }
+.scen small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; }
+
+/* result screens */
+.res { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 28px; text-align: center; animation: fade .2s; overflow-y: auto; }
+.res.ok { background: #F0FDF4; }
+.res.amber { background: #FFFBEB; }
+.res.red { background: #FEF2F2; }
+.res.blue { background: #EFF6FF; }
+.res .big-ic { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; color: #fff; animation: pop .4s ease-out; flex: none; }
+.res .big-ic .i { width: 40px; height: 40px; stroke-width: 2.6; }
+.res.ok .big-ic { background: var(--ok); }
+.res.amber .big-ic { background: #D97706; }
+.res.red .big-ic { background: var(--bad); }
+.res.blue .big-ic { background: var(--primary); }
+.res h2 { font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+.res .msg { font-size: 16px; color: var(--ink-2); max-width: 540px; line-height: 1.5; }
+.ticket { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; background: #fff; border-radius: 22px; padding: 20px 26px; border: 1px solid #BBF7D0; text-align: left; width: min(580px, 100%); }
+.qno small { display: block; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.qno b { display: block; font-size: 68px; line-height: 1; font-weight: 800; color: #15803D; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ticket dl { margin: 0; display: grid; gap: 7px; font-size: 14.5px; }
+.ticket dl div { display: flex; justify-content: space-between; gap: 16px; }
+.ticket dt { color: var(--muted); }
+.ticket dd { margin: 0; font-weight: 700; text-align: right; }
+.res .acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.res .count { font-size: 13px; color: var(--muted); font-weight: 600; }
+.res .count b { font-variant-numeric: tabular-nums; }
+.bar-prog { width: 220px; height: 4px; border-radius: 4px; background: rgba(15, 23, 42, .08); overflow: hidden; }
+.bar-prog i { display: block; height: 100%; background: currentColor; transform-origin: left; animation: shrink linear forwards; }
+@keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* manual */
+.manual { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; }
+.mtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #E8EEF6; padding: 4px; border-radius: 12px; }
+.mtabs button { padding: 8px 4px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.mtabs button.on { background: #fff; color: var(--primary-ink); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+.disp { margin-top: 12px; height: 58px; border-radius: 14px; background: #fff; border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.disp.ph { color: #94A3B8; font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.disp em { font-style: normal; color: var(--muted); }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.key { height: 52px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-size: 21px; font-weight: 700; display: grid; place-items: center; }
+.key:hover { background: var(--soft); }
+.key.fn { font-size: 13.5px; color: var(--muted); }
+.mres { min-width: 0; }
+.mcard { background: #fff; border-radius: 16px; padding: 14px 16px; border: 1px solid var(--line); }
+.mcard + .mcard { margin-top: 10px; }
+
+/* report */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpi { background: #fff; border-radius: 16px; padding: 14px 16px; border: 1px solid var(--line); }
+.kpi b { font-size: 28px; font-weight: 800; display: block; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.rgrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+.panel { background: #fff; border-radius: 16px; padding: 16px; border: 1px solid var(--line); min-width: 0; display: flex; flex-direction: column; }
+.panel h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.hbars { display: flex; align-items: flex-end; gap: 6px; flex: 1; min-height: 180px; }
+.hbars .c { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.hbars .t { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+.hbars .t i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: #93C5FD; min-height: 2px; }
+.hbars .c.now .t i { background: #1D4ED8; }
+.hbars em { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--ink-2); min-height: 14px; }
+.hbars small { font-size: 11px; color: var(--muted); }
+.logrow { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.logrow:last-child { border-bottom: 0; }
+.logrow .d { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.logrow .d .i { width: 15px; height: 15px; }
+.logrow .d.ok { background: var(--ok-soft); color: var(--ok); }
+.logrow .d.bad { background: #FEE2E2; color: var(--bad); }
+.logrow small { color: var(--muted); white-space: nowrap; }
+
+/* login */
+.login-wrap { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
+.login-l { background: #0F1B33; color: #CBD5E1; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; }
+.login-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lr-lang { display: none; }
+.login-l h1 { color: #fff; font-size: 30px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; margin-top: 26px; }
+.login-l p { font-size: 15px; line-height: 1.6; margin-top: 10px; color: #94A3B8; max-width: 380px; }
+.feat { display: grid; gap: 10px; }
+.feat div { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.feat .i { width: 18px; height: 18px; color: #E2E8F0; flex: none; }
+.login-r { display: flex; align-items: center; justify-content: center; padding: 28px; overflow-y: auto; }
+.lcard { width: 100%; max-width: 380px; }
+.lcard h2 { font-size: 22px; font-weight: 800; }
+.who { display: grid; gap: 8px; margin: 14px 0; }
+.who button { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: #fff; border: 1.5px solid var(--line); text-align: left; }
+.who button.on { border-color: var(--primary); background: #F5F9FF; }
+.who b { display: block; font-size: 14.5px; }
+.who small { color: var(--muted); font-size: 12.5px; }
+.pin { display: flex; justify-content: center; gap: 14px; margin: 6px 0; }
+.pin i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #CBD5E1; }
+.pin i.on { background: var(--primary); border-color: var(--primary); }
+.pin.err i { background: var(--bad); border-color: var(--bad); }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* Embedded in the portfolio page: the page's own tabs replace this top bar. */
+.embedded .top { display: none; }
+@media (min-width: 901px) {
+  .embedded .stage { padding: 16px; }
+  .embedded .dev { --w: min(1280px, calc(100vw - 32px), calc((100dvh - 32px) * 1.6)); }
+}
+@media (max-width: 900px) {
+  .top { display: none; }
+  .stage { padding: 0; }
+  .dev { width: 100%; height: 100dvh; min-height: 0; border-radius: 0; padding: 0; box-shadow: none; }
+  .scr { border-radius: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .body { padding: 14px; }
+  .bar { padding: 12px 14px; }
+  .cam { min-height: 0; padding-top: 40px; }
+  .finder { width: min(56%, 200px); }
+  .scr.login { grid-template-rows: 1fr; }
+  .side { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 8px; }
+  .dev-name small, .staff, .sstats { display: none; }
+  .snav { grid-auto-flow: column; }
+  .snav button span { display: none; }
+  .side-foot { margin: 0 0 0 auto; grid-auto-flow: column; }
+  .net .lbl span, .side-foot .btn span, .side-lang > span { display: none; }
+  .side-lang { padding: 0; }
+  .lr-lang { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .scan, .manual, .rgrid, .login-wrap { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .login-l { display: none; }
+  .ticket { grid-template-columns: 1fr; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="../index.html" id="top-back" data-t>Về app ICare</a>
+  <span><b data-t>Máy check-in QR ICare</b> <span data-t>· đặt tại quầy lễ tân, dùng bởi y tá trực (demo)</span></span>
+  <a href="../kiosk/index.html" target="_blank" rel="noopener" id="top-k" data-t>Kiosk đặt lịch</a>
+</div>
+<div class="stage"><div class="dev"><div class="scr" id="scr"></div></div></div>
+<div class="toast-root" id="toasts" aria-live="polite"></div>
+<script src="../shared.js"></script>
+<script>
+'use strict';
+/* ICare QR check-in device. Check-in rules (time window, queue, priority) come from shared.js. */
+Object.assign(EN, {
+  // page chrome
+  'ICare QR Check-in — Máy check-in tại quầy (demo)': 'ICare QR Check-in — Front desk device (demo)',
+  'Về app ICare': 'Back to ICare app', 'Máy check-in QR ICare': 'ICare QR check-in device',
+  '· đặt tại quầy lễ tân, dùng bởi y tá trực (demo)': '· at the front desk, used by the nurse on duty (demo)', 'Kiosk đặt lịch': 'Booking kiosk',
+  'Ngôn ngữ': 'Language', 'Quầy lễ tân · Cổng A': 'Front desk · Gate A', 'Ca {shift}': '{shift}',
+  // login
+  'Check-in bằng mã QR': 'Check in with a QR code', 'chỉ trong 2 giây': 'in about 2 seconds',
+  'Bệnh nhân đưa mã QR trong app hoặc trên phiếu hẹn vào máy. Máy kiểm tra chữ ký số, cấp số thứ tự và đẩy vào hàng đợi của bác sĩ ngay lập tức.': "Patients hold up the QR code from the app or their appointment slip. The device verifies the digital signature, assigns a queue number and adds the patient to the doctor's queue right away.",
+  'Mã QR có chữ ký HMAC, kiểm tra được cả khi mất mạng': 'HMAC-signed QR codes, verified even when offline',
+  'Ưu tiên người từ 65 tuổi trong hàng đợi': 'Queue priority for patients aged 65 and over',
+  'Tra cứu thủ công bằng mã hẹn, CCCD, SĐT, BHYT': 'Manual lookup by appointment code, ID card, phone or health insurance',
+  'Báo cáo ca trực theo giờ': 'Hourly shift report',
+  'Đăng nhập ca trực': 'Start your shift', 'Chọn tài khoản và nhập mã PIN 4 số.': 'Choose your account and enter your 4-digit PIN.',
+  'Nhân viên': 'Staff', 'Đã nhập {n} trên 4 số': '{n} of 4 digits entered', 'Xóa': 'Clear', 'Xóa một số': 'Delete one digit',
+  'PIN demo của {name}: {pin}': 'Demo PIN for {name}: {pin}', 'Mã PIN không đúng. Thử lại.': 'Incorrect PIN. Try again.',
+  'Chào {name}': 'Hello, {name}', 'Ca {shift} · máy sẵn sàng quét': 'Shift {shift} · ready to scan',
+  'Bắt đầu ca trực tại máy check-in Cổng A': 'Started shift at the check-in device · Gate A',
+  // sidebar
+  'Quét mã QR': 'Scan QR code', 'Tra cứu thủ công': 'Manual lookup', 'Báo cáo ca': 'Shift report',
+  'Check-in ca này': 'Shift check-ins', 'Lượt quét lỗi': 'Failed scans', 'Kết nối mạng (mô phỏng)': 'Network connection (simulated)',
+  'Trực tuyến': 'Online', 'Ngoại tuyến': 'Offline', ' · {n} chờ đồng bộ': ' · {n} to sync', 'Kết thúc ca': 'End shift',
+  '{name} (máy QR Cổng A)': '{name} (QR device · Gate A)', 'Kết thúc ca: {n} lượt check-in': 'Ended shift · check-ins: {n}',
+  // scan
+  'Đưa mã QR vào vùng quét · mở check-in trước giờ khám {n} phút': 'Hold the QR code up to the scanner · check-in opens {n} min before the appointment',
+  'Vùng quét mã QR': 'QR scan area', 'Camera mô phỏng': 'Simulated camera', 'Sẵn sàng quét': 'Ready to scan',
+  'Trên web không mở camera thật. Chạm vào một mã QR trong danh sách để mô phỏng bệnh nhân đưa điện thoại vào máy, hoặc gõ mã hẹn như máy đọc mã vạch.': 'The web demo does not use a real camera. Tap a QR code in the list to simulate a patient holding up their phone, or type an appointment code as a barcode reader would.',
+  'Nhập mã, ví dụ IC-2580': 'Enter code, e.g. IC-2580', 'Mã lịch hẹn': 'Appointment code', 'Kiểm tra': 'Check',
+  'Mã QR của bệnh nhân hôm nay': "Today's patient QR codes", '{n} lịch chưa check-in': '{n} not checked in',
+  'Phiếu kiosk': 'Kiosk slip', 'App ICare': 'ICare app',
+  'Hôm nay không còn lịch chờ check-in. Đặt lịch trong app hoặc kiosk, mã sẽ hiện ở đây ngay.': 'No appointments left to check in today. Book one in the app or at the kiosk and its code appears here right away.',
+  'Tạo lượt khám vãng lai để quét thử': 'Add a walk-in visit to test scanning', 'Tình huống lỗi để thử': 'Error cases to try',
+  'Mã giả mạo': 'Forged code', 'Sai chữ ký số': 'Invalid signature', 'Lịch đã hủy': 'Cancelled visit',
+  'Lịch hôm qua': "Yesterday's visit", 'Mã hết hạn': 'Expired code', 'Quét lại lần 2': 'Second scan',
+  '{code} đã check-in': '{code} checked in', 'Đến quá sớm': 'Too early', 'Lịch {time} hôm nay': 'Today at {time}',
+  'Sai ngày khám': 'Wrong day', 'Lịch {day}': 'Booked {day}',
+  'Khám vãng lai (demo)': 'Walk-in visit (demo)', 'Tạo lượt vãng lai {code}': 'Created walk-in {code}',
+  'Đã tạo lịch {code}': 'Created appointment {code}', '{name} · chạm vào mã QR để quét': '{name} · tap the QR code to scan',
+  // result screens
+  'Mã QR không hợp lệ': 'Invalid QR code',
+  'Chữ ký số của mã không đúng hoặc mã không thuộc ICare. Vui lòng mở lại mã trong app hoặc dùng phiếu hẹn.': 'The digital signature is wrong or the code is not from ICare. Please open the code again in the app or use the appointment slip.',
+  'Lịch hẹn đã bị hủy': 'Appointment cancelled',
+  'Lịch {code} của {name} đã hủy. Mời bác đến quầy lễ tân để đặt lại.': 'Appointment {code} for {name} was cancelled. Please go to the front desk to book again.',
+  'Mã QR đã hết hạn': 'QR code expired',
+  'Lịch {code} là {day} lúc {time}, đã qua. Mời bác đặt lịch mới tại kiosk hoặc quầy.': 'Appointment {code} was {day} at {time} and has passed. Please book a new one at the kiosk or front desk.',
+  'Chưa đến ngày khám': 'Not the appointment day',
+  'Lịch {code} vào {day} lúc {time}. Mã chỉ dùng được trong ngày khám.': 'Appointment {code} is {day} at {time}. The code only works on the appointment day.',
+  'Bác đến hơi sớm': 'You are a little early',
+  'Lịch khám lúc {time}. Máy mở check-in từ {open}. Bác có thể nhờ y tá check-in thủ công nếu cần.': 'Appointment at {time}. Check-in opens at {open}. A nurse can check you in manually if needed.',
+  'Đã check-in trước đó': 'Already checked in',
+  '{name} đã có số thứ tự {q} · {room}.': '{name} already has queue number {q} · {room}.',
+  'Mời {name}, số thứ tự {q}, {room}.': '{name}, queue number {q}, {room}.',
+  'Tự quay lại màn hình quét sau {n} giây': 'Back to the scan screen in {n} s',
+  'Số thứ tự': 'Queue number', 'Phòng': 'Room', 'Giờ hẹn': 'Time', 'Dự kiến chờ': 'Est. wait', 'Ưu tiên': 'Priority', ' · trễ hẹn': ' · late',
+  '{m} phút ({n} người trước)': '{m} min ({n} ahead)',
+  'Đang ngoại tuyến: mã được xác thực bằng chữ ký số trên máy, lượt check-in sẽ đồng bộ khi có mạng.': 'Offline: the code was verified on this device by its digital signature. The check-in will sync when the connection is back.',
+  'Quét tiếp': 'Next scan', 'Quét lại': 'Scan again', 'Gọi lễ tân': 'Call front desk',
+  'Đã gọi lễ tân': 'Front desk called', 'Nhân viên sẽ đến hỗ trợ bệnh nhân trong ít phút.': 'Staff will come to help the patient shortly.',
+  // manual lookup
+  'Mã hẹn': 'Code', 'CCCD': 'ID card', 'SĐT': 'Phone', 'BHYT': 'Insurance',
+  'Nhập Mã hẹn ({n} số)': 'Enter appointment code ({n} digits)', 'Nhập CCCD ({n} số)': 'Enter ID card number ({n} digits)',
+  'Nhập SĐT ({n} số)': 'Enter phone number ({n} digits)', 'Nhập BHYT ({n} số)': 'Enter health insurance number ({n} digits)',
+  'Nhập thông tin bên trái rồi bấm Tra cứu.': 'Enter the details on the left, then tap Search.',
+  'Ví dụ: mã hẹn {code}, SĐT {phone}, CCCD {id}.': 'Examples: appointment code {code}, phone {phone}, ID card {id}.',
+  '{n} tuổi': 'age {n}', 'Bệnh nhân đến sớm — y tá được phép check-in thủ công.': 'Patient is early. Staff may check in manually.',
+  'Đủ điều kiện check-in.': 'Ready to check in.', 'Check-in thủ công': 'Manual check-in',
+  'Lịch đã hủy — không thể check-in.': 'Appointment cancelled. Cannot check in.', 'Lịch đã qua — không thể check-in.': 'Appointment has passed. Cannot check in.',
+  'Chỉ check-in được trong ngày khám ({day}).': 'Check-in opens {day}, the appointment day.',
+  'Không tìm thấy lịch hẹn phù hợp.': 'No matching appointment found.',
+  'Dùng khi bệnh nhân không có điện thoại, mã QR mờ hoặc đến sớm': 'For patients without a phone, with an unreadable QR code, or who arrive early',
+  'Tra cứu': 'Search',
+  // report
+  'Báo cáo ca trực': 'Shift report', '{name} · ca {shift} · {date}': '{name} · shift {shift} · {date}',
+  'Đã check-in hôm nay': 'Checked in today', 'Do bạn check-in ca này': 'By you this shift', 'Người ưu tiên (≥ 65 tuổi)': 'Priority (65+)',
+  'Lượt check-in theo giờ': 'Check-ins by hour', '{h} giờ: {n}': '{h}:00: {n}',
+  'Quét thành công ca này: {n}': 'Successful scans this shift: {n}', 'Quét lỗi: {n}': 'Failed scans: {n}', 'Chờ đồng bộ: {n}': 'Pending sync: {n}',
+  'Hoạt động gần đây': 'Recent activity', '{n} lượt': 'Last {n}', 'Không rõ': 'Unknown', 'Quét QR': 'QR scan',
+  'Chưa có lượt quét nào. Quét thử một mã ở màn hình Quét mã QR.': 'No scans yet. Try scanning a code on the Scan QR code screen.',
+  // network
+  'Đã đồng bộ {n} lượt check-in': 'Check-ins synced: {n}', 'Hàng đợi bác sĩ và app bệnh nhân đã cập nhật.': 'Doctor queues and the patient app are up to date.',
+  'Mất kết nối mạng (mô phỏng)': 'Connection lost (simulated)', 'Máy vẫn check-in được nhờ chữ ký số trên mã QR.': 'Check-in still works using the digital signature on the QR code.',
+});
+tStatic();
+$('#top-back').insertAdjacentHTML('afterbegin', I.back);
+$('#top-k').insertAdjacentHTML('beforeend', I.arrowR);
+
+const RESULT_SECS = { ok: 8, err: 10 };
+const ERR = {
+  invalid: { tone: 'red', icon: 'x', title: t('Mã QR không hợp lệ'), msg: () => t('Chữ ký số của mã không đúng hoặc mã không thuộc ICare. Vui lòng mở lại mã trong app hoặc dùng phiếu hẹn.') },
+  cancelled: { tone: 'red', icon: 'x', title: t('Lịch hẹn đã bị hủy'), msg: a => t('Lịch {code} của {name} đã hủy. Mời bác đến quầy lễ tân để đặt lại.', { code: a.code, name: esc(patient(a.patientId).name) }) },
+  expired: { tone: 'red', icon: 'clock', title: t('Mã QR đã hết hạn'), msg: a => t('Lịch {code} là {day} lúc {time}, đã qua. Mời bác đặt lịch mới tại kiosk hoặc quầy.', { code: a.code, day: onDay(a.date), time: a.time }) },
+  wrong_day: { tone: 'amber', icon: 'calendar', title: t('Chưa đến ngày khám'), msg: a => t('Lịch {code} vào {day} lúc {time}. Mã chỉ dùng được trong ngày khám.', { code: a.code, day: onDay(a.date), time: a.time }) },
+  early: { tone: 'amber', icon: 'clock', title: t('Bác đến hơi sớm'), msg: a => t('Lịch khám lúc {time}. Máy mở check-in từ {open}. Bác có thể nhờ y tá check-in thủ công nếu cần.', { time: a.time, open: hhmm(toMin(a.time) - EARLY_CHECKIN_MIN) }) },
+  already: { tone: 'blue', icon: 'check', title: t('Đã check-in trước đó'), msg: a => t('{name} đã có số thứ tự {q} · {room}.', { name: esc(patient(a.patientId).name), q: queueLabel(a), room: docById(a.doctorId).room }) },
+};
+// [key, tab label, display placeholder]. English tab labels are short so four tabs fit in one row.
+const MTABS = [['code', t('Mã hẹn'), t('Nhập Mã hẹn ({n} số)')], ['cccd', t('CCCD'), t('Nhập CCCD ({n} số)')], ['phone', t('SĐT'), t('Nhập SĐT ({n} số)')], ['bhyt', t('BHYT'), t('Nhập BHYT ({n} số)')]];
+const MLEN = { code: 4, cccd: 12, phone: 10, bhyt: 10 };
+
+let session = JSON.parse(sessionStorage.getItem('icare-qr-session') || 'null');
+let view = 'scan', result = null, resultAt = 0, online = true, pendingSync = 0;
+let login = { staff: 's1', pin: '' }, man = { tab: 'code', v: '', done: false };
+const toast = (title, b, i, tone) => toastIn($('#toasts'), title, b, i, tone);
+const staff = () => S.staff.find(s => s.id === session?.staff);
+const shiftLog = () => (S.scanLog || []).filter(x => session && x.staffId === session.staff && x.t >= session.since);
+const actor = () => t('{name} (máy QR Cổng A)', { name: staff().name });
+const badgeOf = st => { const [l, c] = STATUS[st]; return `<span class="badge ${c}">${l}</span>`; };
+
+function logScan(code, r, via) {
+  S.scanLog ||= [];
+  S.scanLog.unshift({ t: Date.now(), staffId: session.staff, code: code || '—', ok: !!r.ok, err: r.err || null, via, pid: r.appt?.patientId || null });
+  S.scanLog.length = Math.min(S.scanLog.length, 80);
+  save();
+}
+function doCheckIn(a, code, manual) {
+  const r = checkIn(a, { manual, actor: actor() });
+  logScan(a?.code || code, r, manual ? 'manual' : 'qr');
+  if (r.ok) { markDone('qr'); if (!online) pendingSync++; }
+  result = r; resultAt = Date.now();
+  render();
+  if (r.ok) speak(t('Mời {name}, số thứ tự {q}, {room}.', { name: patient(r.appt.patientId).name, q: queueLabel(r.appt).replace('·', ' '), room: docById(r.appt.doctorId).room }));
+}
+
+/* ---------- views ---------- */
+function vLogin() {
+  const st = S.staff.find(s => s.id === login.staff);
+  return `<div class="login-wrap">
+    <section class="login-l"><div><div class="login-top"><div class="dev-name"><img src="../img/logo.webp" alt=""><div><b>ICare QR Check-in</b><small>${t('Quầy lễ tân · Cổng A')}</small></div></div>${langSwitch('dark')}</div>
+      <h1>${t('Check-in bằng mã QR')}<br>${t('chỉ trong 2 giây')}</h1><p>${t('Bệnh nhân đưa mã QR trong app hoặc trên phiếu hẹn vào máy. Máy kiểm tra chữ ký số, cấp số thứ tự và đẩy vào hàng đợi của bác sĩ ngay lập tức.')}</p></div>
+      <div class="feat"><div>${I.shieldOk}${t('Mã QR có chữ ký HMAC, kiểm tra được cả khi mất mạng')}</div><div>${I.users}${t('Ưu tiên người từ 65 tuổi trong hàng đợi')}</div><div>${I.search}${t('Tra cứu thủ công bằng mã hẹn, CCCD, SĐT, BHYT')}</div><div>${I.chart}${t('Báo cáo ca trực theo giờ')}</div></div></section>
+    <section class="login-r"><div class="lcard"><div class="lr-lang">${langSwitch()}</div><h2>${t('Đăng nhập ca trực')}</h2><p class="t2">${t('Chọn tài khoản và nhập mã PIN 4 số.')}</p>
+      <div class="who" role="radiogroup" aria-label="${t('Nhân viên')}">${S.staff.map(s => `<button role="radio" aria-checked="${s.id === login.staff}" class="${s.id === login.staff ? 'on' : ''}" data-act="pickStaff" data-arg="${s.id}"><span class="av sm">${initials(s.name)}</span><span class="grow"><b>${s.name}</b><small>${s.code} · ${t('Ca {shift}', { shift: s.shift })}</small></span>${s.id === login.staff ? I.check : ''}</button>`).join('')}</div>
+      <div class="pin" id="pin" aria-label="${t('Đã nhập {n} trên 4 số', { n: login.pin.length })}">${[0, 1, 2, 3].map(i => `<i class="${i < login.pin.length ? 'on' : ''}"></i>`).join('')}</div>
+      <p class="t2 center" id="pin-err" role="alert" style="min-height:20px;color:var(--bad)"></p>
+      <div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(k => `<button class="key" data-act="pinKey" data-arg="${k}">${k}</button>`).join('')}<button class="key fn" data-act="pinKey" data-arg="clear">${t('Xóa')}</button><button class="key" data-act="pinKey" data-arg="0">0</button><button class="key fn" data-act="pinKey" data-arg="del" aria-label="${t('Xóa một số')}">${I.del}</button></div>
+      <p class="hint center">${t('PIN demo của {name}: {pin}', { name: st.name, pin: `<b>${st.pin}</b>` })}</p></div></section></div>`;
+}
+function sideHTML() {
+  const s = staff(), log = shiftLog();
+  const nav = [['scan', t('Quét mã QR'), 'qr'], ['manual', t('Tra cứu thủ công'), 'search'], ['report', t('Báo cáo ca'), 'chart']];
+  return `<aside class="side">
+    <div class="dev-name"><img src="../img/logo.webp" alt=""><div><b>ICare Check-in</b><small>${t('Quầy lễ tân · Cổng A')}</small></div></div>
+    <div class="staff"><span class="av sm">${initials(s.name)}</span><div class="grow"><b>${s.name}</b><small>${s.code} · ${t('Ca {shift}', { shift: s.shift })}</small></div></div>
+    <nav class="snav">${nav.map(([k, l, ic]) => `<button class="${view === k ? 'on' : ''}" data-act="view" data-arg="${k}" ${view === k ? 'aria-current="page"' : ''} aria-label="${l}">${I[ic]}<span>${l}</span></button>`).join('')}</nav>
+    <div class="sstats"><div><b>${log.filter(x => x.ok).length}</b><span>${t('Check-in ca này')}</span></div><div><b>${log.filter(x => !x.ok).length}</b><span>${t('Lượt quét lỗi')}</span></div></div>
+    <div class="side-foot"><div class="side-lang"><span>${t('Ngôn ngữ')}</span>${langSwitch('dark')}</div>
+      <button class="net ${online ? 'on' : 'off'}" data-act="net" role="switch" aria-checked="${online}" aria-label="${t('Kết nối mạng (mô phỏng)')}"><span class="lbl">${online ? I.wifi : I.wifiOff}<span>${online ? t('Trực tuyến') : t('Ngoại tuyến') + (pendingSync ? t(' · {n} chờ đồng bộ', { n: pendingSync }) : '')}</span></span><span class="switch" aria-hidden="true" aria-checked="${online}"></span></button>
+      <button class="btn sm" data-act="logout" aria-label="${t('Kết thúc ca')}">${I.logout}<span>${t('Kết thúc ca')}</span></button></div>
+  </aside>`;
+}
+function barHTML(title, sub) {
+  const d = new Date();
+  return `<header class="bar"><div><h1>${title}</h1><p>${sub}</p></div><div class="clock"><span id="clock">${clockText()}</span><small>${WD_LONG[d.getDay()]}, ${ddmm(today())}</small></div></header>`;
+}
+function vScan() {
+  const T = today();
+  const todays = S.appts.filter(a => a.date === T && a.status === 'booked').sort(byWhen);
+  const already = S.appts.find(a => a.date === T && a.status === 'checked_in');
+  const early = todays.find(a => toMin(a.time) - nowMin() > EARLY_CHECKIN_MIN);
+  const future = S.appts.filter(a => a.date > T && a.status === 'booked').sort(byWhen)[0];
+  const sc = [
+    ['IC-0000', t('Mã giả mạo'), t('Sai chữ ký số'), 'x'],
+    ['IC-2598', t('Lịch đã hủy'), 'IC-2598', 'x'],
+    ['IC-2580', t('Lịch hôm qua'), t('Mã hết hạn'), 'clock'],
+    already && [already.code, t('Quét lại lần 2'), t('{code} đã check-in', { code: already.code }), 'refresh'],
+    early ? [early.code, t('Đến quá sớm'), t('Lịch {time} hôm nay', { time: early.time }), 'clock'] : future && [future.code, t('Sai ngày khám'), t('Lịch {day}', { day: LANG === 'en' ? onDay(future.date) : relDay(future.date).toLowerCase() }), 'calendar'],
+  ].filter(Boolean);
+  return `<div class="content">${barHTML(t('Quét mã QR'), t('Đưa mã QR vào vùng quét · mở check-in trước giờ khám {n} phút', { n: EARLY_CHECKIN_MIN }))}
+    <div class="body"><div class="scan">
+      <section class="cam" aria-label="${t('Vùng quét mã QR')}"><span class="note">${I.camera} ${t('Camera mô phỏng')}</span>
+        <div class="finder"><i></i><i></i><i></i><i></i><span class="line"></span></div>
+        <div><h2>${t('Sẵn sàng quét')}</h2><p>${t('Trên web không mở camera thật. Chạm vào một mã QR trong danh sách để mô phỏng bệnh nhân đưa điện thoại vào máy, hoặc gõ mã hẹn như máy đọc mã vạch.')}</p></div>
+        <form data-form="code"><input id="code-in" placeholder="${t('Nhập mã, ví dụ IC-2580')}" autocomplete="off" aria-label="${t('Mã lịch hẹn')}"><button class="btn primary">${t('Kiểm tra')}</button></form>
+      </section>
+      <section class="phones">
+        <h3>${t('Mã QR của bệnh nhân hôm nay')} <small>${t('{n} lịch chưa check-in', { n: todays.length })}</small></h3>
+        <div class="plist">${todays.length ? todays.map(a => { const p = patient(a.patientId), d = docById(a.doctorId); return `<button class="pqr" data-act="scan" data-arg="${a.code}"><span class="mini">${qrSvg(a.code)}</span><span class="grow" style="min-width:0"><span class="t1 block ell">${esc(p.name)}${p.age >= 65 ? ' <span class="badge b-amber">≥ 65</span>' : ''}</span><span class="t2 block ell">${a.code} · ${d.name}</span></span><span class="when"><b>${a.time}</b>${a.via === 'kiosk' ? t('Phiếu kiosk') : t('App ICare')}</span></button>`; }).join('') : `<div class="empty"><span>${I.calendar}</span><p>${t('Hôm nay không còn lịch chờ check-in. Đặt lịch trong app hoặc kiosk, mã sẽ hiện ở đây ngay.')}</p><button class="btn primary sm" data-act="walkIn">${I.plus} ${t('Tạo lượt khám vãng lai để quét thử')}</button></div>`}</div>
+        <h3>${t('Tình huống lỗi để thử')}</h3>
+        <div class="scen">${sc.map(([code, l, s, ic]) => `<button data-act="scan" data-arg="${code}">${I[ic]}<span>${l}<small>${s}</small></span></button>`).join('')}</div>
+      </section>
+    </div></div></div>`;
+}
+function manualMatches() {
+  if (man.tab === 'code') { const a = findByCode('IC-' + man.v); return a ? [a] : []; }
+  const pids = Object.entries(S.patients).filter(([, p]) => (p[man.tab] || '') === man.v).map(([id]) => id);
+  const since = dkey(addDays(-1));
+  return S.appts.filter(a => pids.includes(a.patientId) && a.date >= since && a.status !== 'completed').sort(byWhen);
+}
+function vManual() {
+  const len = MLEN[man.tab], v = man.v;
+  const shown = man.tab === 'code' ? `<em>IC-</em>${v || '····'}` : v || MTABS.find(x => x[0] === man.tab)[2].replace('{n}', len);
+  let res = `<div class="empty"><span>${I.search}</span><p>${t('Nhập thông tin bên trái rồi bấm Tra cứu.')}<br>${t('Ví dụ: mã hẹn {code}, SĐT {phone}, CCCD {id}.', { code: '<b>2580</b>', phone: '<b>0901234567</b>', id: '<b>079054002222</b>' })}</p></div>`;
+  if (man.done) {
+    const list = manualMatches();
+    res = list.length ? list.map(a => {
+      const p = patient(a.patientId), d = docById(a.doctorId), canDo = a.status === 'booked' && a.date === today();
+      return `<div class="mcard"><div class="row">${avatar(d)}<div class="grow"><div class="t1">${esc(p.name)} · ${t('{n} tuổi', { n: p.age })}</div><div class="t2">${a.code} · ${relDay(a.date)} ${a.time} · ${d.name}</div></div>${badgeOf(a.status)}</div>
+        ${canDo ? `<div class="row mt" style="justify-content:space-between;gap:10px"><span class="t2">${toMin(a.time) - nowMin() > EARLY_CHECKIN_MIN ? t('Bệnh nhân đến sớm — y tá được phép check-in thủ công.') : t('Đủ điều kiện check-in.')}</span><button class="btn primary sm" data-act="manualIn" data-arg="${a.id}">${I.check} ${t('Check-in thủ công')}</button></div>`
+        : a.queueNo ? `<div class="alert ok mt">${I.check}<span>${t('Số thứ tự')} <b>${queueLabel(a)}</b> · ${waitText(a)}</span></div>`
+        : `<p class="t2 mt">${a.status === 'cancelled' ? t('Lịch đã hủy — không thể check-in.') : a.date < today() ? t('Lịch đã qua — không thể check-in.') : t('Chỉ check-in được trong ngày khám ({day}).', { day: onDay(a.date) })}</p>`}</div>`;
+    }).join('') : `<div class="empty"><span>${I.x}</span><p>${t('Không tìm thấy lịch hẹn phù hợp.')}</p></div>`;
+  }
+  return `<div class="content">${barHTML(t('Tra cứu thủ công'), t('Dùng khi bệnh nhân không có điện thoại, mã QR mờ hoặc đến sớm'))}
+    <div class="body"><div class="manual">
+      <section><div class="mtabs" role="tablist">${MTABS.map(([k, l]) => `<button role="tab" aria-selected="${man.tab === k}" class="${man.tab === k ? 'on' : ''}" data-act="mtab" data-arg="${k}">${l}</button>`).join('')}</div>
+        <div class="disp ${v || man.tab === 'code' ? '' : 'ph'}" aria-live="polite">${shown}</div>
+        <div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(k => `<button class="key" data-act="mk" data-arg="${k}">${k}</button>`).join('')}<button class="key fn" data-act="mk" data-arg="clear">${t('Xóa')}</button><button class="key" data-act="mk" data-arg="0">0</button><button class="key fn" data-act="mk" data-arg="del" aria-label="${t('Xóa một số')}">${I.del}</button></div>
+        <button class="btn primary block mt" data-act="mFind" ${v.length === len ? '' : 'disabled'}>${I.search} ${t('Tra cứu')}</button></section>
+      <section class="mres">${res}</section>
+    </div></div></div>`;
+}
+function vReport() {
+  const T = today(), log = shiftLog();
+  const ins = S.appts.filter(a => a.date === T && a.queueNo);
+  const hourOf = a => a.checkedAt ? new Date(a.checkedAt).getHours() : +a.time.slice(0, 2);
+  const hours = Array.from({ length: 11 }, (_, i) => i + 7), counts = hours.map(h => ins.filter(a => hourOf(a) === h).length), max = Math.max(...counts, 1);
+  const all = (S.scanLog || []).slice(0, 12);
+  return `<div class="content">${barHTML(t('Báo cáo ca trực'), t('{name} · ca {shift} · {date}', { name: staff().name, shift: staff().shift, date: fmtFull(T) }))}
+    <div class="body">
+      <div class="kpis"><div class="kpi"><b>${ins.length}</b><span>${t('Đã check-in hôm nay')}</span></div><div class="kpi"><b>${log.filter(x => x.ok).length}</b><span>${t('Do bạn check-in ca này')}</span></div><div class="kpi"><b>${ins.filter(isPriority).length}</b><span>${t('Người ưu tiên (≥ 65 tuổi)')}</span></div><div class="kpi"><b>${ins.filter(a => a.checkinVia === 'manual').length}</b><span>${t('Check-in thủ công')}</span></div></div>
+      <div class="rgrid">
+        <section class="panel"><h3>${t('Lượt check-in theo giờ')} <span class="badge b-blue">${t('Hôm nay')}</span></h3>
+          <div class="hbars" role="img" aria-label="${hours.map((h, i) => t('{h} giờ: {n}', { h, n: counts[i] })).join(', ')}">${hours.map((h, i) => `<div class="c ${h === new Date().getHours() ? 'now' : ''}"><em>${counts[i] || ''}</em><span class="t"><i style="height:${counts[i] / max * 100}%"></i></span><small>${h}h</small></div>`).join('')}</div>
+          <div class="row mt" style="gap:16px;flex-wrap:wrap"><span class="t2">${t('Quét thành công ca này: {n}', { n: `<b>${log.filter(x => x.ok).length}</b>` })}</span><span class="t2">${t('Quét lỗi: {n}', { n: `<b>${log.filter(x => !x.ok).length}</b>` })}</span><span class="t2">${t('Chờ đồng bộ: {n}', { n: `<b>${pendingSync}</b>` })}</span></div></section>
+        <section class="panel"><h3>${t('Hoạt động gần đây')} <span class="t2" style="font-weight:600">${t('{n} lượt', { n: all.length })}</span></h3>
+          ${all.length ? all.map(x => `<div class="logrow"><span class="d ${x.ok ? 'ok' : 'bad'}">${x.ok ? I.check : I.x}</span><span class="grow ell"><b>${esc(x.code)}</b> · ${x.pid ? esc(patient(x.pid).name) : t('Không rõ')}<br><small>${x.ok ? (x.via === 'manual' ? t('Check-in thủ công') : t('Quét QR')) : ERR[x.err]?.title || x.err}</small></span><small>${timeAgo(x.t)}</small></div>`).join('') : `<div class="empty"><span>${I.qr}</span><p>${t('Chưa có lượt quét nào. Quét thử một mã ở màn hình Quét mã QR.')}</p></div>`}</section>
+      </div></div></div>`;
+}
+function vResult() {
+  const r = result, secs = r.ok ? RESULT_SECS.ok : RESULT_SECS.err, left = Math.max(0, secs - Math.floor((Date.now() - resultAt) / 1000));
+  const count = `<div class="count">${t('Tự quay lại màn hình quét sau {n} giây', { n: `<b id="res-left">${left}</b>` })}</div><div class="bar-prog" style="color:${r.ok ? 'var(--ok)' : '#94A3B8'}"><i style="animation-duration:${secs}s"></i></div>`;
+  if (r.ok) {
+    const a = r.appt, p = patient(a.patientId), d = docById(a.doctorId), w = waitInfo(a);
+    return `<div class="res ok" role="status"><span class="big-ic">${I.check}</span><h2>${t('Check-in thành công')}</h2>
+      <div class="ticket"><div class="qno"><small>${t('Số thứ tự')}</small><b>${queueLabel(a)}</b></div><dl><div><dt>${t('Bệnh nhân')}</dt><dd>${esc(p.name)}${isPriority(a) ? ` · <span class="badge b-amber">${t('Ưu tiên')}</span>` : ''}</dd></div><div><dt>${t('Bác sĩ')}</dt><dd>${d.name}</dd></div><div><dt>${t('Phòng')}</dt><dd>${d.room}</dd></div><div><dt>${t('Giờ hẹn')}</dt><dd>${a.time}${a.late ? t(' · trễ hẹn') : ''}</dd></div><div><dt>${t('Dự kiến chờ')}</dt><dd>${w.mins ? t('{m} phút ({n} người trước)', { m: w.mins, n: w.ahead }) : waitText(a)}</dd></div></dl></div>
+      ${online ? '' : `<div class="alert warn">${I.wifiOff}<span>${t('Đang ngoại tuyến: mã được xác thực bằng chữ ký số trên máy, lượt check-in sẽ đồng bộ khi có mạng.')}</span></div>`}
+      <div class="acts"><button class="btn primary lg" data-act="again">${I.qr} ${t('Quét tiếp')}</button></div>${count}</div>`;
+  }
+  const e = ERR[r.err];
+  return `<div class="res ${e.tone}" role="alert"><span class="big-ic">${I[e.icon]}</span><h2>${e.title}</h2><p class="msg">${e.msg(r.appt)}</p>
+    <div class="acts"><button class="btn primary lg" data-act="again">${I.refresh} ${t('Quét lại')}</button><button class="btn ghost lg" data-act="toManual" data-arg="${r.appt?.code || ''}">${I.search} ${t('Tra cứu thủ công')}</button><button class="btn ghost lg" data-act="callDesk">${I.phone} ${t('Gọi lễ tân')}</button></div>${count}</div>`;
+}
+function render() {
+  const scr = $('#scr');
+  if (!session || !staff()) { session = null; scr.className = 'scr login'; scr.innerHTML = vLogin(); return; }
+  scr.className = 'scr';
+  scr.innerHTML = sideHTML() + ({ scan: vScan, manual: vManual, report: vReport }[view])() + (result ? vResult() : '');
+  if (result) scr.querySelector('.res .btn')?.focus({ preventScroll: true });
+  else if (view === 'scan' && matchMedia('(min-width: 901px)').matches) $('#code-in')?.focus({ preventScroll: true });
+}
+
+/* ---------- actions ---------- */
+const A = {
+  pickStaff: id => { login = { staff: id, pin: '' }; render(); },
+  pinKey: k => {
+    login.pin = k === 'clear' ? '' : k === 'del' ? login.pin.slice(0, -1) : (login.pin + k).slice(0, 4);
+    render();
+    if (login.pin.length < 4) return;
+    const st = S.staff.find(s => s.id === login.staff);
+    if (login.pin === st.pin) {
+      session = { staff: st.id, since: Date.now() }; sessionStorage.setItem('icare-qr-session', JSON.stringify(session));
+      audit(st.name, t('Bắt đầu ca trực tại máy check-in Cổng A')); save(); login.pin = ''; view = 'scan'; render();
+      toast(t('Chào {name}', { name: st.name }), t('Ca {shift} · máy sẵn sàng quét', { shift: st.shift }), 'shieldOk', 'ok');
+    } else {
+      login.pin = ''; $('#pin').classList.add('err', 'shake'); $('#pin-err').textContent = t('Mã PIN không đúng. Thử lại.');
+      setTimeout(() => { if (!session) { render(); $('#pin-err').textContent = t('Mã PIN không đúng. Thử lại.'); } }, 600);
+    }
+  },
+  view: v => { view = v; result = null; render(); },
+  // Short delay so the scan line visibly "reads" the code before the result screen.
+  scan: code => { $('.finder')?.classList.add('busy'); setTimeout(() => doCheckIn(findByCode(code), code, false), 450); },
+  again: () => { result = null; view = 'scan'; render(); },
+  toManual: code => { result = null; view = 'manual'; man = /^IC-\d{4}$/.test(code || '') ? { tab: 'code', v: code.slice(3), done: true } : { tab: 'code', v: '', done: false }; render(); },
+  // Demo helper: outside clinic hours no slot is still open, so add a same-day walk-in the visitor can scan.
+  walkIn: () => {
+    const pool = ['p5', 'p2', 'p3', 'p7'], pid = pool.find(id => !S.appts.some(a => a.patientId === id && a.date === today() && a.status === 'booked')) || 'p5';
+    const a = { id: uid('a'), code: 'IC-' + S.seq++, patientId: pid, doctorId: 'd8', date: today(), time: hhmm(Math.floor(nowMin() / 15) * 15), status: 'booked', symptoms: t('Khám vãng lai (demo)'), via: 'kiosk' };
+    S.appts.push(a); audit(actor(), t('Tạo lượt vãng lai {code}', { code: a.code })); save(); render();
+    toast(t('Đã tạo lịch {code}', { code: a.code }), t('{name} · chạm vào mã QR để quét', { name: patient(pid).name }), 'plus', 'ok');
+  },
+  callDesk: () => toast(t('Đã gọi lễ tân'), t('Nhân viên sẽ đến hỗ trợ bệnh nhân trong ít phút.'), 'phone', 'ok'),
+  mtab: k => { man = { tab: k, v: '', done: false }; render(); },
+  mk: k => { man.v = k === 'clear' ? '' : k === 'del' ? man.v.slice(0, -1) : (man.v + k).slice(0, MLEN[man.tab]); man.done = false; render(); },
+  mFind: () => { man.done = true; render(); },
+  manualIn: id => doCheckIn(S.appts.find(a => a.id === id), null, true),
+  net: () => {
+    online = !online;
+    if (online && pendingSync) { toast(t('Đã đồng bộ {n} lượt check-in', { n: pendingSync }), t('Hàng đợi bác sĩ và app bệnh nhân đã cập nhật.'), 'refresh', 'ok'); pendingSync = 0; }
+    else if (!online) toast(t('Mất kết nối mạng (mô phỏng)'), t('Máy vẫn check-in được nhờ chữ ký số trên mã QR.'), 'wifiOff');
+    render();
+  },
+  logout: () => { audit(staff().name, t('Kết thúc ca: {n} lượt check-in', { n: shiftLog().filter(x => x.ok).length })); save(); session = null; sessionStorage.removeItem('icare-qr-session'); result = null; render(); },
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; e.preventDefault(); A[el.dataset.act]?.(el.dataset.arg, el); });
+document.addEventListener('submit', e => {
+  if (e.target.dataset.form !== 'code') return;
+  e.preventDefault();
+  let v = $('#code-in').value.trim().toUpperCase();
+  if (/^\d{4}$/.test(v)) v = 'IC-' + v;
+  if (v) A.scan(v);
+});
+// Physical keypad support on the manual and login screens.
+document.addEventListener('keydown', e => {
+  if (result || e.target.matches('input')) return;
+  const key = !session ? 'pinKey' : view === 'manual' ? 'mk' : null;
+  if (!key) return;
+  if (/^\d$/.test(e.key)) A[key](e.key); else if (e.key === 'Backspace') A[key]('del');
+  else if (e.key === 'Enter' && key === 'mk' && man.v.length === MLEN[man.tab]) A.mFind();
+});
+onSync(() => { if (!result) render(); });
+setInterval(() => {
+  const c = $('#clock'); if (c) c.textContent = clockText();
+  if (!result) return;
+  const secs = result.ok ? RESULT_SECS.ok : RESULT_SECS.err, left = secs - Math.floor((Date.now() - resultAt) / 1000);
+  const el = $('#res-left'); if (el) el.textContent = Math.max(0, left);
+  if (left <= 0) A.again();
+}, 1000);
+render();
+</script>
+</body>
+</html>

@@ -704,8 +704,9 @@ export const dictionaries = {
           cta_contact: "Contact Me",
         },
         stats: [
-          { value: "4",    label: "Projects completed" },
-          { value: "7",    label: "Google certificates" },
+          { value: "99.5%", label: "AI extraction accuracy", note: "Logistics documents, tested on real shipments", href: "#smart-logi" },
+          { value: "4",     label: "Projects completed", note: "Healthcare, sports, e-commerce and education", href: "#projects" },
+          { value: "7",     label: "Google professional certificates", note: "Project management, BI, UX, AI and more", href: "/certificates/" },
         ],
         about: {
           eyebrow: "About Me",
@@ -1652,8 +1653,9 @@ export const dictionaries = {
           cta_contact: "Liên hệ",
         },
         stats: [
-          { value: "4",    label: "Dự án đã hoàn thành" },
-          { value: "7",    label: "Chứng chỉ Google" },
+          { value: "99.5%", label: "Độ chính xác trích xuất AI", note: "Chứng từ logistics, kiểm thử trên lô hàng thật", href: "#smart-logi" },
+          { value: "4",     label: "Dự án đã hoàn thành", note: "Y tế, thể thao, thương mại điện tử và giáo dục", href: "#projects" },
+          { value: "7",     label: "Chứng chỉ chuyên môn Google", note: "Quản lý dự án, BI, UX, AI và hơn thế", href: "/certificates/" },
         ],
         about: {
           eyebrow: "Về mình",

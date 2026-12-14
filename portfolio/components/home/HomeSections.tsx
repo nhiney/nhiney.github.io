@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { animate, motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUp, ArrowUpRight, Check, Copy } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
@@ -74,15 +74,43 @@ function CvEntry({ date, title, meta, delay = 0, children }: {
   );
 }
 
+// Counts a figure like "99.5%" or "2109h" up from zero the first time it scrolls
+// into view. The final text is rendered on the server, so crawlers and
+// reduced-motion visitors only ever see the real number.
+function CountUp({ value, locale }: { value: string; locale: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const reduce = useReducedMotion();
+  const match = value.match(/^(\d+(?:\.\d+)?)(.*)$/);
+  const target = match ? Number(match[1]) : 0;
+  const decimals = match?.[1].split(".")[1]?.length ?? 0;
+  const suffix = match?.[2] ?? "";
+  const fmt = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!match || !inView || reduce || !el) return;
+    const controls = animate(0, target, {
+      duration: 1.6,
+      ease: EASE,
+      onUpdate: (v) => { el.textContent = fmt.format(v) + suffix; },
+    });
+    return () => controls.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inView, reduce, target, suffix]);
+
+  return <span ref={ref}>{match ? fmt.format(target) + suffix : value}</span>;
+}
+
 // ─── 01 About: summary, profile facts, figures ───────────────────────────────
 
 export function AboutSection() {
   const { copy, ui, language } = useHomeCopy();
   const { about, stats } = copy;
-  const hours = new Intl.NumberFormat(language === "vi" ? "vi-VN" : "en-US").format(wakatimeTotal.hours);
-  const figures: { value: string; label: string; href?: string }[] = [
+  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const figures: { value: string; label: string; note?: string; href?: string }[] = [
     ...stats.slice(0, 3),
-    { value: `${hours}h`, label: ui.statHours, href: SITE_CONFIG.links.wakatime },
+    { value: `${wakatimeTotal.hours}h`, label: ui.statHours, href: SITE_CONFIG.links.wakatime },
   ];
   const facts = [
     { label: ui.factRole, value: ui.role },
@@ -111,9 +139,10 @@ export function AboutSection() {
         <dl className={cn(styles.figures, "mt-10")}>
           {figures.map((s) => (
             <div key={s.label} className={cn(styles.figureCell, "flex flex-col-reverse")}>
-              <dt className={cn(styles.caption, styles.figureLabel, "mt-2")}>
-                {s.label}
-                {s.href && (
+              <dt className={cn(styles.caption, styles.figureLabel, "mt-3")}>
+                <span className={styles.figureName}>{s.label}</span>
+                {s.note && <span className={styles.figureNote}>{s.note}</span>}
+                {s.href === SITE_CONFIG.links.wakatime && (
                   <a
                     href={s.href}
                     target="_blank"
@@ -127,7 +156,20 @@ export function AboutSection() {
                   </a>
                 )}
               </dt>
-              <dd className={styles.figure}>{s.value}</dd>
+              <dd className={styles.figure}>
+                {s.href ? (
+                  <a
+                    href={s.href}
+                    className={styles.figureLink}
+                    {...(s.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                  >
+                    <CountUp value={s.value} locale={locale} />
+                    <ArrowUpRight className={styles.figureArrow} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <CountUp value={s.value} locale={locale} />
+                )}
+              </dd>
             </div>
           ))}
         </dl>
@@ -150,7 +192,9 @@ export function WorkSection() {
           return (
             <motion.li
               key={p.title}
+              id={p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
               className={styles.projectCard}
+              data-kind={v.kind}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15, margin: "0px 0px -8% 0px" }}
@@ -158,10 +202,8 @@ export function WorkSection() {
             >
               <div className={styles.projectShot} data-kind={v.kind} aria-hidden="true">
                 {v.src.map((src) => (
-                  <picture key={src}>
-                    {v.tall && <source media="(min-width: 1180px)" srcSet={v.tall} />}
-                    <img src={src} alt="" loading="lazy" decoding="async" />
-                  </picture>
+                  // eslint-disable-next-line @next/next/no-img-element -- static export, images are pre-sized webp
+                  <img key={src} src={src} alt="" loading="lazy" decoding="async" />
                 ))}
               </div>
               <div className={styles.projectBody}>
@@ -181,6 +223,16 @@ export function WorkSection() {
                 </h3>
                 <p className={cn(styles.caption, "mt-1.5")}>{p.role}</p>
                 <p className={cn(styles.body, "mt-4")}>{p.problem}</p>
+                <p className={cn(styles.projectLabel, "mt-6")}>{ui.features}</p>
+                <ol className={cn(styles.featureGrid, "mt-2.5")}>
+                  {p.features.map((f, n) => (
+                    <li key={f.title}>
+                      <span className={styles.featureNum}>{String(n + 1).padStart(2, "0")}</span>
+                      <strong>{f.title}</strong>
+                      <span>{f.desc}</span>
+                    </li>
+                  ))}
+                </ol>
                 <p className={cn(styles.projectLabel, "mt-5")}>{ui.contribution}</p>
                 <ul className={cn(styles.projectChecks, "mt-2.5")}>
                   {p.actions.map((item) => (
@@ -201,7 +253,7 @@ export function WorkSection() {
                         data-analytics-event="project_live_clicked"
                         data-analytics-label={p.title}
                       >
-                        {ui.liveSite} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        {p.liveLabel ?? ui.liveSite} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                       </a>
                     )}
                     {p.page && (

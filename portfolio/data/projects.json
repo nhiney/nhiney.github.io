@@ -1,17 +1,17 @@
 [
   {
     "slug": "smart-medical-booking-app",
-    "title": "Smart Medical Booking App (S-Book)",
+    "title": "ICare: Smart Clinic Booking",
     "description": "A clinic appointment booking system with patient management, doctor scheduling, and RBAC-based access control.",
     "problem": "Patients had no digital way to book appointments — clinics relied on phone calls and manual ledgers.",
     "role": "Lead Developer",
     "impact": "Digitised 100% of appointment flow; reduced scheduling errors to near-zero.",
-    "technologies": ["Flutter", "Laravel", "Firebase", "MySQL", "RBAC"],
-    "github": "https://github.com/nhiney",
-    "demo": null,
+    "technologies": ["Flutter", "Firestore", "Firebase", "Voice UI", "RBAC"],
+    "github": "https://github.com/nhiney/smart-clinic-booking-app",
+    "demo": "/demos/icare/index.html",
     "image": "/projects/clinic.webp",
-    "year": "2024",
-    "category": "Mobile & Backend"
+    "year": "2026",
+    "category": "Mobile & Healthcare"
   },
   {
     "slug": "sports-field-booking",

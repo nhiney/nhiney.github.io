@@ -31,6 +31,7 @@ const UI = {
     caseStudyCta: "View case study",
     liveSite: "Live site",
     contribution: "What I did",
+    features: "Key features",
     // Homepage voice: specific, first person, no slogans.
     tagline: "Turning user needs into",
     taglineMark: "digital experiences that matter.",
@@ -66,6 +67,7 @@ const UI = {
     caseStudyCta: "Xem chi tiết dự án",
     liveSite: "Xem bản chạy thật",
     contribution: "Phần mình phụ trách",
+    features: "Tính năng nổi bật",
     tagline: "Biến nhu cầu người dùng thành",
     taglineMark: "trải nghiệm số có giá trị.",
     statement: "Từ **thấu hiểu vấn đề**, xác định **thứ tự ưu tiên** đến **hoàn thiện cùng đội ngũ**, mình tập trung tạo ra những sản phẩm **hữu ích, dễ sử dụng** và mang lại giá trị thực.",
@@ -90,7 +92,7 @@ export type PortfolioCopy = {
     status: string; headline_pre: string; headline_acc1: string; headline_mid: string;
     sub_pre: string; cta_projects: string; cta_cv: string; cta_contact: string;
   };
-  stats: { value: string; label: string }[];
+  stats: { value: string; label: string; note?: string; href?: string }[];
   about: {
     eyebrow: string; heading_1: string; heading_2: string; heading_3: string;
     p1: string; p2: string; p3: string; tags: string[];

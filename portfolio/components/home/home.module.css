@@ -483,28 +483,86 @@
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-/* ─── About figures: three numbers under the profile facts ────────────────── */
+/* ─── About figures: four numbers under the profile facts, as a 2×2 sheet ─── */
 
 .figures {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem 1.5rem;
+  border-top: 1px solid var(--line);
 }
 
-@media (min-width: 768px) {
-  .figures {
-    grid-template-columns: repeat(3, auto);
-    justify-content: start;
-    column-gap: clamp(2rem, 4vw, 3.5rem);
-  }
+/* Hairlines between cells, matching the fact rows above. */
+.figures > .figureCell {
+  padding: 1.6rem 0 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.figures > .figureCell:nth-child(odd) {
+  padding-right: clamp(1rem, 3vw, 2.25rem);
+  border-right: 1px solid var(--line);
+}
+
+.figures > .figureCell:nth-child(even) {
+  padding-left: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.figures > .figureCell:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  border-right: 0;
 }
 
 .figure {
   font-weight: 500;
-  font-size: clamp(2.2rem, 3vw, 2.8rem);
+  font-size: clamp(2.4rem, 4vw, 3.25rem);
   line-height: 1;
   letter-spacing: -0.045em;
   font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+/* The number links to its evidence; the arrow says so without shouting. */
+.figureLink {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.figureArrow {
+  width: 0.4em;
+  height: 0.4em;
+  margin-top: 0.05em;
+  color: var(--soft);
+  transition: transform 200ms ease, color 200ms ease;
+}
+
+.figureLink:hover .figureArrow,
+.figureLink:focus-visible .figureArrow {
+  color: var(--ink);
+  transform: translate(2px, -2px);
+}
+
+.figureLink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.projectCard {
+  scroll-margin-top: 96px;
+}
+
+.figureName {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.figureNote {
+  margin-top: -6px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 
@@ -595,13 +653,61 @@
   margin-top: 36px;
 }
 
+/* Key features: four short cells, so the product's rules read at a glance. */
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Web app cards span the full width, so their four features fit on one row. */
+@media (min-width: 900px) {
+  .projectCard[data-kind="window"] .featureGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.featureGrid li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 13px 13px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.featureGrid strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.featureGrid li > span:last-child {
+  color: var(--soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+@media (min-width: 640px) {
+  .featureGrid li {
+    padding: 14px 16px 15px;
+  }
+}
+
+.featureNum {
+  color: var(--role);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
 .projectSubtitle {
   color: var(--soft);
   font-weight: 400;
-}
-
-.projectShot picture {
-  display: contents;
 }
 
 .projectCard:hover .projectShot img {
@@ -711,12 +817,14 @@
 }
 
 @media (min-width: 1180px) {
-  .projectCard {
+  /* Phone shots sit beside the text; web apps get the full card width above it,
+     so the whole screen shows at its natural size instead of a zoomed crop. */
+  .projectCard[data-kind="phone"] {
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
 
-  .projectShot {
+  .projectCard[data-kind="phone"] .projectShot {
     height: auto;
     align-items: center;
     padding: 32px 28px;
@@ -724,23 +832,13 @@
     border-right: 1px solid var(--line);
   }
 
-  /* Landscape shots fill the whole panel edge to edge instead of floating small. */
   .projectShot[data-kind="window"] {
-    padding: 0;
+    height: auto;
+    padding: 36px 56px 0;
   }
 
   .projectShot[data-kind="window"] img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-position: top;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .projectCard:hover .projectShot[data-kind="window"] img {
-    transform: scale(1.03);
+    width: min(100%, 740px);
   }
 
   .projectShot[data-kind="phone"] img {
@@ -931,35 +1029,9 @@
     font-size: 14px;
   }
 
-  /* Figures: a 2×2 spec grid with hairlines, numbers bold. */
-  .figures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0;
-    padding-top: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  /* An odd count leaves the last cell alone: let it span the row. */
-  .figureCell:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    padding-right: 0;
-    border-right: 0;
-  }
-
-  .figureCell {
-    align-items: flex-start;
-    justify-content: flex-end; /* column-reverse: number on top */
-    padding: 20px 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .figureCell:nth-child(odd) {
-    padding-right: 16px;
-    border-right: 1px solid var(--line);
-  }
-
-  .figureCell:nth-child(even) {
-    padding-left: 20px;
+  /* Figures keep the 2×2 sheet from the base rules; tighter on phones. */
+  .figures > .figureCell {
+    padding-block: 20px;
   }
 
   .figure {

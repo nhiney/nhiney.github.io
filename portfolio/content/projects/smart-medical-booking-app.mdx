@@ -1,29 +1,56 @@
 ---
-title: "S-Book: Smart Clinic Booking"
-description: "A comprehensive healthcare accessibility solution built with Flutter and Firebase, featuring real-time appointment scheduling and medical record management."
-date: "2024-05-15"
-tags: ["Flutter", "Firebase", "Healthcare", "Mobile"]
+title: "ICare: Smart Clinic Booking"
+description: "A clinic booking app for older patients, built with Flutter and Firebase: 4-step and voice booking, overlap-free scheduling, QR check-in with a priority queue, plus a lobby kiosk and a front-desk check-in device."
+date: "2026-06-15"
+tags: ["Flutter", "Firebase", "Healthcare", "Mobile", "Voice UI"]
 image: "/projects/clinic.webp"
-problem: "Patients often face long wait times and fragmented booking processes in traditional clinical environments."
-role: "Lead Developer & System Architect"
-impact: "Streamlined the booking process for users, reducing average wait-time expectations and providing a centralized dashboard for medical history."
+problem: "Older patients and people new to technology find online booking hard, and clinics lose time to double-booked slots and paper queue tickets."
+role: "Product Owner & Lead Developer in a 4-member team (Feb – Jun 2026)"
+impact: "One booking flow shared by the app, the lobby kiosk and the QR device, with rules that block overlapping appointments and a queue that puts patients aged 65+ first."
 github: "https://github.com/nhiney/smart-clinic-booking-app"
-demo: "#"
+demo: "/demos/icare/index.html"
+demoScreens:
+  - { label: "Patient app", labelVi: "App bệnh nhân", href: "/demos/icare/index.html" }
+  - { label: "Lobby kiosk", labelVi: "Kiosk tại sảnh", href: "/demos/icare/kiosk/index.html" }
+  - { label: "Check-in device", labelVi: "Máy check-in", href: "/demos/icare/checkin/index.html" }
 ---
 
 ## Overview
 
-The Smart Clinic Booking App was designed to bridge the gap between patients and clinics by providing a real-time interaction layer.
+ICare connects patients, doctors and the clinic front desk around one schedule. A patient books in the app, by voice, or at a kiosk in the lobby. On the day, they scan a QR code at the front desk, get a queue number, and appear in the doctor's queue at once.
 
-## Key Features
+## What to try in the demo
 
-- **Real-time Scheduling**: Instant booking with slot availability sync.
-- **Medical Dashboard**: Secure access to prescription history and upcoming appointments.
-- **Role-Based Access**: Specialized interfaces for Patients and Doctors.
-- **Notification System**: Automated reminders for scheduled visits.
+The demo above simulates the app's screens and business rules with sample data that stays in your browser. Switch screens with the buttons above it, or open each one full screen in its own tab: a booking or check-in in one updates the others in real time.
 
-## Technical Stack
+- [**Patient / Doctor / Admin app**](/demos/icare/index.html?lang=en): book in 4 steps, try booking an overlapping time, check in by QR, track medicines, and switch roles to examine a patient or change user permissions.
+- [**Voice booking kiosk**](/demos/icare/kiosk/index.html?lang=en): say or type "khám tim mạch sáng mai", pick a suggested slot and print a ticket with a QR code.
+- [**QR check-in device**](/demos/icare/checkin/index.html?lang=en): sign in as a nurse (PIN 1234), scan a patient's code, try the error cases, and look up a patient by ID card or phone number.
 
-- **Frontend**: Flutter (Provider for state management)
-- **Backend**: Firebase Firestore (Real-time DB), Firebase Auth
-- **Security**: Granular Firestore security rules and authentication checks.
+## Key features
+
+- **4-step and voice booking**: specialty, doctor, time, confirm; or say what you need and let the assistant suggest the earliest slot.
+- **No double-booking**: a patient cannot hold two appointments less than 30 minutes apart, and a slot is checked again at confirmation, so a stale screen cannot book a taken slot.
+- **QR check-in and priority queue**: the code is valid only on the visit day and opens 60 minutes before the appointment; patients aged 65+ go first in the doctor's queue.
+- **Medical dashboard**: visit records, prescriptions, and a daily medicine checklist with reminders.
+- **Role-based access**: Patient, Doctor, Admin and a Scanner role for the front-desk device, each with its own permissions.
+- **Admin tools**: daily and 7-day reports, an audit log, doctor availability, and the length of an appointment slot.
+
+## The ICare ecosystem
+
+- **Mobile app** for patients, doctors and admins: [smart-clinic-booking-app](https://github.com/nhiney/smart-clinic-booking-app)
+- **Voice booking kiosk** on a touch screen in the hospital lobby: [icare_kiosk_web](https://github.com/nhiney/icare_kiosk_web)
+- **QR check-in device** at the front desk, used by nurses: [icare_qr_device](https://github.com/nhiney/icare_qr_device)
+
+## Technical stack
+
+- **App**: Flutter with Clean Architecture; flutter_bloc and Provider for state, get_it for dependency injection, go_router for navigation.
+- **Backend**: Firebase Auth (phone OTP), Cloud Firestore, Cloud Functions for role claims and clean-up jobs.
+- **Device features**: speech_to_text and flutter_tts for voice booking, mobile_scanner for QR codes, Google Maps for finding hospitals.
+- **Check-in security**: QR tokens signed with HMAC, so the device can verify a code even while offline.
+
+## My role
+
+- Surveyed users and designed Figma wireframes that keep booking to a few large, simple steps.
+- Defined the booking rules against overlapping appointments and the permissions for each role.
+- Worked with a 4-member team to clarify requirements and split tasks, then wrote test cases and tested the main flows and error cases on real devices.

@@ -9,6 +9,15 @@ export interface PostFrontmatter {
   impact?: string;
   github?: string;
   demo?: string;
+  /** Screens embedded on the project page; each href must be served from this site. */
+  demoScreens?: DemoScreen[];
+}
+
+export interface DemoScreen {
+  label: string;
+  /** Label shown when the site is in Vietnamese. */
+  labelVi?: string;
+  href: string;
 }
 
 export interface PostTranslation {
