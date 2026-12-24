@@ -37,11 +37,30 @@ export function createSky() {
         vec3 c = mix(low, mid, smoothstep(0.16, 0.52, at.y));
         c = mix(c, top, smoothstep(0.45, 1.05, at.y));
 
+        // Stars: one per cell, most of them faint, each with its own slow flicker; gone before the morning.
+        float night = 1.0 - smoothstep(0.0, 0.42, uDawn);
+        if (night > 0.0) {
+          vec2 cell = p * 46.0, id = floor(cell), spot = vec2(hash(id), hash(id + 17.0)) * 0.7 + 0.15;
+          float bright = pow(hash(id + 5.0), 14.0), flicker = 0.7 + 0.3 * sin(uTime * (0.6 + hash(id + 9.0) * 1.8) + id.x);
+          float star = smoothstep(0.13, 0.0, length(fract(cell) - spot)) * bright * flicker;
+          // One falls every nine seconds, high on the left, away from the flower.
+          float beat = uTime / 9.0, n = floor(beat), t = fract(beat) * 12.0;
+          vec2 q = p - vec2((0.12 + hash(vec2(n, 3.0)) * 0.42) * uAspect, 0.93 - hash(vec2(n, 8.0)) * 0.14) - vec2(0.42, -0.2) * t;
+          float along = dot(q, normalize(vec2(-0.42, 0.2))), aside = abs(dot(q, normalize(vec2(0.2, 0.42))));
+          star += step(0.0, along) * smoothstep(0.16, 0.0, along) * smoothstep(0.0016, 0.0, aside) * smoothstep(1.0, 0.6, t) * 0.8;
+          c += vec3(0.86, 0.91, 1.0) * star * night * smoothstep(0.36, 0.62, vUv.y);
+        }
+
         // Light gathers where the sun will come up.
         vec2 d = vec2((at.x - uSun.x) * uAspect * 0.62, (at.y - uSun.y) * 1.25);
         float glow = exp(-dot(d, d) * 7.0);
         c += mix(vec3(0.36, 0.32, 0.27), vec3(0.24, 0.16, 0.05), uDawn) * glow;
         c += vec3(0.05, 0.07, 0.10) * (fbm(p * vec2(1.6, 5.0) + uTime * 0.006) - 0.45) * smoothstep(0.2, 0.6, at.y);
+
+        // Daybreak: long soft rays turn slowly out of the light.
+        vec2 way = d / max(length(d), 1e-4); // a direction, not an angle: an angle has a seam
+        float ray = noise(way * 4.0 + uTime * 0.03 + 20.0) * noise(way * 9.0 - uTime * 0.02 + 40.0);
+        c += vec3(1.0, 0.93, 0.78) * ray * 0.34 * smoothstep(0.45, 1.0, uDawn) * smoothstep(1.5, 0.1, length(d)) * smoothstep(-0.05, 0.3, d.y + 0.2);
 
         // Three ridges, each closer one darker, with mist lying between them.
         for (int i = 0; i < 3; i++) {

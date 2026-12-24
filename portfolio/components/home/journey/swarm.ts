@@ -46,9 +46,12 @@ const SHAPES: ((g: Pen) => void)[] = [
   },
 ];
 
+const NIGHT = new THREE.Vector3(0.95, 0.97, 1), DAY = new THREE.Vector3(0.08, 0.13, 0.24);
+
 /** A seed seen from above, as one point. */
 const SEED = /* glsl */ `
   varying float vAlpha, vSpin, vGold;
+  uniform vec3 uTint;
   void main() {
     // A bright heart and nine fine hairs.
     vec2 q = gl_PointCoord * 2.0 - 1.0;
@@ -56,7 +59,7 @@ const SEED = /* glsl */ `
     float hair = pow(abs(cos(atan(q.y, q.x) * 4.5 + vSpin)), 10.0) * smoothstep(1.0, 0.25, d);
     float a = max(smoothstep(0.3, 0.08, d), hair * 0.75) * vAlpha;
     if (a < 0.02) discard;
-    gl_FragColor = vec4(mix(vec3(0.95, 0.97, 1.0), vec3(0.98, 0.80, 0.20), vGold), a);
+    gl_FragColor = vec4(mix(uTint, vec3(0.98, 0.80, 0.20), vGold), a);
   }
 `;
 
@@ -91,7 +94,7 @@ export function createSwarm(count: number) {
   geometry.setAttribute("aRand", new THREE.BufferAttribute(rand, 4));
   const uniforms = {
     /** 0 loose, 1 ship, 2 runner, 3 heart, 4 loose again and falling toward the first model. */
-    uForm: { value: 0 }, uTime: { value: 0 }, uSize: { value: 20 },
+    uForm: { value: 0 }, uTime: { value: 0 }, uSize: { value: 20 }, uTint: { value: NIGHT },
   };
   const mesh = new THREE.Points(geometry, new THREE.ShaderMaterial({
     uniforms,
@@ -140,7 +143,7 @@ export function createCheer(count: number) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
   geometry.setAttribute("aRand", new THREE.BufferAttribute(new Float32Array(count * 4).map(() => r()), 4));
-  const uniforms = { uAge: { value: 1 }, uSize: { value: 20 } };
+  const uniforms = { uAge: { value: 1 }, uSize: { value: 20 }, uTint: { value: NIGHT } };
   const mesh = new THREE.Points(geometry, new THREE.ShaderMaterial({
     uniforms,
     transparent: true,
@@ -170,4 +173,92 @@ export function createCheer(count: number) {
   mesh.renderOrder = 9;
   mesh.visible = false;
   return { mesh, uniforms };
+}
+
+/** How long the words stay, from the breath to the last seed out of sight. */
+export const WISH = 11;
+
+/** The visitor's own words, written across the morning by the seeds they have just blown, then carried off. */
+export function createWish(count: number, font: string) {
+  const r = mulberry32(29);
+  const geometry = new THREE.BufferGeometry(), at = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
+  geometry.setAttribute("position", at);
+  geometry.setAttribute("aRand", new THREE.BufferAttribute(new Float32Array(count * 4).map(() => r()), 4));
+  const uniforms = {
+    /** Seconds since the breath. */
+    uAge: { value: WISH }, uSize: { value: 14 }, uTint: { value: DAY }, uHead: { value: new THREE.Vector3() },
+  };
+  const mesh = new THREE.Points(geometry, new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    vertexShader: /* glsl */ `
+      attribute vec4 aRand;
+      uniform float uAge, uSize;
+      uniform vec3 uHead;
+      varying float vAlpha, vSpin, vGold;
+      void main() {
+        float come = smoothstep(0.0, 1.0, clamp((uAge - 0.5 - aRand.x * 1.1) / 1.7, 0.0, 1.0));
+        float go = clamp((uAge - 6.4 - (position.x + 1.0) * 0.5 - aRand.y * 0.7) / 1.9, 0.0, 1.0);
+        vec3 from = uHead + (aRand.yzw - 0.5) * 0.7;
+        vec3 p = mix(from, position, come);
+        float mid = sin(come * 3.14159);
+        p += mid * 0.28 * vec3(sin(aRand.y * 40.0 + come * 5.0), cos(aRand.z * 40.0 + come * 4.0), 0.0);
+        p += go * go * vec3(1.9 + aRand.z, 0.7 + aRand.w * 1.2, 0.0) + vec3(0.0, sin(go * 7.0 + aRand.x * 6.28) * 0.12 * go, 0.0);
+        p.xy += 0.004 * vec2(sin(uAge * 2.0 + aRand.y * 40.0), cos(uAge * 1.7 + aRand.z * 40.0));
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uSize * (0.7 + aRand.w * 0.6) * (1.0 + mid * 0.8 + go);
+        vAlpha = smoothstep(0.0, 0.2, come) * (1.0 - go);
+        vSpin = aRand.x * 6.28 + mid * 3.0 + go * 4.0;
+        vGold = 0.0;
+      }
+    `,
+    fragmentShader: SEED,
+  }));
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 10;
+  mesh.visible = false;
+
+  const write = (words: string) => {
+    const c = document.createElement("canvas");
+    c.width = 1024;
+    c.height = 640;
+    const g = c.getContext("2d", { willReadFrequently: true })!;
+    const set = (width: number) => {
+      const out = [""];
+      for (const word of words.split(/\s+/)) {
+        const longer = `${out[out.length - 1]} ${word}`.trim();
+        if (g.measureText(longer).width <= width || !out[out.length - 1]) out[out.length - 1] = longer; else out.push(word);
+      }
+      return out;
+    };
+    let lines: string[] = [], size = 170;
+    // The largest letters that fit; anything past five lines is left out rather than made too small to read.
+    for (; size > 80; size -= 10) {
+      g.font = `600 ${size}px ${font}`;
+      lines = set(1000);
+      const wide = lines.map((l) => g.measureText(l).width);
+      // Letters may shrink a little rather than leave one short word alone at the end.
+      const alone = size > 110 && lines.length > 1 && wide[wide.length - 1] < Math.max(...wide) * 0.4;
+      if (lines.length * size * 1.2 <= 640 && Math.max(...wide) <= 1000 && !alone) break;
+    }
+    // Even lines: narrow the column until one more line would be needed.
+    for (let width = 960; width > 300; width -= 40) { const even = set(width); if (even.length > lines.length) break; lines = even; }
+    lines = lines.slice(0, Math.floor(640 / (size * 1.2)));
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    lines.forEach((l, i) => g.fillText(l, 512, 320 + (i - (lines.length - 1) / 2) * size * 1.2, 1000));
+    const { data } = g.getImageData(0, 0, 1024, 640), ink: number[] = [];
+    for (let i = 3; i < data.length; i += 8) if (data[i] > 127) ink.push((i - 3) / 4);
+    if (!ink.length) return;
+    for (let i = 0; i < count; i++) {
+      const p = ink[Math.floor(r() * ink.length)];
+      at.setXYZ(i, ((p % 1024) + r() * 2) / 512 - 1, (320 - Math.floor(p / 1024) + r() * 2) / 512, 0);
+    }
+    at.needsUpdate = true;
+    uniforms.uAge.value = 0;
+  };
+  return { mesh, uniforms, write };
 }

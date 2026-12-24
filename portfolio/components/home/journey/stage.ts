@@ -8,7 +8,7 @@ import { createHarbour } from "./harbour";
 import { createMeadow } from "./meadow";
 import { signals } from "./signals";
 import { createSky } from "./sky";
-import { createCheer, createSwarm } from "./swarm";
+import { createCheer, createSwarm, createWish, WISH } from "./swarm";
 import { createTrack } from "./track";
 import { createLanding, createWind, growth } from "./wind";
 
@@ -48,7 +48,8 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   back.add(sky.mesh);
   const swarm = createSwarm(mobile ? 1500 : 3400);
   const cheer = createCheer(mobile ? 90 : 160);
-  front.add(wind.mesh, swarm.mesh, cheer.mesh);
+  const wish = createWish(mobile ? 6000 : 9000, font);
+  front.add(wind.mesh, swarm.mesh, cheer.mesh, wish.mesh);
 
   const key = new THREE.DirectionalLight("#ffd2a0", 3);
   key.castShadow = true;
@@ -162,6 +163,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     for (const m of models) m.landing.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(13))) / (h * ratio);
     dandelion.uniforms.uPixel.value = wind.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(15))) / (h * ratio);
     contact?.resize(w, h);
+    wish.uniforms.uSize.value = Math.max(4, Math.min(w * (narrow ? 1.35 : 1), h * 1.1) * ratio * 0.0072);
     cheer.uniforms.uSize.value = h * ratio * 0.016;
     swarm.uniforms.uSize.value = Math.max(6, Math.min(w * 0.8, h) * ratio * 0.0145);
   };
@@ -182,7 +184,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   const pointer = { x: 9, y: 9 }, seen = new THREE.Vector3(99, 99, 0), ray = new THREE.Vector3();
   const timer = new THREE.Timer();
   const last = new THREE.Vector3(99, 99, 0), push = new THREE.Vector3();
-  let y = window.scrollY, blow = 0, turn = 0, busy = false, gathered = still ? 1 : 0, tapped = false;
+  let y = window.scrollY, blow = 0, breath = -1, turn = 0, busy = false, gathered = still ? 1 : 0, tapped = false;
   /** Draws the page as it is, or as it would be scrolled to `to`. */
   const frame = (to?: number) => {
     timer.update();
@@ -230,7 +232,12 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       // Scrolling flies the camera into the head, and out the other side as it comes apart.
       const dive = day || still ? 0 : ease(left, 0.03, 1.35);
       field.position.set(dive * x, rise + dive * dive * (narrow ? 1.75 : 1.12), 6.6 - dive * 7.6);
-      if (day && signals.blown && !still) blow = Math.min(1.1, blow + delta * 0.2);
+      if (day && breath >= 0 && !still) {
+        breath += delta;
+        blow = Math.min(1.1, breath * 0.2);
+        // Once the last seed is out of sight they come together again, ready for the next need.
+        if (breath > WISH) { breath = -1; blow = gathered = 0; }
+      }
       if (day && signals.blown && still) blow = 1.1;
       dandelion.uniforms.uRelease.value = day ? blow : still ? 0 : ease(left, 0.5, 1.6);
       dandelion.uniforms.uTime.value = meadow.uTime.value = time;
@@ -275,6 +282,18 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     sky.uniforms.uTime.value = wind.uniforms.uTime.value = time;
     sky.uniforms.uSun.value.set(busy ? 0.8 : 0.74, busy ? 0.34 : 0.3);
 
+    wish.uniforms.uAge.value += delta;
+    wish.mesh.visible = open && morning > 0.3 && wish.uniforms.uAge.value < WISH;
+    if (wish.mesh.visible) {
+      // In front of the bare stem: over the flower on wide screens, under the form on phones.
+      const half = 5 * Math.tan(THREE.MathUtils.degToRad(15));
+      const size = narrow ? half * field.aspect * 0.88 : Math.min(half * field.aspect * 0.42, half * 1.05);
+      wish.mesh.scale.setScalar(size);
+      wish.mesh.position.set(narrow ? 0 : half * field.aspect * 0.53, half * (narrow ? -0.34 : 0.3), -5).add(field.position);
+      wish.mesh.updateMatrixWorld();
+      wish.mesh.worldToLocal(wish.uniforms.uHead.value.copy(dandelion.group.position));
+    }
+
     // While the words about people are held on screen, the seeds draw each of them in turn.
     const told = (now - at.wind.top) / Math.max(1, at.wind.height - vh);
     const form = still ? 0 : ease(told, -0.42, 0.04) + ease(told, 0.28, 0.42) + ease(told, 0.58, 0.72) + ease(told, 0.9, 1.02);
@@ -305,7 +324,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     renderer.render(back, camera);
     if (busy || open) renderer.render(scene, camera);
     if (busy) contact?.draw();
-    if (wind.mesh.visible || swarm.mesh.visible || busy) renderer.render(front, camera);
+    if (wind.mesh.visible || swarm.mesh.visible || wish.mesh.visible || busy) renderer.render(front, camera);
     if (!still && to === undefined) pace(timer.getDelta());
   };
 
@@ -352,6 +371,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     wake();
   };
   const right = models.map(() => "");
+  let breaths = signals.blown;
   const signalled = () => {
     wake();
     models.forEach((m, i) => {
@@ -364,6 +384,11 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       }
       right[i] = answer;
     });
+    if (signals.blown > breaths) {
+      breath = 0;
+      if (signals.words && !still) wish.write(signals.words);
+    }
+    breaths = signals.blown;
     if (still) draw();
   };
   const lost = (e: Event) => { e.preventDefault(); renderer.setAnimationLoop(null); onLost(); };

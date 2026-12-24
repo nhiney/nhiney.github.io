@@ -10,6 +10,8 @@ const START = {
   speaking: false,
   /** Raised by one each time the visitor blows on the last dandelion. */
   blown: 0,
+  /** What they typed, for the seeds to write. It never leaves the page. */
+  words: "",
 };
 
 export const signals = { version: 0, ...START };

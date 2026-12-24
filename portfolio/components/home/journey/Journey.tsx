@@ -335,7 +335,12 @@ function Contact({ c, flat }: { c: JourneyCopy; flat: boolean }) {
   const [copied, setCopied] = useState(false);
   const status = useRef<HTMLDivElement>(null);
   // The field is gone after blowing, so the keyboard continues from the answer.
-  useEffect(() => { if (blown) status.current?.focus({ preventScroll: true }); }, [blown]);
+  useEffect(() => {
+    if (!blown) return;
+    status.current?.focus({ preventScroll: true });
+    // On a phone the sky the seeds write on is below the form.
+    if (window.innerWidth < 768) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [blown]);
   const t = c.contact, words = need.trim();
   // The visitor's own mail app does the sending; nothing typed here leaves the page by itself.
   const letter = `mailto:${EMAIL}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.hello(words))}`;
@@ -361,7 +366,7 @@ function Contact({ c, flat }: { c: JourneyCopy; flat: boolean }) {
           onSubmit={(e) => {
             e.preventDefault();
             setBlown(true);
-            signal({ blown: signals.blown + 1 });
+            signal({ blown: signals.blown + 1, words });
           }}
         >
           {blown ? null : (
