@@ -245,7 +245,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     wind.uniforms.uTravel.value = y / vh * 0.4 + (morning > 0.5 ? blow : 0);
     wind.mesh.visible = wind.uniforms.uAmount.value > 0.01;
 
-    renderer.shadowMap.needsUpdate = true;
+    renderer.shadowMap.needsUpdate = busy; // only the models cast
     if (busy && composer) composer.render();
     else {
       const camera = busy ? table : field;
@@ -254,7 +254,16 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       if (busy || open) renderer.render(scene, camera);
       if (wind.mesh.visible || busy) renderer.render(front, camera);
     }
-    if (!still) pace(timer.getDelta());
+    if (!still && !resting) pace(timer.getDelta());
+  };
+
+  // Someone reading needs no 60 frames a second: half of them once they rest, fewer when only clouds move.
+  let touched = performance.now(), ticks = 0, resting = false;
+  const wake = () => { touched = performance.now(); };
+  const tick = () => {
+    resting = performance.now() - touched > 6000;
+    if (resting && ++ticks % (busy || flower.visible ? 2 : 6)) return;
+    frame();
   };
 
   const dropComposer = () => {
@@ -280,20 +289,21 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   let queued = 0;
   const draw = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; frame(); }); };
   const refresh = () => { layout(); frame(); };
-  const watch = () => renderer.setAnimationLoop(still || document.hidden ? null : frame);
+  const watch = () => renderer.setAnimationLoop(still || document.hidden ? null : tick);
   const move = (e: PointerEvent) => {
+    wake();
     if (e.pointerType === "touch") return;
     pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.y = 1 - (e.clientY / window.innerHeight) * 2;
   };
-  const signalled = () => { for (const m of models) m.sync(); if (still) draw(); };
+  const signalled = () => { wake(); for (const m of models) m.sync(); if (still) draw(); };
   const lost = (e: Event) => { e.preventDefault(); renderer.setAnimationLoop(null); onLost(); };
   const sizes = new ResizeObserver(refresh);
   sizes.observe(canvas);
   sizes.observe(root);
   window.addEventListener("pointermove", move, { passive: true });
   window.addEventListener("journey:signal", signalled);
-  if (still) window.addEventListener("scroll", draw, { passive: true });
+  window.addEventListener("scroll", still ? draw : wake, { passive: true });
   document.addEventListener("visibilitychange", watch);
   canvas.addEventListener("webglcontextlost", lost);
   layout();
@@ -312,7 +322,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       sizes.disconnect();
       window.removeEventListener("pointermove", move);
       window.removeEventListener("journey:signal", signalled);
-      window.removeEventListener("scroll", draw);
+      window.removeEventListener("scroll", still ? draw : wake);
       document.removeEventListener("visibilitychange", watch);
       canvas.removeEventListener("webglcontextlost", lost);
       for (const part of [back, scene, front]) part.traverse((o) => {
