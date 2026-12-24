@@ -39,6 +39,10 @@
 .lang:hover { text-decoration: underline; text-underline-offset: 0.35em; }
 .barCv { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border: 1.5px solid currentColor; border-radius: 6px; font-weight: 600; font-size: 1rem; }
 .menu { display: none; }
+/* Seen only when the keyboard reaches it. */
+.skip { position: absolute; left: var(--edge); top: 0.6rem; z-index: 1; padding: 0.6rem 1.1rem; background: var(--flower); color: var(--night); border-radius: 6px; font-weight: 600; }
+.skip:not(:focus) { clip-path: inset(50%); pointer-events: none; }
+.projects:focus { outline: none; }
 
 /* Buttons and links */
 /* The clear edge shows up when the system forces its own colours. */

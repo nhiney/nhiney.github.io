@@ -98,21 +98,21 @@ export function Journey() {
 
       <section className={s.wind} data-station="wind">
         <h2>
-          <span>{c.wind.lead}</span>
+          <span>{c.wind.lead} </span>
           {c.wind.groups.map((group, i) => (
             <span key={group}>
               <a href={`#${projects[i].title.toLowerCase()}`} {...click("page_section_clicked", projects[i].title)}>
                 {group}
                 {/* The space keeps the words apart when the heading is read as plain text. */}
                 {" "}<small>{projects[i].title}</small>
-              </a>
+              </a>{" "}
             </span>
           ))}
         </h2>
         <p>{c.wind.close}</p>
       </section>
 
-      <div id="projects">
+      <div id="projects" tabIndex={-1} className={s.projects}>
         {projects.map((project, i) => (
           <Project key={project.title} project={project} scene={SCENES[i]} result={c.results[i]} choice={c.choices[i]} c={c} lang={lang} flat={flat} />
         ))}
@@ -190,6 +190,7 @@ function Bar({ c, lang }: { c: JourneyCopy; lang: "en" | "vi" }) {
   );
   return (
     <header className={s.bar}>
+      <a href="#projects" className={s.skip}>{c.nav.skip}</a>
       <a href="#top" className={s.brand}>Yến Nhi</a>
       <nav className={s.links}>{links}</nav>
       <button type="button" className={s.lang} aria-label={c.nav.switchLabel} onClick={() => setLanguage(lang === "vi" ? "en" : "vi")}>{c.nav.switchTo}</button>
