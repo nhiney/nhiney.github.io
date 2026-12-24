@@ -18,7 +18,7 @@ export const metadata: Metadata = {
       secureUrl: SITE_CONFIG.ogImages.home,
       width: 1200,
       height: 630,
-      type: "image/png",
+      type: "image/jpeg",
       alt: `${SITE_CONFIG.fullName} — Product Owner`,
     }],
   },

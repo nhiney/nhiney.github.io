@@ -38,7 +38,7 @@ export const SITE_CONFIG = {
   // Free, and required to get the site crawled fast + see search queries.
   googleSiteVerification: "",
   ogImages: {
-    home:         "https://startup.id.vn/og/home.png?v=2",
+    home:         "https://startup.id.vn/journey/share.jpg" /* the homepage opening, 1200x630 */,
     blog:         "https://startup.id.vn/og/blog.png?v=2",
     books:        "https://startup.id.vn/og/books.png?v=2",
     projects:     "https://startup.id.vn/og/projects.png?v=2",
