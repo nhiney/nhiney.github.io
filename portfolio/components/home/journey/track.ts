@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { FLOWER, INK, box, canvasTexture, fuse, print, workshop, type World } from "./craft";
+import { AMBER, INK, TINT, VOID, box, canvasTexture, finish, lit, print, workshop, type World } from "./craft";
 import { signals } from "./signals";
 
 // The club's week as a running track: seven posts for seven days, and the fund jar in the middle.
@@ -33,10 +33,10 @@ const HALF = 1.65, INNER = 1.02, OUTER = 2.32, MID = (INNER + OUTER) / 2;
 export function createTrack(days: string[], font: string): World {
   const group = new THREE.Group();
   const { paint, add } = workshop(group);
-  const wood = paint("#c7a27a"), turf = paint("#4b8a68"), clay = paint("#b0654e"), pale = paint("#eef3f9"), night = paint("#2c4474");
+  const wood = paint(TINT.deep), turf = paint(TINT.deep), clay = paint(TINT.violet), pale = paint(TINT.moon), night = paint(TINT.lilac);
 
-  add(box(8.8, 0.34, 6.0, 0, -0.33, 0, 0.05), wood);
-  add(box(8.4, 0.2, 5.6, 0, -0.08, 0, 0.04), turf);
+  add(box(8.8, 0.34, 6.0, 0, -0.33, 0), wood);
+  add(box(8.4, 0.2, 5.6, 0, -0.08, 0), turf);
   const ring = stadium(HALF, OUTER);
   ring.holes.push(stadium(HALF, INNER));
   add(slab(ring, 0.05), clay).position.y = 0.03;
@@ -45,7 +45,7 @@ export function createTrack(days: string[], font: string): World {
     add(new THREE.TubeGeometry(line, 160, 0.012, 5, true).scale(1, 0.5, 1), pale).position.y = 0.105;
   }
   // Start line, right in front of the first post.
-  add(box(0.07, 0.01, OUTER - INNER - 0.1, -1.55, 0.108, MID, 0.003), pale);
+  add(box(0.07, 0.01, OUTER - INNER - 0.1, -1.55, 0.108, MID), pale);
 
   // Seven posts along the outside; each disc lights when its day counts.
   const posts = days.map((day, i) => {
@@ -54,29 +54,27 @@ export function createTrack(days: string[], font: string): World {
     add(new THREE.CylinderGeometry(0.035, 0.045, 1.0, 14).translate(0, 0.5, 0), night, post);
     add(new THREE.CylinderGeometry(0.12, 0.14, 0.07, 20).translate(0, 0.07, 0), pale, post);
     const face = (on: boolean) => canvasTexture(256, 256, (g) => {
-      g.fillStyle = on ? FLOWER : "#d5e0ef";
+      g.fillStyle = on ? AMBER : "#17122b";
       g.fillRect(0, 0, 256, 256);
-      g.fillStyle = INK;
+      g.fillStyle = on ? VOID : INK;
       g.font = `600 ${day.length > 2 ? 92 : 112}px ${font}`;
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.fillText(day, 128, 136);
     });
     add(new THREE.CylinderGeometry(0.33, 0.33, 0.07, 40).rotateX(Math.PI / 2).translate(0, 1.22, 0), night, post);
-    const label = add(new THREE.CircleGeometry(0.29, 40).translate(0, 1.22, 0.042), print(face(false), 0.12), post);
-    label.castShadow = false;
+    const label = add(new THREE.CircleGeometry(0.29, 40).translate(0, 1.22, 0.042), print(face(false)), post);
     return { post, material: label.material as THREE.MeshStandardMaterial, on: face(true), off: (label.material as THREE.MeshStandardMaterial).map!, glow: 0 };
   });
 
   // The jar, open at the top, with four coins already inside and one waiting.
   const jar = new THREE.Group();
   const profile = [[0, 0], [0.5, 0], [0.56, 0.06], [0.56, 0.86], [0.46, 1.0], [0.46, 1.1], [0.5, 1.12]].map(([x, y]) => new THREE.Vector2(x, y));
-  const glass = new THREE.MeshStandardMaterial({ color: "#dcecff", roughness: 0.25, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
-  const body = add(new THREE.LatheGeometry(profile, 48), glass, jar);
-  body.castShadow = false;
+  const glass = new THREE.MeshBasicMaterial({ color: TINT.lilac, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false });
+  add(new THREE.LatheGeometry(profile, 48), glass, jar);
   add(new THREE.TorusGeometry(0.48, 0.03, 10, 48).rotateX(Math.PI / 2).translate(0, 1.11, 0), pale, jar);
   add(new THREE.CylinderGeometry(0.72, 0.76, 0.1, 40).translate(0, -0.05, 0), wood, jar);
-  const gold = paint("#d9a514", 0.55);
+  const gold = lit(AMBER, 0.85);
   const coin = new THREE.CylinderGeometry(0.2, 0.2, 0.05, 32);
   [[-0.16, 0.05, 0.12, 0.1], [0.2, 0.06, 0.05, -0.12], [-0.02, 0.12, -0.18, 0.16], [0.05, 0.17, 0.1, -0.08]].forEach(([x, y, z, tilt]) => {
     const c = add(coin, gold, jar);
@@ -90,9 +88,9 @@ export function createTrack(days: string[], font: string): World {
 
   // A peg runner who gets as far as the week does.
   const runner = new THREE.Group();
-  add(new THREE.CapsuleGeometry(0.12, 0.26, 6, 16).translate(0, 0.32, 0), night, runner);
-  add(new THREE.SphereGeometry(0.115, 24, 18).translate(0, 0.72, 0), wood, runner);
-  add(new THREE.TorusGeometry(0.113, 0.022, 8, 24).rotateX(Math.PI / 2 - 0.15).translate(0, 0.76, 0), pale, runner);
+  add(new THREE.CapsuleGeometry(0.12, 0.26, 6, 16).translate(0, 0.32, 0), lit(INK, 0.9), runner);
+  add(new THREE.SphereGeometry(0.115, 24, 18).translate(0, 0.72, 0), lit(INK, 0.9), runner);
+  add(new THREE.TorusGeometry(0.113, 0.022, 8, 24).rotateX(Math.PI / 2 - 0.15).translate(0, 0.76, 0), lit(AMBER), runner);
   group.add(runner);
 
   let place = 0, height = 2.6, landed = false;
@@ -101,7 +99,7 @@ export function createTrack(days: string[], font: string): World {
     posts.forEach((p, i) => {
       const on = signals.counted[i];
       p.material.map = p.material.emissiveMap = on ? p.on : p.off;
-      p.glow = on ? 0.5 : 0.1;
+      p.glow = on ? 1 : 0.8;
     });
     landed = !signals.pass;
   };
@@ -125,6 +123,6 @@ export function createTrack(days: string[], font: string): World {
   group.userData.faceCamera = posts.map((p) => p.post);
   posts.forEach((p) => group.add(p.post));
   sync();
-  fuse(group, [fine]);
+  finish(group, [fine]);
   return { group, grown: posts.map((p) => p.post), sync, update, solved: () => signals.pass, cheer: new THREE.Vector3(0, 1.3, 0) };
 }

@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 // Phone browsers paint their own bar with this: the night sky at the top of the page.
-export const viewport: Viewport = { themeColor: "#0b1427" };
+export const viewport: Viewport = { themeColor: "#09090a" };
 
 export default function Home() {
   return <HomeClient />;

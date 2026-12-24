@@ -14,7 +14,7 @@ export function createWind(count: number, hairs: number) {
   geometry.setAttribute("aRand", new THREE.InstancedBufferAttribute(rand, 4));
   geometry.instanceCount = count;
   const uniforms = {
-    uTravel: { value: 0 }, uAmount: { value: 0 }, uTime: { value: 0 }, uPixel: { value: 0.001 }, uAspect: { value: 1 }, uDawn: { value: 0 },
+    uTravel: { value: 0 }, uAmount: { value: 0 }, uTime: { value: 0 }, uPixel: { value: 0.001 }, uAspect: { value: 1 },
     /** Seeds left of this point (-1 to 1 across the screen) fly behind words, so they dim. */
     uWords: { value: 0.3 },
   };
@@ -57,11 +57,10 @@ export function createWind(count: number, hairs: number) {
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform float uDawn;
       varying float vAlpha, vKind, vT, vNear;
       void main() {
-        vec3 hair = mix(vec3(0.82, 0.88, 0.98), vec3(1.0, 0.98, 0.93), vNear);
-        vec3 col = vKind < 0.5 ? vec3(0.42, 0.30, 0.20) : hair;
+        vec3 hair = mix(vec3(0.55, 0.50, 0.95), vec3(0.86, 0.84, 1.0), vNear);
+        vec3 col = vKind < 0.5 ? vec3(0.66, 0.60, 1.0) : hair;
         gl_FragColor = vec4(col, vAlpha * (vKind > 1.5 ? 0.95 - vT * 0.3 : 0.9));
       }
     `,
@@ -118,7 +117,7 @@ export function createLanding(targets: THREE.Vector3[], each: number, hairs: num
     fragmentShader: /* glsl */ `
       varying float vAlpha, vKind, vT;
       void main() {
-        vec3 col = vKind < 0.5 ? vec3(0.42, 0.30, 0.20) : vec3(1.0, 0.98, 0.93);
+        vec3 col = vKind < 0.5 ? vec3(0.66, 0.60, 1.0) : vec3(0.86, 0.84, 1.0);
         gl_FragColor = vec4(col, vAlpha * (vKind > 1.5 ? 0.95 - vT * 0.3 : 0.9));
       }
     `,

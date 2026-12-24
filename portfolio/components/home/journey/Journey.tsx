@@ -6,9 +6,7 @@ import Link from "next/link";
 import { PrivacyFooterLink } from "@/components/privacy/PrivacyFooterLink";
 import { useLanguage } from "@/context/LanguageContext";
 import { SITE_CONFIG } from "@/lib/constants";
-import { cn } from "@/lib/utils";
 import { HOME_PROJECTS, type HomeProject } from "../homeProjects";
-import { display, text } from "./fonts";
 import { JOURNEY_COPY, type JourneyCopy, type SpecCase } from "./journeyCopy";
 import { ShipmentRule, SlotRule, WeekRule } from "./Playables";
 import { resetSignals, signal, signals } from "./signals";
@@ -24,7 +22,7 @@ const SCENES = [
 
 const click = (event: string, label: string) => ({ "data-analytics-event": event, "data-analytics-label": label });
 
-/** The homepage: one scroll from a night of loose needs to a clear morning. Words are plain HTML; the 3D arrives after. */
+/** The homepage: one scroll from loose needs to finished products and back to a whole flower. Words are plain HTML; the 3D arrives after. */
 export function Journey() {
   const { language } = useLanguage();
   const lang = language === "vi" ? "vi" : "en";
@@ -42,7 +40,7 @@ export function Journey() {
       const { createStage } = await import("./stage");
       if (gone || !root.current) return;
       // The labels are painted once, so their letters must be here first: Vietnamese ones load on demand.
-      const family = getComputedStyle(root.current).getPropertyValue("--j-text");
+      const family = getComputedStyle(root.current).getPropertyValue("--font-inter");
       await document.fonts.load(`600 72px ${family}`, [...c.shipment.papers, ...c.week.days].join("")).catch(() => {});
       await document.fonts.ready;
       if (gone || !canvas.current || !root.current) return;
@@ -54,6 +52,8 @@ export function Journey() {
         onLost: () => { dispose(); setFlat(true); },
       });
       dispose = () => { dispose = () => {}; stage.dispose(); };
+      await stage.ready;
+      if (gone || !canvas.current) return;
       canvas.current.dataset.ready = "true";
       document.documentElement.dataset.journey = JSON.stringify(stage.info());
     };
@@ -63,20 +63,17 @@ export function Journey() {
 
   useEffect(() => resetSignals, []);
 
-  // The bar turns from night to paper with the page; one attribute, no re-render.
+  // The bar gets its glass once the page moves; one attribute, no re-render.
   useEffect(() => {
     const el = root.current!;
-    const paint = () => {
-      const day = el.querySelector("#experience")!.getBoundingClientRect().top < 80;
-      el.dataset.bar = day ? "day" : window.scrollY > 40 ? "night" : "clear";
-    };
+    const paint = () => { el.dataset.bar = window.scrollY > 40 ? "glass" : "clear"; };
     paint();
     window.addEventListener("scroll", paint, { passive: true });
     return () => window.removeEventListener("scroll", paint);
   }, []);
 
   return (
-    <div ref={root} id="top" lang={lang} className={cn(s.page, display.variable, text.variable)} data-bar="clear" data-flat={flat}>
+    <div ref={root} id="top" lang={lang} className={s.page} data-bar="clear" data-flat={flat}>
       {/* Keyed by language: the labels are painted into the models. */}
       {!flat && <canvas key={lang} ref={canvas} className={s.canvas} aria-hidden="true" />}
       <Bar c={c} lang={lang} />

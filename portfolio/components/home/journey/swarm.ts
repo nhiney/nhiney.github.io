@@ -46,12 +46,9 @@ const SHAPES: ((g: Pen) => void)[] = [
   },
 ];
 
-const NIGHT = new THREE.Vector3(0.95, 0.97, 1), DAY = new THREE.Vector3(0.08, 0.13, 0.24);
-
 /** A seed seen from above, as one point. */
 const SEED = /* glsl */ `
   varying float vAlpha, vSpin, vGold;
-  uniform vec3 uTint;
   void main() {
     // A bright heart and nine fine hairs.
     vec2 q = gl_PointCoord * 2.0 - 1.0;
@@ -59,7 +56,7 @@ const SEED = /* glsl */ `
     float hair = pow(abs(cos(atan(q.y, q.x) * 4.5 + vSpin)), 10.0) * smoothstep(1.0, 0.25, d);
     float a = max(smoothstep(0.3, 0.08, d), hair * 0.75) * vAlpha;
     if (a < 0.02) discard;
-    gl_FragColor = vec4(mix(uTint, vec3(0.98, 0.80, 0.20), vGold), a);
+    gl_FragColor = vec4(mix(mix(vec3(0.93, 0.93, 1.0), vec3(0.68, 0.62, 1.0), step(0.55, fract(vSpin * 3.7))), vec3(1.0, 0.72, 0.22), vGold), a);
   }
 `;
 
@@ -94,7 +91,7 @@ export function createSwarm(count: number) {
   geometry.setAttribute("aRand", new THREE.BufferAttribute(rand, 4));
   const uniforms = {
     /** 0 loose, 1 ship, 2 runner, 3 heart, 4 loose again and falling toward the first model. */
-    uForm: { value: 0 }, uTime: { value: 0 }, uSize: { value: 20 }, uTint: { value: NIGHT },
+    uForm: { value: 0 }, uTime: { value: 0 }, uSize: { value: 20 },
   };
   const mesh = new THREE.Points(geometry, new THREE.ShaderMaterial({
     uniforms,
@@ -143,7 +140,7 @@ export function createCheer(count: number) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
   geometry.setAttribute("aRand", new THREE.BufferAttribute(new Float32Array(count * 4).map(() => r()), 4));
-  const uniforms = { uAge: { value: 1 }, uSize: { value: 20 }, uTint: { value: NIGHT } };
+  const uniforms = { uAge: { value: 1 }, uSize: { value: 20 } };
   const mesh = new THREE.Points(geometry, new THREE.ShaderMaterial({
     uniforms,
     transparent: true,
@@ -178,7 +175,7 @@ export function createCheer(count: number) {
 /** How long the words stay, from the breath to the last seed out of sight. */
 export const WISH = 11;
 
-/** The visitor's own words, written across the morning by the seeds they have just blown, then carried off. */
+/** The visitor's own words, written across the dark by the seeds they have just blown, then carried off. */
 export function createWish(count: number, font: string) {
   const r = mulberry32(29);
   const geometry = new THREE.BufferGeometry(), at = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
@@ -186,7 +183,7 @@ export function createWish(count: number, font: string) {
   geometry.setAttribute("aRand", new THREE.BufferAttribute(new Float32Array(count * 4).map(() => r()), 4));
   const uniforms = {
     /** Seconds since the breath. */
-    uAge: { value: WISH }, uSize: { value: 14 }, uTint: { value: DAY }, uHead: { value: new THREE.Vector3() },
+    uAge: { value: WISH }, uSize: { value: 14 }, uHead: { value: new THREE.Vector3() },
   };
   const mesh = new THREE.Points(geometry, new THREE.ShaderMaterial({
     uniforms,

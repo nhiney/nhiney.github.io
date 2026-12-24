@@ -1,9 +1,8 @@
 import * as THREE from "three";
-import { mulberry32 } from "../sceneShapes";
+import { createDandelion as clock, mulberry32 } from "../sceneShapes";
 
-// A seed head built from real parts: receptacle, bracts, stem and a few hundred
-// seeds, each a dark achene on a thin beak under an umbrella of fine hairs.
-// Every hair is a ribbon that turns to the camera, never thinner than a pixel.
+// The flower is made of points of light; seeds that fly close to the lens are drawn hair by hair, as ribbons
+// that turn to the camera and are never thinner than a pixel.
 
 const CORE = 0.1;
 const APEX = 0.74;
@@ -63,197 +62,160 @@ export function seedGeometry(hairs: number) {
   return strandGeometry(strands);
 }
 
-const seedUniforms = () => ({
-  uTime: { value: 0 },
-  uRelease: { value: 0 },
-  /** 0: every seed is loose in the night air. 1: they have come together into the head. */
-  uGather: { value: 1 },
-  uPointer: { value: new THREE.Vector3(99, 99, 0) },
-  uPixel: { value: 0.001 },
-  uLight: { value: new THREE.Vector3(0.45, 0.12, -1).normalize() },
-  uShade: { value: new THREE.Color("#6f8fc4") },
-  uLit: { value: new THREE.Color("#fff4dc") },
-});
-
-export function createDandelion({ seeds, hairs }: { seeds: number; hairs: number }) {
-  const group = new THREE.Group();
-  const r = mulberry32(21);
-  const uniforms = seedUniforms();
-
-  const geometry = seedGeometry(hairs);
-  const normals = new Float32Array(seeds * 3), rand = new Float32Array(seeds * 4);
-  for (let i = 0; i < seeds; i++) {
-    // Fibonacci sphere, with a small bare patch where the stem joins.
-    const y = 1 - (i + 0.5) / seeds * 1.93;
-    const a = i * 2.399963 + (r() - 0.5) * 0.12, ring = Math.sqrt(Math.max(0, 1 - y * y));
-    normals.set([Math.cos(a) * ring, y, Math.sin(a) * ring], i * 3);
-    rand.set([r(), r(), r(), r()], i * 4);
+const POINT = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha, vRot, vSeed;
+  float seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)); }
+  void main() {
+    vec2 uv = gl_PointCoord - 0.5;
+    float a;
+    if (vSeed > 0.5) {
+      // A fan of nine fine rays on a thin stalk, the seed itself at the bottom.
+      float c = cos(vRot), s = sin(vRot), d = 1e3;
+      vec2 p = mat2(c, s, -s, c) * vec2(uv.x, -uv.y), o = vec2(0.0, 0.06);
+      for (int k = 0; k < 9; k++) { float r = (float(k) / 8.0 - 0.5) * 2.4; d = min(d, seg(p, o, o + vec2(sin(r), cos(r)) * 0.33)); }
+      d = min(d, seg(p, o, vec2(0.0, -0.3)));
+      d = min(d, length((p - vec2(0.0, -0.35)) * vec2(1.0, 0.6)) - 0.02);
+      a = 1.0 - smoothstep(0.0, 0.03, d - 0.012);
+    } else a = pow(smoothstep(0.5, 0.0, length(uv)), 1.6);
+    if (a < 0.01) discard;
+    gl_FragColor = vec4(vColor, a * vAlpha);
   }
-  geometry.setAttribute("aN", new THREE.InstancedBufferAttribute(normals, 3));
-  geometry.setAttribute("aRand", new THREE.InstancedBufferAttribute(rand, 4));
-  geometry.instanceCount = seeds;
+`;
+const light = (geometry: THREE.BufferGeometry, uniforms: Record<string, THREE.IUniform>, vertexShader: string) => {
+  const points = new THREE.Points(geometry, new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader: POINT, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+  points.frustumCulled = false;
+  return points;
+};
 
-  // Seeds knocked loose by a hand: a spring on each brings it home again.
-  const off = new Float32Array(seeds * 3), speed = new Float32Array(seeds * 3);
-  const loose = new THREE.InstancedBufferAttribute(off, 3).setUsage(THREE.DynamicDrawUsage);
+/** The dandelion of the homepage: the shape from sceneShapes, one speck of light per point. */
+export function createDandelion(count: number) {
+  const r = mulberry32(9), { position, kind, order } = clock(count);
+  const random = new Float32Array(count * 4).map(() => r());
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
+  geometry.setAttribute("aRandom", new THREE.BufferAttribute(random, 4));
+  geometry.setAttribute("aKind", new THREE.BufferAttribute(kind, 1));
+  geometry.setAttribute("aOrder", new THREE.BufferAttribute(order, 1));
+
+  // Points knocked loose by a hand: a spring on each brings it home again.
+  const off = new Float32Array(count * 3), speed = new Float32Array(count * 3);
+  const loose = new THREE.BufferAttribute(off, 3).setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute("aOff", loose);
+  const uniforms = {
+    uTime: { value: 0 }, uSize: { value: 60 }, uMost: { value: 60 },
+    /** 0: every seed is loose in the night air. 1: they have come together into the head. */
+    uGather: { value: 1 },
+    uRelease: { value: 0 },
+    uPointer: { value: new THREE.Vector3(99, 99, 0) },
+  };
+  const points = light(geometry, uniforms, /* glsl */ `
+    attribute vec4 aRandom; attribute vec3 aOff; attribute float aKind, aOrder;
+    uniform float uTime, uSize, uMost, uGather, uRelease;
+    uniform vec3 uPointer;
+    varying vec3 vColor; varying float vAlpha, vRot, vSeed;
+    void main() {
+      vec3 p = position;
+      float head = step(-0.02, position.y - 0.32 + step(0.5, aKind)); // all but the stem
+      // The head nods in the breeze, and some seeds are always leaving.
+      float bend = clamp((position.y + 1.35) / 2.7, 0.0, 1.0);
+      p.x += sin(uTime * 0.5) * 0.06 * bend * bend;
+      float drift = fract(uTime * 0.035 + aRandom.z * 7.0), flying = step(1.5, aKind) * step(aKind, 2.5);
+      p += flying * vec3(drift * 2.8, drift * 1.1 + sin(drift * 6.2831 + aRandom.y * 20.0) * 0.12, sin(drift * 4.0 + aRandom.x * 10.0) * 0.35);
+      p += (aRandom.yzw - 0.5) * sin(uTime * 0.9 + aRandom.w * 6.2831) * 0.012;
+
+      // Let go: the windward side first, the core last.
+      float turnOf = aRandom.x * 0.55 + (0.5 - position.x * 0.5) * 0.3 + step(2.5, aKind) * 0.15;
+      float gone = clamp((uRelease * 1.25 - turnOf) / 0.3, 0.0, 1.0) * head, fly = gone * gone;
+      p += fly * vec3(3.6 + aRandom.y * 2.4, 0.8 + aRandom.z * 1.9, (aRandom.w - 0.5) * 2.6);
+      p.y += sin(fly * 5.0 + aRandom.y * 9.0) * 0.2 * fly;
+
+      // The opening: the stem rises; the rest comes from all over the sky, each on its own bend.
+      float home = clamp((uGather - aOrder * 0.25 - aRandom.x * 0.25) / 0.5, 0.0, 1.0), far = pow(1.0 - home, 3.0);
+      vec3 from = vec3(-6.0 + 9.0 * aRandom.y, -1.6 + 4.0 * aRandom.z, -3.0 + 5.0 * aRandom.w);
+      p = mix(mix(vec3(0.0, -1.35, 0.0), p, 1.0 - far), p + from * far, head);
+      p += head * far * home * 2.2 * vec3(sin(home * 5.0 + aRandom.z * 6.28), cos(home * 4.0 + aRandom.y * 6.28), 0.0);
+      p += aOff;
+
+      float climb = smoothstep(0.92, 1.0, fract(aOrder - uTime * 0.14)); // light climbing the stem and opening into the head
+      vec4 world = modelMatrix * vec4(p, 1.0);
+      vec3 d = world.xyz - uPointer;
+      float part = smoothstep(1.0, 0.0, length(d));
+      world.xyz += normalize(d + 1e-4) * part * 0.42;
+      vec4 mv = viewMatrix * world;
+
+      vec3 tuft = aRandom.w < 0.6 ? vec3(0.92, 0.93, 1.0) : aRandom.w < 0.85 ? vec3(0.72, 0.68, 1.0) : vec3(0.55, 0.72, 1.0);
+      vColor = aKind > 2.5 ? vec3(1.0, 0.74, 0.32) : aKind > 0.5 ? tuft : position.y < 0.3 ? vec3(0.42, 0.62, 0.95) : vec3(0.68, 0.74, 1.0);
+      vColor = vColor * (1.0 + part * 0.4) + vec3(0.6, 0.75, 1.0) * climb;
+      vAlpha = (aKind > 2.5 ? 0.9 : aKind > 1.5 ? 0.85 : aKind > 0.5 ? 0.62 : 0.42) * (1.0 + climb);
+      vAlpha *= mix(1.0, sin(drift * 3.14159), flying) * smoothstep(0.0, 0.3, home) * (1.0 - smoothstep(0.55, 1.0, gone));
+      vAlpha *= smoothstep(0.25, 1.3, -mv.z); // nothing pokes the lens
+      vSeed = step(0.5, aKind) * step(aKind, 2.5);
+      vRot = atan(position.x, position.y - 0.45) + (flying + gone) * uTime * 0.4;
+      float size = uSize * (0.55 + aRandom.y * 0.5) * mix(0.34, 1.0, vSeed) * (1.0 + flying * 0.6 + part * 0.6 + climb * 0.4);
+      gl_PointSize = min(size / -mv.z, uMost);
+      gl_Position = vAlpha < 0.01 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * mv;
+    }
+  `);
+  points.renderOrder = 3;
+
   let awake = false;
-  /** `push` carries seeds near `at` along with it; `burst` throws them outward. All in the head's own space. */
+  /** `push` carries points near `at` along with it; `burst` throws them outward. In the head's own size, facing the visitor. */
   const stir = (at: THREE.Vector3, push: THREE.Vector3, burst: number, reach: number) => {
-    for (let i = 0; i < seeds; i++) {
-      const k = i * 3, d = Math.hypot(normals[k] * 0.8 + off[k] - at.x, normals[k + 1] * 0.8 + off[k + 1] - at.y);
+    const c = Math.cos(points.rotation.y), s = Math.sin(points.rotation.y);
+    for (let i = 0; i < count; i++) {
+      const k = i * 3, px = position[k] + off[k], pz = position[k + 2] + off[k + 2];
+      if (!kind[i] && position[k + 1] < 0.3) continue; // the stem stands
+      const x = c * px + s * pz, z = c * pz - s * px, y = position[k + 1] + off[k + 1], d = Math.hypot(x - at.x, y - at.y);
       if (d > reach) continue;
-      const f = (1 - d / reach) * (0.35 + rand[i * 4] * 0.9);
-      speed[k] += (push.x + normals[k] * burst) * f;
-      speed[k + 1] += (push.y + normals[k + 1] * burst + burst * 0.25) * f;
-      speed[k + 2] += (normals[k + 2] * burst + Math.hypot(push.x, push.y) * 0.35 * (rand[i * 4 + 1] - 0.3)) * f;
+      const f = (1 - d / reach) * (0.35 + random[i * 4] * 0.9);
+      const vx = (push.x + x * burst) * f, vz = (z * burst + Math.hypot(push.x, push.y) * 0.35 * (random[i * 4 + 1] - 0.3)) * f;
+      speed[k] += c * vx - s * vz;
+      speed[k + 1] += (push.y + (y - 0.45) * burst + burst * 0.25) * f;
+      speed[k + 2] += s * vx + c * vz;
       awake = true;
     }
   };
   const settle = (delta: number) => {
     if (!awake) return;
     let most = 0;
-    for (let i = 0; i < seeds * 3; i++) {
-      speed[i] += (-off[i] * (1.6 + rand[Math.floor(i / 3) * 4 + 2] * 1.6) - speed[i] * 1.9) * delta;
+    for (let i = 0; i < count * 3; i++) {
+      speed[i] += (-off[i] * (1.6 + random[Math.floor(i / 3) * 4 + 2] * 1.6) - speed[i] * 1.9) * delta;
       off[i] += speed[i] * delta;
       most = Math.max(most, Math.abs(off[i]) + Math.abs(speed[i]));
     }
     if (most < 0.002) { off.fill(0); speed.fill(0); awake = false; }
     loose.needsUpdate = true;
   };
+  return { points, uniforms, stir, settle };
+}
 
-  const material = new THREE.ShaderMaterial({
-    uniforms,
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `
-      attribute vec3 aDir, aN, aOff;
-      attribute vec4 aInfo, aRand;
-      uniform float uTime, uRelease, uGather, uPixel;
-      uniform vec3 uPointer, uLight;
-      varying float vAlpha, vKind, vT, vLit;
-      varying vec2 vSide;
-
-      void main() {
-        // Which seeds have let go, and how far the wind has taken them.
-        float order = aRand.x * 0.6 + (0.5 - aN.x * 0.5) * 0.4;
-        float gone = clamp((uRelease * 1.25 - order) / 0.25, 0.0, 1.0);
-        // Two or three seeds are always leaving, even before the scroll starts.
-        float restless = step(0.982, aRand.w);
-        float loop = fract(uTime * 0.03 + aRand.y);
-        float fly = max(gone * gone * 5.0, restless * loop * 4.2);
-
-        // Breath: the whole head stirs, and seeds bend away from the pointer.
-        vec3 n = aN;
-        n += 0.028 * vec3(sin(uTime * 0.9 + aRand.y * 6.28), sin(uTime * 0.7 + aRand.z * 6.28), cos(uTime * 0.8 + aRand.w * 6.28));
-        vec3 away = aN * 0.85 - uPointer;
-        n += normalize(away + 1e-4) * smoothstep(0.75, 0.0, length(away)) * 0.55;
-        n = normalize(n);
-
-        vec3 up = abs(n.y) < 0.98 ? vec3(0, 1, 0) : vec3(1, 0, 0);
-        vec3 t1 = normalize(cross(up, n)), t2 = cross(n, t1);
-        float roll = aRand.z * 6.28, c = cos(roll), s = sin(roll);
-        mat3 B = mat3(t1 * c + t2 * s, n, t2 * c - t1 * s);
-        float scale = 0.93 + aRand.y * 0.12;
-        vec3 p = B * position * scale;
-        vec3 wind = vec3(1.0, 0.34 + 0.4 * (aRand.y - 0.4), 0.5 * (aRand.z - 0.35));
-        p += wind * fly + vec3(0.0, sin(fly * 2.2 + aRand.y * 9.0) * 0.16, 0.0) * min(fly, 1.0);
-        p += aN * gone * 0.9;
-
-        // The opening: from all over the sky, each on its own bend, into place.
-        float home = clamp(uGather * 1.6 - aRand.x * 0.6, 0.0, 1.0);
-        float far = pow(1.0 - home, 3.0);
-        vec3 from = vec3(-6.5 + 9.0 * aRand.y, -1.2 + 4.2 * aRand.z, -3.0 + 5.5 * aRand.w);
-        p += from * far + vec3(sin(home * 5.0 + aRand.z * 6.28), cos(home * 4.0 + aRand.y * 6.28), 0.0) * 0.55 * far * home * 4.0;
-        p += aOff;
-
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        vec3 tangent = normalize(mat3(modelViewMatrix) * (B * aDir));
-        vec3 side = normalize(cross(tangent, normalize(-mv.xyz)));
-        // Taper the achene at both ends; keep hairs at least about a pixel wide and fade them instead.
-        float w = aInfo.y * (aInfo.w < 0.5 ? pow(sin(clamp(aInfo.z, 0.04, 0.97) * 3.14159), 0.7) : 1.0 - aInfo.z * 0.35 * step(1.5, aInfo.w));
-        float least = uPixel * -mv.z * 0.62;
-        float drawn = max(w, least);
-        mv.xyz += side * aInfo.x * drawn;
-        gl_Position = projectionMatrix * mv;
-
-        vec3 view = normalize(mv.xyz);
-        vec3 L = normalize(mat3(viewMatrix) * uLight);
-        vec3 nv = normalize(mat3(modelViewMatrix) * n);
-        float through = pow(max(dot(view, L), 0.0), 3.0);
-        float facing = smoothstep(-0.55, 0.95, dot(nv, L));
-        float rim = pow(1.0 - abs(nv.z), 2.0);
-        vLit = clamp(facing * 0.62 + rim * 0.34 + through * 0.18, 0.0, 1.0);
-        vAlpha = (w / drawn) * mix(1.0, 1.0 - smoothstep(2.8, 4.2, fly), step(0.001, fly));
-        vAlpha *= smoothstep(0.0, 0.25, home) * smoothstep(0.12, 0.6, -mv.z); // nothing pokes the lens
-        vKind = aInfo.w;
-        vT = aInfo.z;
-        vSide = vec2(aInfo.x, 0.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uShade, uLit;
-      varying float vAlpha, vKind, vT, vLit;
-      varying vec2 vSide;
-      void main() {
-        vec3 hair = mix(uShade, uLit, vLit) * (0.72 + vLit * 0.55);
-        vec3 col = hair;
-        float a = vAlpha;
-        if (vKind < 0.5) { col = mix(vec3(0.09, 0.055, 0.035), vec3(0.25, 0.155, 0.085), vLit * 0.7 + 0.3 * (1.0 - abs(vSide.x))); }
-        else if (vKind < 1.5) { col = mix(vec3(0.30, 0.36, 0.38), hair, 0.35 + vT * 0.65); a *= 0.85; }
-        else { a *= 0.92 - vT * 0.32; col += uLit * smoothstep(0.12, 0.0, vT) * 0.5; }
-        gl_FragColor = vec4(col, a);
-        #include <colorspace_fragment>
-      }
-    `,
-  });
-  const head = new THREE.Mesh(geometry, material);
-  head.frustumCulled = false;
-  head.renderOrder = 3;
-  group.add(head);
-
-  const core = new THREE.Mesh(
-    new THREE.SphereGeometry(CORE * 1.12, 32, 24),
-    new THREE.MeshStandardMaterial({ color: "#8d8464", roughness: 1 }),
-  );
-  core.scale.y = 0.86;
-  group.add(core);
-
-  // Bracts fold back against the stem once the head opens.
-  const leaf = new THREE.MeshStandardMaterial({ color: "#5c7a4c", roughness: 0.85, side: THREE.DoubleSide });
-  const bract = new THREE.PlaneGeometry(0.052, 0.34, 2, 10);
-  const bp = bract.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < bp.count; i++) {
-    const t = 0.5 - bp.getY(i) / 0.34; // 0 at the head, 1 at the tip
-    const x = bp.getX(i) * Math.pow(Math.max(0, 1 - t), 0.6) * 1.1;
-    bp.setXYZ(i, x, -0.055 - Math.sin(t * 1.75) * 0.17 - t * 0.06, 0.045 + Math.sin(t * 2.6) * 0.105 + Math.abs(x) * 0.35);
-  }
-  bract.computeVertexNormals();
-  const bracts = new THREE.InstancedMesh(bract, leaf, 17);
-  const m = new THREE.Matrix4(), e = new THREE.Euler();
-  for (let i = 0; i < 17; i++) {
-    const k = 0.85 + r() * 0.35;
-    m.makeRotationFromEuler(e.set(0, (i / 17) * Math.PI * 2 + r() * 0.2, 0)).scale(new THREE.Vector3(1, k, k));
-    bracts.setMatrixAt(i, m);
-  }
-  group.add(bracts);
-
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, -0.06, 0),
-    new THREE.Vector3(0.03, -0.9, 0.02),
-    new THREE.Vector3(-0.05, -2, 0.02),
-    new THREE.Vector3(-0.26, -3.4, 0),
-  ]);
-  const stemGeometry = new THREE.TubeGeometry(curve, 48, 0.034, 14);
-  const colours = new Float32Array(stemGeometry.attributes.position.count * 3);
-  const top = new THREE.Color("#8fa678"), bottom = new THREE.Color("#7a5a55"), k = new THREE.Color();
-  for (let i = 0; i < colours.length / 3; i++) {
-    k.lerpColors(top, bottom, THREE.MathUtils.clamp(-stemGeometry.attributes.position.getY(i) / 3, 0, 1)).toArray(colours, i * 3);
-  }
-  stemGeometry.setAttribute("color", new THREE.BufferAttribute(colours, 3));
-  const stem = new THREE.Mesh(stemGeometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }));
-  group.add(stem);
-
-  return { group, stem, uniforms, stir, settle };
+/** Seeds adrift at many depths behind the whole page. They keep to the lens, whatever camera draws them. */
+export function createAmbient(count: number) {
+  const r = mulberry32(5), at = new Float32Array(count * 3), random = new Float32Array(count * 4).map(() => r());
+  for (let i = 0; i < count; i++) at.set([(r() - 0.5) * 12, (r() - 0.5) * 7, -9 + r() * 12], i * 3);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(at, 3));
+  geometry.setAttribute("aRandom", new THREE.BufferAttribute(random, 4));
+  const uniforms = { uTime: { value: 0 }, uScroll: { value: 0 }, uSize: { value: 80 } };
+  const points = light(geometry, uniforms, /* glsl */ `
+    attribute vec4 aRandom;
+    uniform float uTime, uScroll, uSize;
+    varying vec3 vColor; varying float vAlpha, vRot, vSeed;
+    void main() {
+      vec3 p = position;
+      p.y = mod(p.y + uTime * 0.03 * (0.4 + aRandom.x) + uScroll + 3.5, 7.0) - 3.5;
+      p.x += sin(uTime * 0.1 + aRandom.y * 6.2831) * 0.15;
+      p.z -= 4.4;
+      float depth = -p.z, soft = smoothstep(2.6, 0.9, depth);
+      vColor = mix(aRandom.w < 0.45 ? vec3(0.50, 0.36, 1.0) : aRandom.w < 0.9 ? vec3(0.62, 0.66, 1.0) : vec3(1.0, 0.72, 0.22), vec3(0.9, 0.9, 1.0), 0.35);
+      vAlpha = 0.45 * (1.0 - soft * 0.55) * smoothstep(12.0, 5.0, depth) * smoothstep(0.35, 0.9, depth);
+      vAlpha *= mix(1.0, 0.4, smoothstep(0.2, 0.8, uScroll)); // steps back behind the words
+      vRot = (aRandom.x - 0.5) * 1.2 + sin(uTime * 0.4 + aRandom.y * 6.2831) * 0.25;
+      vSeed = 1.0;
+      gl_PointSize = min(uSize * (0.6 + aRandom.y * 1.1) / depth, uSize * 1.1);
+      gl_Position = projectionMatrix * vec4(p, 1.0);
+    }
+  `);
+  return { points, uniforms };
 }
