@@ -9,7 +9,8 @@ type Step = { status: string; body: string; action: string };
 export type JourneyCopy = {
   role: string; intro: string; cv: string; email: string;
   nav: { projects: string; experience: string; certificates: string; blog: string; contact: string; menu: string; switchTo: string; switchLabel: string };
-  skip: string;
+  /** The page in a few lines, for a recruiter in a hurry or to pass on to a colleague. */
+  brief: { open: string; seeking: string; projects: string; also: string; copy: string; copied: string; close: string };
   wind: { lead: string; groups: [string, string, string]; close: string };
   tryIt: string; made: string; result: string; caseStudy: string; code: string; sample: string; screen: string;
   shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step> };
@@ -27,7 +28,7 @@ const VI: JourneyCopy = {
   intro: "Nhu cầu của người dùng bay tản mác như hạt bồ công anh. Mình gom chúng lại, đặt quy tắc rõ ràng rồi cùng đội làm thành sản phẩm.",
   cv: "Xem CV", email: "Gửi email",
   nav: { projects: "Dự án", experience: "Kinh nghiệm", certificates: "Chứng chỉ", blog: "Blog", contact: "Liên hệ", menu: "Menu", switchTo: "EN", switchLabel: "Switch to English" },
-  skip: "Tới phần dự án",
+  brief: { open: "Tóm tắt 30 giây", seeking: "Đang tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", projects: "Ba sản phẩm", also: "Học vấn và chứng chỉ", copy: "Sao chép để gửi đồng nghiệp", copied: "Đã chép", close: "Đóng" },
   wind: { lead: "Mình làm sản phẩm cho", groups: ["nhân viên hải quan,", "câu lạc bộ thể thao", "và người lớn tuổi đi khám."], close: "Mỗi nhóm có một vấn đề riêng, và mỗi sản phẩm bắt đầu từ một quy tắc." },
   tryIt: "Thử quy tắc", made: "Tài liệu mình làm ra", result: "Kết quả", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.", screen: "Màn hình thật của",
   shipment: {
@@ -97,7 +98,7 @@ const EN: JourneyCopy = {
   intro: "User needs drift around like dandelion seeds. I gather them, set clear rules, and help the team grow them into a product.",
   cv: "View my CV", email: "Email me",
   nav: { projects: "Projects", experience: "Experience", certificates: "Certificates", blog: "Blog", contact: "Contact", menu: "Menu", switchTo: "VI", switchLabel: "Chuyển sang tiếng Việt" },
-  skip: "Skip to projects",
+  brief: { open: "30-second summary", seeking: "Looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", projects: "Three products", also: "Education and certificates", copy: "Copy to send to a colleague", copied: "Copied", close: "Close" },
   wind: { lead: "I make products for", groups: ["customs staff,", "sports clubs", "and older patients."], close: "Each group has its own problem, and each product starts with one rule." },
   tryIt: "Try the rule", made: "What I produced", result: "Result", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.", screen: "A real screen from",
   shipment: {

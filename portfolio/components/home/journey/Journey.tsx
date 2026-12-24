@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import Link from "next/link";
 
 import { PrivacyFooterLink } from "@/components/privacy/PrivacyFooterLink";
@@ -32,6 +32,7 @@ export function Journey() {
   const projects = HOME_PROJECTS[lang];
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const brief = useRef<HTMLDialogElement>(null);
   const [flat, setFlat] = useState(false); // no WebGL: still pictures instead
 
   useEffect(() => {
@@ -81,9 +82,10 @@ export function Journey() {
           <p className={s.actions}>
             <Link href="/resume/" className={s.primary} {...click("hero_cta_clicked", "cv")}>{c.cv}</Link>
             <a href={`mailto:${EMAIL}`} className={s.secondary} {...click("contact_channel_clicked", "email_button")}>{c.email}</a>
-            <a href="#projects" className={s.quiet} {...click("hero_cta_clicked", "projects")}>{c.skip}</a>
+            <button type="button" className={s.quiet} onClick={() => { brief.current?.showModal(); brief.current?.querySelector("h2")?.focus(); }} {...click("hero_cta_clicked", "summary")}>{c.brief.open}</button>
           </p>
         </div>
+        <Brief ref={brief} c={c} projects={projects} />
       </section>
 
       <section className={s.wind} data-station="wind">
@@ -130,6 +132,38 @@ export function Journey() {
 
       <Contact c={c} />
     </div>
+  );
+}
+
+function Brief({ ref, c, projects }: { ref: Ref<HTMLDialogElement>; c: JourneyCopy; projects: HomeProject[] }) {
+  const [copied, setCopied] = useState(false);
+  const t = c.brief, lines = projects.map((p, i) => ({ name: p.title, role: `${p.role}, ${p.period}`, result: c.results[i] }));
+  const also = c.experience.rows.slice(-2).map((row) => `${row.what} (${row.where}, ${row.when})`);
+  const plain = [
+    `${SITE_CONFIG.fullName}, ${c.role}`, t.seeking, "",
+    ...lines.map((l) => `- ${l.name} (${l.role}): ${l.result}`), "",
+    ...also, "",
+    EMAIL, SITE_CONFIG.links.linkedin, `CV: ${SITE_CONFIG.url}/resume/`,
+  ].join("\n");
+  return (
+    // A click on the dialog itself is a click on its backdrop: the words sit in the div.
+    <dialog ref={ref} className={s.brief} aria-labelledby="brief-title" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} onClose={() => setCopied(false)}>
+      <div>
+        <h2 id="brief-title" tabIndex={-1}>{SITE_CONFIG.fullName}</h2>
+        <p>{c.role}. {t.seeking}</p>
+        <h3>{t.projects}</h3>
+        <ul>{lines.map((l) => <li key={l.name}><strong>{l.name}</strong>, {l.role}<br />{l.result}</li>)}</ul>
+        <h3>{t.also}</h3>
+        <ul>{also.map((line) => <li key={line}>{line}</li>)}</ul>
+        <form method="dialog" className={s.briefActions}>
+          <button type="button" className={s.primary} aria-live="polite" onClick={() => navigator.clipboard.writeText(plain).then(() => setCopied(true), () => {})} {...click("contact_channel_clicked", "summary_copy")}>
+            {copied ? t.copied : t.copy}
+          </button>
+          <Link href="/resume/" className={s.dark} {...click("hero_cta_clicked", "cv_summary")}>{c.cv}</Link>
+          <button className={s.quiet}>{t.close}</button>
+        </form>
+      </div>
+    </dialog>
   );
 }
 
