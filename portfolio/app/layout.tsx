@@ -12,11 +12,8 @@ import {
 } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { SITE_CONFIG } from "@/lib/constants";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { OffJourney } from "@/components/layout/OffJourney";
+import { Footer, Navbar, OffJourney, ScrollProgress } from "@/components/layout/OffJourney";
 import { BackgroundEffects } from "@/components/effects/BackgroundEffects";
-import { ScrollProgress } from "@/components/effects/ScrollProgress";
 import { RouteTextPalette } from "@/components/layout/RouteTextPalette";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 import { LanguageProvider } from "@/context/LanguageContext";

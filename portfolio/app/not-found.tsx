@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
-import { FadeIn } from "@/components/ui/FadeIn";
 
 export default function NotFound() {
   return (
     <Container>
       <Section className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-        <FadeIn>
+        <div>
           <h1 className="text-6xl font-bold tracking-tight site-heading">
             404
           </h1>
@@ -22,7 +21,7 @@ export default function NotFound() {
               Go back home
             </Link>
           </div>
-        </FadeIn>
+        </div>
       </Section>
     </Container>
   );
