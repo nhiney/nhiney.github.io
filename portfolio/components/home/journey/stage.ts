@@ -8,6 +8,7 @@ import { createHarbour } from "./harbour";
 import { createMeadow } from "./meadow";
 import { signals } from "./signals";
 import { createSky } from "./sky";
+import { createSwarm } from "./swarm";
 import { createTrack } from "./track";
 import { createLanding, createWind, growth } from "./wind";
 
@@ -45,7 +46,8 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   const field = new THREE.PerspectiveCamera(30, 1, 0.1, 60), table = new THREE.PerspectiveCamera(26, 1, 1, 60);
   const sky = createSky(), wind = createWind(mobile ? 70 : 190, mobile ? 16 : 24);
   back.add(sky.mesh);
-  front.add(wind.mesh);
+  const swarm = createSwarm(mobile ? 1500 : 3400);
+  front.add(wind.mesh, swarm.mesh);
 
   const key = new THREE.DirectionalLight("#ffd2a0", 3);
   key.castShadow = true;
@@ -159,6 +161,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     for (const m of models) m.landing.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(13))) / (h * ratio);
     dandelion.uniforms.uPixel.value = wind.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(15))) / (h * ratio);
     contact?.resize(w, h);
+    swarm.uniforms.uSize.value = Math.max(6, Math.min(w * 0.8, h) * ratio * 0.0145);
   };
 
   /** 1 while a section waits below the screen, 0 while it is here, -1 once it has gone above. */
@@ -248,7 +251,11 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       key.target.position.set(0, 0, 0);
       sky.uniforms.uLift.value = (narrow && !day ? 0.13 : 0) - rise * 0.16;
       sky.uniforms.uHills.value = 1;
-    } else sky.uniforms.uHills.value = 0;
+    } else {
+      // Between the fields the horizon lies below the screen: read from the scroll, so a jump lands under the same sky.
+      sky.uniforms.uHills.value = 0;
+      sky.uniforms.uLift.value = -0.8 * clamp(models[0].shift, 0, 1) - 0.51 * clamp(-models[2].shift, 0, 1);
+    }
 
     // Light: low and warm at night, high and clear by morning.
     key.color.lerpColors(nightKey, dayKey, dawn);
@@ -260,11 +267,25 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     sky.uniforms.uTime.value = wind.uniforms.uTime.value = time;
     sky.uniforms.uSun.value.set(busy ? 0.8 : 0.74, busy ? 0.34 : 0.3);
 
+    // While the words about people are held on screen, the seeds draw each of them in turn.
+    const told = (now - at.wind.top) / Math.max(1, at.wind.height - vh);
+    const form = still ? 0 : ease(told, -0.42, 0.04) + ease(told, 0.28, 0.42) + ease(told, 0.58, 0.72) + ease(told, 0.9, 1.02);
+    swarm.mesh.visible = form > 0 && form < 4 && !busy;
+    if (swarm.mesh.visible) {
+      const half = 6 * Math.tan(THREE.MathUtils.degToRad(15));
+      swarm.mesh.position.copy(field.position).add(push.set(narrow ? 0 : half * field.aspect * 0.5, narrow ? half * 0.36 : -0.04, -6));
+      swarm.mesh.scale.setScalar(narrow ? half * field.aspect * 0.8 : Math.min(half * 0.72, half * field.aspect * 0.42));
+      swarm.uniforms.uForm.value = form;
+      swarm.uniforms.uTime.value = time;
+    }
+    const step = form > 0.5 && form < 3.9 ? String(Math.round(form)) : "";
+    if (root.dataset.step !== step) root.dataset.step = step;
+
     // Loose seeds carry the eye between scenes and settle once a scene has arrived.
     const flight = ease(left, 0.9, 1.6) * ease(models[0].shift, 0.05, 0.8);
     const between = Math.max(0, ...models.map((m) => (m.shift > 0 && m.shift < 1 ? Math.sin(m.shift * Math.PI) : 0))) * 0.5;
     const gust = blow > 0.2 && morning > 0.5 ? Math.sin(clamp((blow - 0.2) / 0.9, 0, 1) * Math.PI) * 0.5 : 0;
-    wind.uniforms.uAmount.value = still ? 0 : Math.max(flight, between, gust);
+    wind.uniforms.uAmount.value = still ? 0 : Math.max(flight * (form > 0 && form < 4 ? 0.14 : 1), between, gust);
     wind.uniforms.uTravel.value = y / vh * 0.4 + (morning > 0.5 ? blow : 0);
     wind.mesh.visible = wind.uniforms.uAmount.value > 0.01;
 
@@ -276,7 +297,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     renderer.render(back, camera);
     if (busy || open) renderer.render(scene, camera);
     if (busy) contact?.draw();
-    if (wind.mesh.visible || busy) renderer.render(front, camera);
+    if (wind.mesh.visible || swarm.mesh.visible || busy) renderer.render(front, camera);
     if (!still && to === undefined) pace(timer.getDelta());
   };
 
@@ -284,7 +305,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   let touched = performance.now(), ticks = 0;
   const wake = () => { touched = performance.now(); };
   const tick = () => {
-    if (!busy && !flower.visible && performance.now() - touched > 1500 && ++ticks % 6) return;
+    if (!busy && !flower.visible && !swarm.mesh.visible && performance.now() - touched > 1500 && ++ticks % 6) return;
     frame();
   };
 

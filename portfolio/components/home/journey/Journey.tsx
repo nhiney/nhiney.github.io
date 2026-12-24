@@ -97,19 +97,21 @@ export function Journey() {
       </section>
 
       <section className={s.wind} data-station="wind">
-        <h2>
-          <span>{c.wind.lead} </span>
-          {c.wind.groups.map((group, i) => (
-            <span key={group}>
-              <a href={`#${projects[i].title.toLowerCase()}`} {...click("page_section_clicked", projects[i].title)}>
-                {group}
-                {/* The space keeps the words apart when the heading is read as plain text. */}
-                {" "}<small>{projects[i].title}</small>
-              </a>{" "}
-            </span>
-          ))}
-        </h2>
-        <p>{c.wind.close}</p>
+        <div>
+          <h2>
+            <span>{c.wind.lead} </span>
+            {c.wind.groups.map((group, i) => (
+              <span key={group}>
+                <a href={`#${projects[i].title.toLowerCase()}`} {...click("page_section_clicked", projects[i].title)}>
+                  {group}
+                  {/* The space keeps the words apart when the heading is read as plain text. */}
+                  {" "}<small>{projects[i].title}</small>
+                </a>{" "}
+              </span>
+            ))}
+          </h2>
+          <p>{c.wind.close}</p>
+        </div>
       </section>
 
       <div id="projects" tabIndex={-1} className={s.projects}>

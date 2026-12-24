@@ -76,17 +76,24 @@
 .briefActions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
 
 /* Wind */
-.wind { display: flex; flex-direction: column; justify-content: center; min-height: 135svh; padding: 0 var(--edge); }
-.page.page.page .wind h2 { font-size: clamp(2rem, 5.6vw, 5.5rem); line-height: 1.16; letter-spacing: -0.03em; }
+.wind { padding: 0 var(--edge); }
+.wind > div { display: flex; flex-direction: column; justify-content: center; min-height: 100svh; }
+/* Held on screen while the seeds draw the people each line is about. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .page[data-flat="false"] .wind { min-height: 330svh; }
+  .page[data-flat="false"] .wind > div { position: sticky; top: 0; }
+  .wind h2 > span:not(:first-child) { transition: opacity 0.35s; }
+  .page[data-step]:not([data-step=""]) .wind h2 > span:not(:first-child) { opacity: 0.6; }
+  .page[data-step="1"] .wind h2 > span:nth-child(2), .page[data-step="2"] .wind h2 > span:nth-child(3), .page[data-step="3"] .wind h2 > span:nth-child(4) { opacity: 1 !important; }
+  .page[data-step="1"] .wind h2 > span:nth-child(2) small, .page[data-step="2"] .wind h2 > span:nth-child(3) small, .page[data-step="3"] .wind h2 > span:nth-child(4) small { background: var(--flower); border-color: var(--flower); color: var(--night); }
+}
+.page.page.page .wind h2 { font-size: clamp(1.9rem, 3.7vw, 4.2rem); line-height: 1.22; letter-spacing: -0.03em; }
 .wind h2 span { display: block; }
-.wind h2 span:nth-child(2) { margin-left: 6vw; }
-.wind h2 span:nth-child(3) { margin-left: 15vw; }
-.wind h2 span:nth-child(4) { margin-left: 9vw; }
 .wind h2 a { position: relative; display: inline-block; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: transparent; text-underline-offset: 0.16em; transition: text-decoration-color 0.2s; }
 .wind h2 a:hover, .wind h2 a:focus-visible { text-decoration-color: var(--flower); }
 .wind h2 small { display: inline-block; margin-left: 0.5rem; padding: 0.2rem 0.7rem; vertical-align: middle; border: 1.5px solid #8ba4c9; border-radius: 6px; font-family: var(--j-text), sans-serif; font-size: 1rem; font-weight: 600; line-height: 1.5; letter-spacing: 0; }
 .wind h2 a:hover small { background: var(--flower); border-color: var(--flower); color: var(--night); }
-.page.page.page .wind > p { margin: 2rem 0 0 9vw; max-width: 30rem; font-size: 1.25rem; color: var(--dawn); }
+.page.page.page .wind p { margin: 2rem 0 0; max-width: 28rem; font-size: 1.25rem; color: var(--dawn); }
 
 /* A project: first the rule beside its model, then the evidence. */
 .play { position: relative; min-height: 150svh; padding: 5rem var(--edge) 0; }
@@ -244,7 +251,7 @@ article:nth-of-type(2) .shots { order: 2; }
   .page.page.page .intro { font-size: 1.0625rem; margin-top: 0.9rem; }
   .actions { margin-top: 1.4rem; }
   .actions .quiet { padding: 0; }
-  .wind { min-height: 120svh; }
+  .wind > div { justify-content: flex-end; padding-bottom: 3rem; }
   /* Room under the form, so the flower the visitor blows on is in plain sight. */
   .contact { padding-bottom: 52svh; }
   .contactLinks { gap: 0.5rem; }
@@ -275,7 +282,7 @@ article:nth-of-type(2) .shots { order: 2; }
   .page.page.page .facts > div { margin-top: 8pt; }
   .page.page { background: none; color: #000; font-size: 10.5pt; line-height: 1.45; }
   .page.page.page :is(.canvas, .bar, .backdrop, .actions, .stand, .spec, .shots, .facts > div:has(.spots), .need, .foot, .mail button, .stillPicture) { display: none; }
-  .page.page.page :is(.hero, .wind, .play, .desk, .sheet, .head, .proof, .facts, .experience, .contact) { display: block; position: static; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; color: #000; box-shadow: none; }
+  .page.page.page :is(.hero, .wind, .wind > div, .play, .desk, .sheet, .head, .proof, .facts, .experience, .contact) { display: block; position: static; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; color: #000; box-shadow: none; }
   .page.page.page :is(.wind, .experience, .contact), .page.page.page article { margin-top: 18pt; }
   .page.page.page :is(h1, h2) { font-size: 17pt; color: #000; }
   .page.page.page .name { font-size: 24pt; }

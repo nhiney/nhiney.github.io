@@ -1,0 +1,132 @@
+import * as THREE from "three";
+import { mulberry32 } from "../sceneShapes";
+
+// The people each product is for, drawn by the same loose seeds: a container ship, a runner, a heart.
+
+type Pen = CanvasRenderingContext2D;
+const line = (g: Pen, width: number, ...at: number[]) => {
+  g.lineWidth = width;
+  g.beginPath();
+  for (let i = 0; i < at.length; i += 2) g.lineTo(at[i], at[i + 1]);
+  g.stroke();
+};
+const SHAPES: ((g: Pen) => void)[] = [
+  (g) => {
+    g.beginPath();
+    for (const [x, y] of [[4, 158], [252, 146], [222, 208], [26, 208]]) g.lineTo(x, y);
+    g.fill();
+    // Bridge and funnel at the stern, three tiers of containers toward the bow.
+    g.fillRect(14, 66, 34, 80);
+    g.fillRect(8, 58, 46, 9);
+    g.fillRect(24, 34, 13, 18);
+    [[0, 1, 2], [0, 1, 2], [0, 1]].forEach((row, up) => row.forEach((i) => g.fillRect(68 + i * 58, 118 - up * 36, 47, 25)));
+    line(g, 6, ...Array.from({ length: 27 }, (_, i) => [i * 10, 230 + Math.sin(i * 0.95) * 6]).flat());
+    g.globalCompositeOperation = "destination-out";
+    line(g, 7, 20, 82, 42, 82);
+    line(g, 7, 20, 100, 42, 100);
+  },
+  (g) => {
+    g.beginPath();
+    g.arc(164, 34, 20, 0, 7);
+    g.fill();
+    line(g, 32, 148, 74, 124, 128);
+    line(g, 15, 150, 72, 180, 104, 210, 84);
+    line(g, 15, 142, 72, 100, 82, 84, 118);
+    line(g, 21, 126, 132, 172, 154, 158, 208, 182, 212);
+    line(g, 21, 120, 132, 100, 182, 44, 186, 36, 166);
+  },
+  (g) => {
+    g.beginPath();
+    g.moveTo(128, 226);
+    g.bezierCurveTo(-30, 118, 34, 8, 128, 74);
+    g.bezierCurveTo(222, 8, 286, 118, 128, 226);
+    g.fill();
+    g.globalCompositeOperation = "destination-out";
+    line(g, 11, 0, 128, 84, 128, 100, 96, 122, 164, 142, 112, 152, 128, 256, 128);
+  },
+];
+
+/** `count` points inside a drawing, more of them on its outline so it reads at a glance. */
+function scatterIn(draw: (g: Pen) => void, count: number, r: () => number) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  g.lineCap = g.lineJoin = "round";
+  draw(g);
+  const { data } = g.getImageData(0, 0, 256, 256);
+  const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < 256 && y < 256 && data[(Math.floor(y) * 256 + Math.floor(x)) * 4 + 3] > 127;
+  const out = new Float32Array(count * 3);
+  for (let i = 0; i < count;) {
+    const x = r() * 256, y = r() * 256;
+    if (!inside(x, y)) continue;
+    const edge = !(inside(x - 5, y) && inside(x + 5, y) && inside(x, y - 5) && inside(x, y + 5));
+    if (!edge && r() > 0.12) continue;
+    out.set([x / 128 - 1, 1 - y / 128, (r() - 0.5) * 0.24], i++ * 3);
+  }
+  return out;
+}
+
+export function createSwarm(count: number) {
+  const r = mulberry32(47);
+  const geometry = new THREE.BufferGeometry();
+  const rand = new Float32Array(count * 4).map(() => r());
+  const [ship, runner, heart] = SHAPES.map((draw) => scatterIn(draw, count, r));
+  geometry.setAttribute("position", new THREE.BufferAttribute(ship, 3));
+  geometry.setAttribute("aRunner", new THREE.BufferAttribute(runner, 3));
+  geometry.setAttribute("aHeart", new THREE.BufferAttribute(heart, 3));
+  geometry.setAttribute("aRand", new THREE.BufferAttribute(rand, 4));
+  const uniforms = {
+    /** 0 loose, 1 ship, 2 runner, 3 heart, 4 loose again and falling toward the first model. */
+    uForm: { value: 0 }, uTime: { value: 0 }, uSize: { value: 20 },
+  };
+  const mesh = new THREE.Points(geometry, new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    vertexShader: /* glsl */ `
+      attribute vec3 aRunner, aHeart; attribute vec4 aRand;
+      uniform float uForm, uTime, uSize;
+      varying float vAlpha, vSpin, vGold;
+      vec3 turned(vec3 p, float a) { return vec3(p.x * cos(a) + p.z * sin(a), p.y, p.z * cos(a) - p.x * sin(a)); }
+      void main() {
+        float leg = min(floor(uForm), 3.0);
+        // Each seed sets off in its own time, on its own bend.
+        float t = smoothstep(0.0, 1.0, clamp((uForm - leg) * 1.7 - aRand.x * 0.7, 0.0, 1.0));
+        vec3 loose = vec3(aRand.y * 7.0 - 4.8, aRand.z * 4.4 - 2.2, aRand.w * 3.0 - 1.8);
+        vec3 down = vec3(aRand.y * 6.0 - 3.0, -2.4 - aRand.z * 1.6, aRand.w * 2.0);
+        float sway = sin(uTime * 0.45) * 0.3;
+        vec3 ship = turned(position, sway), runner = turned(aRunner, sway), heart = turned(aHeart * (1.0 + 0.035 * pow(max(0.0, sin(uTime * 3.6)), 6.0)), sway);
+        vec3 a = leg < 0.5 ? loose : leg < 1.5 ? ship : leg < 2.5 ? runner : heart;
+        vec3 b = leg < 0.5 ? ship : leg < 1.5 ? runner : leg < 2.5 ? heart : down;
+        float mid = sin(t * 3.14159);
+        vec3 p = mix(a, b, t);
+        p += mid * 0.5 * vec3(sin(aRand.y * 40.0 + t * 4.0), cos(aRand.z * 40.0 + t * 3.0), sin(aRand.w * 40.0));
+        p += 0.012 * vec3(sin(uTime + aRand.y * 40.0), cos(uTime * 1.2 + aRand.z * 40.0), 0.0);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uSize * (0.55 + aRand.w * 0.75) * (1.0 + mid * 0.5) * 6.0 / -mv.z;
+        float there = leg < 0.5 ? t : leg > 2.5 ? 1.0 - t : 1.0;
+        vAlpha = there * (0.7 + aRand.z * 0.3);
+        vSpin = aRand.x * 6.28 + mid * 2.0;
+        vGold = step(0.93, aRand.y);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying float vAlpha, vSpin, vGold;
+      void main() {
+        // A seed seen from above: a bright heart and nine fine hairs.
+        vec2 q = gl_PointCoord * 2.0 - 1.0;
+        float d = length(q);
+        float hair = pow(abs(cos(atan(q.y, q.x) * 4.5 + vSpin)), 10.0) * smoothstep(1.0, 0.25, d);
+        float a = max(smoothstep(0.3, 0.08, d), hair * 0.75) * vAlpha;
+        if (a < 0.02) discard;
+        gl_FragColor = vec4(mix(vec3(0.95, 0.97, 1.0), vec3(0.98, 0.80, 0.20), vGold), a);
+      }
+    `,
+  }));
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 8;
+  mesh.visible = false;
+  return { mesh, uniforms };
+}
