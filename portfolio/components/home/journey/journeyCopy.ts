@@ -3,6 +3,8 @@ import type { ShipmentStage, SlotKind } from "./rules";
 // Words for the journey homepage. Project facts stay in homeProjects.ts; every number here
 // is a rule from rules.ts or a fact stated in data/cv-en.ts and lib/i18n/dictionaries.ts.
 
+export type SpecCase = ShipmentStage | "pass" | "fail" | "short" | "pick" | SlotKind;
+
 type Step = { status: string; body: string; action: string };
 export type JourneyCopy = {
   role: string; intro: string; cv: string; email: string;
@@ -13,6 +15,8 @@ export type JourneyCopy = {
   shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step> };
   week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string };
   slots: { group: string; kinds: Record<SlotKind, string>; start: string; startBody: string; answer: Record<SlotKind, { status: (t: string) => string; body: string }>; speak: string; speaking: string; phrase: string };
+  /** The requirement behind what the visitor just did: given, when, then. */
+  spec: { title: string; words: [string, string, string]; cases: Record<SpecCase, [string, string, string]> };
   results: [string, string, string];
   experience: { title: string; lead: string; rows: { when: string; what: string; where: string; body: string; href?: string; link?: string }[] };
   contact: { title: string; body: string; blow: string; blown: string; copy: string; copied: string; cv: string };
@@ -51,6 +55,22 @@ const VI: JourneyCopy = {
       own: { status: (t) => `${t} trùng lịch của chính bạn`, body: "Bạn đã có một lịch khám khác vào giờ này, nên ô chuyển vàng để nhắc." },
     },
     speak: "Xem mẫu câu đặt lịch bằng giọng nói", speaking: "Đang nhận câu nói mẫu", phrase: "Đặt giúp bác lịch khám tim mạch lúc 9 giờ sáng.",
+  },
+  spec: {
+    title: "Yêu cầu đang chạy", words: ["Cho", "Khi", "Thì"],
+    cases: {
+      missing: ["một lô hàng cần đủ ba chứng từ", "chưa có vận đơn", "báo còn thiếu gì, và để người phụ trách quyết định"],
+      review: ["phiếu đóng gói đã được AI đọc", "trọng lượng tịnh lớn hơn cả bì", "chuyển phiếu sang “Cần xem xét” và chỉ rõ hai con số"],
+      open: ["một con số AI đọc sai", "người dùng sửa theo bản giấy", "giữ lại số AI đã đọc và kiểm tra lại từ đầu"],
+      clear: ["đủ ba chứng từ", "các con số đã khớp nhau", "bỏ cảnh báo; hệ thống vẫn không tự nộp tờ khai"],
+      pass: ["một tuần có bảy ngày", "có từ 4 ngày, mỗi ngày đủ 30 phút", "tuần đạt và không phát sinh tiền phạt"],
+      fail: ["một tuần có bảy ngày", "chưa đủ 4 ngày khi tuần kết thúc", "ghi 100.000đ vào quỹ chung"],
+      short: ["một buổi vận động đã đồng bộ", "buổi đó dưới 30 phút", "không tính là một ngày vận động"],
+      pick: ["danh sách giờ khám của bác sĩ", "bệnh nhân mở lịch", "phân biệt rõ giờ trống, giờ đã đặt và giờ trùng lịch"],
+      free: ["một giờ khám còn trống", "bệnh nhân chọn giờ đó", "giữ giờ và chuyển sang bước xác nhận"],
+      taken: ["một giờ khám đã có người đặt", "bệnh nhân khác chọn giờ đó", "khóa ô và mời chọn giờ khác"],
+      own: ["bệnh nhân đã có lịch khám vào giờ này", "họ chọn đúng giờ đó với bác sĩ khác", "báo trùng lịch, không tạo lịch mới"],
+    },
   },
   results: [
     "Chính xác 99,5% ở trường thông tin chung và 100% ở chi tiết hàng hóa, trong mẫu 12 chứng từ thật từ 6 lô hàng.",
@@ -105,6 +125,22 @@ const EN: JourneyCopy = {
       own: { status: (t) => `${t} clashes with your own visit`, body: "You already have another appointment then, so the slot turns yellow to warn you." },
     },
     speak: "Show a sample spoken request", speaking: "Taking the sample request", phrase: "Please book me a heart check-up at 9 in the morning.",
+  },
+  spec: {
+    title: "The requirement in play", words: ["Given", "When", "Then"],
+    cases: {
+      missing: ["a shipment that needs three papers", "the bill of lading is not there", "say what is missing, and leave the decision to a person"],
+      review: ["a packing list read by the AI", "net weight is above gross weight", "move it to “Needs review” and point at both numbers"],
+      open: ["a number the AI misread", "someone corrects it from the paper", "keep what the AI read and run the check again"],
+      clear: ["all three papers are in", "the numbers agree", "drop the warning; the system still never files by itself"],
+      pass: ["a week of seven days", "4 or more days have 30 minutes each", "the week passes and no penalty is created"],
+      fail: ["a week of seven days", "it ends with fewer than 4 such days", "add 100,000 VND to the club fund"],
+      short: ["a synced activity", "it lasts under 30 minutes", "do not count it as an active day"],
+      pick: ["a doctor’s list of times", "a patient opens it", "tell apart free, booked and clashing times"],
+      free: ["a free appointment time", "a patient picks it", "hold it and move on to confirmation"],
+      taken: ["a time someone has booked", "another patient picks it", "keep it locked and offer other times"],
+      own: ["a patient with a visit at this time", "they pick the same time with another doctor", "warn about the clash and create nothing"],
+    },
   },
   results: [
     "99.5% accuracy on header fields and 100% on line items, in a sample of 12 real documents from 6 shipments.",

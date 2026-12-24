@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { JourneyCopy } from "./journeyCopy";
+import type { JourneyCopy, SpecCase } from "./journeyCopy";
 import { SLOTS, SPOKEN_SLOT, WEEK, judgeWeek, nextStage, type ShipmentStage } from "./rules";
 import { signal } from "./signals";
 import s from "./journey.module.css";
@@ -9,9 +9,11 @@ import s from "./journey.module.css";
 // The three rules as plain HTML controls. They work with a keyboard and without WebGL;
 // the models only follow along.
 
+export type RuleProps = { c: JourneyCopy; /** Tells the page which requirement just ran. */ onCase: (name: SpecCase) => void };
+
 const played = (label: string) => ({ "data-analytics-event": "product_rule_played", "data-analytics-label": label });
 
-export function ShipmentRule({ c }: { c: JourneyCopy }) {
+export function ShipmentRule({ c, onCase }: RuleProps) {
   const [stage, setStage] = useState<ShipmentStage>("missing");
   const t = c.shipment, step = t.steps[stage];
   const review = stage === "review" || stage === "open";
@@ -23,6 +25,7 @@ export function ShipmentRule({ c }: { c: JourneyCopy }) {
   const advance = () => {
     const next = nextStage(stage);
     setStage(next);
+    onCase(next);
     signal({ shipment: next });
   };
   return (
@@ -39,7 +42,7 @@ export function ShipmentRule({ c }: { c: JourneyCopy }) {
   );
 }
 
-export function WeekRule({ c }: { c: JourneyCopy }) {
+export function WeekRule({ c, onCase }: RuleProps) {
   const [days, setDays] = useState([true, true, true, false, false, false, false]);
   const [minutes, setMinutes] = useState(35);
   const t = c.week, result = judgeWeek(days, minutes);
@@ -47,6 +50,7 @@ export function WeekRule({ c }: { c: JourneyCopy }) {
     setDays(nextDays);
     setMinutes(nextMinutes);
     const { counted, pass } = judgeWeek(nextDays, nextMinutes);
+    onCase(pass ? "pass" : nextMinutes < WEEK.minutes && nextDays.some(Boolean) ? "short" : "fail");
     signal({ counted, pass });
   };
   const short = minutes < WEEK.minutes;
@@ -81,7 +85,7 @@ export function WeekRule({ c }: { c: JourneyCopy }) {
   );
 }
 
-export function SlotRule({ c }: { c: JourneyCopy }) {
+export function SlotRule({ c, onCase }: RuleProps) {
   const [slot, setSlot] = useState<number | null>(null);
   const [said, setSaid] = useState<number | null>(null); // words shown so far, null when not speaking
   const timer = useRef(0);
@@ -92,11 +96,13 @@ export function SlotRule({ c }: { c: JourneyCopy }) {
     window.clearInterval(timer.current);
     setSaid(null);
     setSlot(index);
+    onCase(SLOTS[index].kind);
     signal({ slot: index, speaking: false });
   };
   const speak = () => {
     window.clearInterval(timer.current);
     setSlot(null);
+    onCase("pick");
     signal({ slot: null, speaking: true });
     let shown = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? words.length : 0;
     setSaid(shown);
@@ -104,6 +110,7 @@ export function SlotRule({ c }: { c: JourneyCopy }) {
       if (++shown <= words.length) return setSaid(shown);
       window.clearInterval(timer.current);
       setSlot(SPOKEN_SLOT);
+      onCase(SLOTS[SPOKEN_SLOT].kind);
       signal({ slot: SPOKEN_SLOT, speaking: false });
     }, 230);
   };

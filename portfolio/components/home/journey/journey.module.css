@@ -69,7 +69,8 @@
 /* A project: first the rule beside its model, then the evidence. */
 .play { position: relative; min-height: 150svh; padding: 5rem var(--edge) 0; }
 .sheet, .proof { background: var(--pappus); color: var(--night); border-radius: 3px; box-shadow: 0 30px 60px -24px rgb(8 16 36 / 0.6); }
-.sheet { position: sticky; top: max(4.75rem, calc(50svh - 19.5rem)); width: 28rem; padding: 1.75rem 2rem; }
+.desk { position: sticky; top: 4.75rem; display: flex; align-items: center; gap: 1.5rem; min-height: calc(100svh - 5.75rem); }
+.sheet { flex: none; width: 28rem; padding: 1.75rem 2rem; }
 .page.page.page .title { font-size: 2.75rem; line-height: 1.05; letter-spacing: -0.03em; }
 .page.page.page .meta { margin-top: 0.35rem; font-weight: 500; font-size: 1rem; color: var(--dusk); }
 .meta span { white-space: nowrap; }
@@ -102,6 +103,15 @@
 .slots button[aria-pressed="true"] { outline: 3px solid var(--night); outline-offset: -1px; }
 .speak { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3rem; margin-top: 0.6rem; border: 1.5px solid var(--night); border-radius: 6px; font-weight: 600; font-size: 1rem; }
 .speak:hover { background: var(--dawn); }
+
+.spec { align-self: flex-end; max-width: 29rem; padding: 0.9rem 1.25rem 1rem; background: var(--night); color: var(--pappus); border-radius: 3px; }
+.page.page.page .spec h3 { font-size: 1.0625rem; }
+.spec dl { margin-top: 0.35rem; font-size: 1rem; line-height: 1.45; }
+.spec dl > div { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); animation: ran 0.5s both; }
+.spec dl > div:nth-child(2) { animation-delay: 0.12s; }
+.spec dl > div:nth-child(3) { animation-delay: 0.24s; }
+.spec dt { font-weight: 600; color: #a9c6f2; }
+@keyframes ran { from { opacity: 0; } }
 
 .proof { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(17rem, 1fr); gap: clamp(1.5rem, 3.5vw, 3.5rem); align-items: center; width: min(80rem, 100% - 2 * var(--edge)); margin: 0 auto 22svh; padding: clamp(1.25rem, 2.6vw, 2.5rem); }
 article:nth-of-type(2) .proof { grid-template-columns: minmax(17rem, 1fr) minmax(0, 1.75fr); }
@@ -161,7 +171,9 @@ article:nth-of-type(2) .shots { order: 2; }
   .actions { margin-top: 1.4rem; }
   .wind { min-height: 120svh; }
   .play { min-height: 0; padding: 43svh 0.75rem 1rem; }
-  .sheet { position: relative; top: auto; width: auto; max-width: 30rem; margin: 0 auto; padding: 1.25rem; }
+  .desk { position: relative; top: auto; display: block; min-height: 0; }
+  .sheet { width: auto; max-width: 30rem; margin: 0 auto; padding: 1.25rem; }
+  .spec { max-width: 30rem; margin: 0.6rem auto 0; }
   .page.page.page .title { font-size: 2.1rem; }
   .proof { width: auto; margin: 0 0.75rem 14svh; }
   .proof[data-kind="phone"] .shots { grid-template-columns: repeat(3, 78%); overflow-x: auto; scroll-snap-type: x mandatory; }
@@ -175,4 +187,5 @@ article:nth-of-type(2) .shots { order: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .canvas { transition: none; }
+  .spec dl > div { animation: none; }
 }

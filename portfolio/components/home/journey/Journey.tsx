@@ -9,7 +9,7 @@ import { SITE_CONFIG } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { HOME_PROJECTS, type HomeProject } from "../homeProjects";
 import { display, text } from "./fonts";
-import { JOURNEY_COPY, type JourneyCopy } from "./journeyCopy";
+import { JOURNEY_COPY, type JourneyCopy, type SpecCase } from "./journeyCopy";
 import { ShipmentRule, SlotRule, WeekRule } from "./Playables";
 import { signal } from "./signals";
 import s from "./journey.module.css";
@@ -17,9 +17,9 @@ import s from "./journey.module.css";
 const CV_PDF = "/NguyenThiYenNhi_ProductOwner_CV.pdf";
 const EMAIL = SITE_CONFIG.links.email;
 const SCENES = [
-  { station: "harbour", Rule: ShipmentRule, demo: "/demos/smart-logi/index.html" },
-  { station: "track", Rule: WeekRule, demo: "/demos/stravaops/index.html" },
-  { station: "clinic", Rule: SlotRule, demo: "/demos/icare/index.html" },
+  { station: "harbour", Rule: ShipmentRule, opening: "missing", demo: "/demos/smart-logi/index.html" },
+  { station: "track", Rule: WeekRule, opening: "fail", demo: "/demos/stravaops/index.html" },
+  { station: "clinic", Rule: SlotRule, opening: "pick", demo: "/demos/icare/index.html" },
 ] as const;
 
 const click = (event: string, label: string) => ({ "data-analytics-event": event, "data-analytics-label": label });
@@ -153,7 +153,8 @@ function Bar({ c, lang }: { c: JourneyCopy; lang: "en" | "vi" }) {
 }
 
 function Project({ project: p, scene, result, c, lang, flat }: { project: HomeProject; scene: (typeof SCENES)[number]; result: string; c: JourneyCopy; lang: string; flat: boolean }) {
-  const { station, Rule, demo } = scene;
+  const { station, Rule, opening, demo } = scene;
+  const [ran, setRan] = useState<SpecCase>(opening);
   const id = p.title.toLowerCase();
   const picture = <img src={`/journey/${station}.webp`} width={1200} height={900} alt="" className={s.stillPicture} />; // eslint-disable-line @next/next/no-img-element -- static export
   return (
@@ -161,11 +162,14 @@ function Project({ project: p, scene, result, c, lang, flat }: { project: HomePr
       <div className={s.play} data-station={station}>
         {flat && picture}
         <noscript>{picture}</noscript>
-        <div className={s.sheet}>
-          <h2 id={`${id}-title`} className={s.title}>{p.title}</h2>
-          <p className={s.meta}>{p.role}, <span>{p.period}</span></p>
-          <p className={s.problem}>{p.problem}</p>
-          <Rule c={c} />
+        <div className={s.desk}>
+          <div className={s.sheet}>
+            <h2 id={`${id}-title`} className={s.title}>{p.title}</h2>
+            <p className={s.meta}>{p.role}, <span>{p.period}</span></p>
+            <p className={s.problem}>{p.problem}</p>
+            <Rule c={c} onCase={setRan} />
+          </div>
+          <Spec c={c} ran={ran} />
         </div>
       </div>
 
@@ -188,6 +192,20 @@ function Project({ project: p, scene, result, c, lang, flat }: { project: HomePr
         </div>
       </div>
     </article>
+  );
+}
+
+/** The acceptance criterion behind the visitor's last move. Not announced: the rule already says the answer. */
+function Spec({ c, ran }: { c: JourneyCopy; ran: SpecCase }) {
+  return (
+    <div className={s.spec}>
+      <h3>{c.spec.title}</h3>
+      <dl key={ran}>
+        {c.spec.cases[ran].map((line, i) => (
+          <div key={c.spec.words[i]}><dt>{c.spec.words[i]}</dt><dd>{line}</dd></div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
