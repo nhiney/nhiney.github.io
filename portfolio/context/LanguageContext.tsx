@@ -21,6 +21,15 @@ function getPathValue(root: unknown, keys: string[]) {
   }, root);
 }
 
+// Browsers that block site data throw on any access to localStorage. An uncaught throw here, in the
+// root provider, would replace every page with an error screen.
+function recall(): string | null {
+  try { return localStorage.getItem("language"); } catch { return null; }
+}
+function remember(lang: Language) {
+  try { localStorage.setItem("language", lang); } catch { /* the choice lasts for this visit only */ }
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   // English is always the default for first-time visitors. We only switch away
   // from it when the visitor has previously made an explicit choice.
@@ -30,8 +39,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     // A link can carry the language (startup.id.vn/?lang=vi); it counts as the visitor's choice.
     const asked = new URLSearchParams(window.location.search).get("lang") as Language | null;
     const linked = asked && Object.hasOwn(dictionaries, asked) ? asked : null;
-    if (linked) localStorage.setItem("language", linked);
-    const savedLang = linked ?? (localStorage.getItem("language") as Language | null);
+    if (linked) remember(linked);
+    const savedLang = linked ?? (recall() as Language | null);
     if (savedLang && dictionaries[savedLang]) {
       document.documentElement.lang = savedLang;
       const frame = requestAnimationFrame(() => setLanguage(savedLang));
@@ -41,8 +50,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const handleSetLanguage = (lang: Language) => {
     setLanguage(lang);
-    localStorage.setItem("language", lang);
+    remember(lang);
     document.documentElement.lang = lang;
+    // A ?lang= left in the address would undo this choice on the next reload.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.delete("lang");
+      window.history.replaceState(null, "", url);
+    }
   };
 
   const t = (path: string): string => {

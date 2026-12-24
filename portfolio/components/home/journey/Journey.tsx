@@ -70,7 +70,7 @@ export function Journey() {
   }, []);
 
   return (
-    <div ref={root} id="top" className={cn(s.page, display.variable, text.variable)} data-bar="clear" data-flat={flat}>
+    <div ref={root} id="top" lang={lang} className={cn(s.page, display.variable, text.variable)} data-bar="clear" data-flat={flat}>
       {/* Keyed by language: the labels are painted into the models. */}
       {!flat && <canvas key={lang} ref={canvas} className={s.canvas} aria-hidden="true" />}
       <Bar c={c} lang={lang} />
