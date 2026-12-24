@@ -19,7 +19,7 @@ export type JourneyCopy = {
   spec: { title: string; words: [string, string, string]; cases: Record<SpecCase, [string, string, string]> };
   results: [string, string, string];
   experience: { title: string; lead: string; rows: { when: string; what: string; where: string; body: string; href?: string; link?: string }[] };
-  contact: { title: string; body: string; blow: string; blown: string; copy: string; copied: string; cv: string };
+  contact: { title: string; body: string; need: string; needHint: string; blow: string; blown: string; blownBody: string; again: string; subject: string; hello: (need: string) => string; copy: string; copied: string; cv: string };
 };
 
 const VI: JourneyCopy = {
@@ -89,7 +89,7 @@ const VI: JourneyCopy = {
       { when: "đến 2027", what: "Cử nhân Công nghệ Thông tin", where: "Trường Đại học Công Thương TP. Hồ Chí Minh", body: "GPA 3,4 / 4,0.", href: "/resume/", link: "Xem CV đầy đủ" },
     ],
   },
-  contact: { title: "Bạn đang có một nhu cầu cần gom lại?", body: "Mình tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", blow: "Thổi", blown: "Hạt đã bay đi", copy: "Sao chép", copied: "Đã chép", cv: "CV (PDF)" },
+  contact: { title: "Bạn đang có một nhu cầu cần gom lại?", body: "Mình tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", need: "Nhu cầu của bạn là gì?", needHint: "Ví dụ: đội mình duyệt đơn bằng tay, chậm và hay sót", blow: "Thổi", blown: "Hạt đã bay đi.", blownBody: "Câu của bạn đã nằm trong lá thư soạn sẵn, bạn chỉ cần bấm gửi. Trang này không lưu lại gì.", again: "Mở thư", subject: "Một nhu cầu cần gom lại", hello: (need) => `Chào Nhi,\n\nMình đang có nhu cầu này: ${need}\n\n`, copy: "Sao chép", copied: "Đã chép", cv: "CV (PDF)" },
 };
 
 const EN: JourneyCopy = {
@@ -159,7 +159,7 @@ const EN: JourneyCopy = {
       { when: "until 2027", what: "Bachelor of Information Technology", where: "Ho Chi Minh City University of Industry and Trade", body: "GPA 3.4 / 4.0.", href: "/resume/", link: "See the full CV" },
     ],
   },
-  contact: { title: "Got needs that should be gathered?", body: "I am looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", blow: "Blow", blown: "The seeds are away", copy: "Copy", copied: "Copied", cv: "Résumé (PDF)" },
+  contact: { title: "Got needs that should be gathered?", body: "I am looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", need: "What do you need?", needHint: "For example: my team approves orders by hand, slowly", blow: "Blow", blown: "The seeds are away.", blownBody: "Your words are waiting in an email, all you do is press send. This page keeps nothing.", again: "Open the email", subject: "A need to gather", hello: (need) => `Hi Nhi,\n\nHere is a need I have: ${need}\n\n`, copy: "Copy", copied: "Copied", cv: "Résumé (PDF)" },
 };
 
 export const JOURNEY_COPY: Record<"en" | "vi", JourneyCopy> = { en: EN, vi: VI };

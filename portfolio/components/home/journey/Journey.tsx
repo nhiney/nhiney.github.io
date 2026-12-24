@@ -11,7 +11,7 @@ import { HOME_PROJECTS, type HomeProject } from "../homeProjects";
 import { display, text } from "./fonts";
 import { JOURNEY_COPY, type JourneyCopy, type SpecCase } from "./journeyCopy";
 import { ShipmentRule, SlotRule, WeekRule } from "./Playables";
-import { signal } from "./signals";
+import { signal, signals } from "./signals";
 import s from "./journey.module.css";
 
 const CV_PDF = "/NguyenThiYenNhi_ProductOwner_CV.pdf";
@@ -219,28 +219,54 @@ function Fact({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Contact({ c }: { c: JourneyCopy }) {
+  const [need, setNeed] = useState("");
   const [blown, setBlown] = useState(false);
   const [copied, setCopied] = useState(false);
+  const status = useRef<HTMLDivElement>(null);
+  // The field is gone after blowing, so the keyboard continues from the answer.
+  useEffect(() => { if (blown) status.current?.focus({ preventScroll: true }); }, [blown]);
+  const t = c.contact, words = need.trim();
+  // The visitor's own mail app does the sending; nothing typed here leaves the page by itself.
+  const letter = `mailto:${EMAIL}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.hello(words))}`;
   return (
     <section id="contact" className={s.contact} data-station="contact">
       <div className={s.contactText}>
-        <h2>{c.contact.title}</h2>
-        <p>{c.contact.body}</p>
+        <h2>{t.title}</h2>
+        <p>{t.body}</p>
         <p className={s.mail}>
           <a href={`mailto:${EMAIL}`} {...click("contact_channel_clicked", "email")}>{EMAIL}</a>
           <button type="button" aria-live="polite" onClick={() => navigator.clipboard.writeText(EMAIL).then(() => setCopied(true), () => {})} {...click("contact_channel_clicked", "email_copy")}>
-            {copied ? c.contact.copied : c.contact.copy}
+            {copied ? t.copied : t.copy}
           </button>
         </p>
         <p className={s.contactLinks}>
-          <a href={CV_PDF} target="_blank" rel="noopener" {...click("contact_channel_clicked", "cv")}>{c.contact.cv}</a>
+          <a href={CV_PDF} target="_blank" rel="noopener" {...click("contact_channel_clicked", "cv")}>{t.cv}</a>
           <a href={SITE_CONFIG.links.linkedin} target="_blank" rel="noopener noreferrer" {...click("contact_channel_clicked", "linkedin")}>LinkedIn</a>
           <a href={SITE_CONFIG.links.github} target="_blank" rel="noopener noreferrer" {...click("contact_channel_clicked", "github")}>GitHub</a>
         </p>
+        <form
+          className={s.need}
+          onSubmit={(e) => {
+            e.preventDefault();
+            setBlown(true);
+            signal({ blown: signals.blown + 1 });
+          }}
+        >
+          {blown ? null : (
+            <>
+              <label htmlFor="need">{t.need}</label>
+              <div>
+                <input id="need" value={need} maxLength={200} autoComplete="off" placeholder={t.needHint} onChange={(e) => setNeed(e.target.value)} />
+                <button type="submit" className={s.dark} {...click("contact_channel_clicked", "need_blown")}>{t.blow}</button>
+              </div>
+            </>
+          )}
+          <div role="status" tabIndex={-1} ref={status}>
+            {blown && <p><strong>{t.blown}</strong> {words && t.blownBody}</p>}
+          </div>
+          {blown && words && <a href={letter} className={s.dark} {...click("contact_channel_clicked", "need_email")}>{t.again}</a>}
+        </form>
       </div>
-      <button type="button" className={s.blow} disabled={blown} onClick={() => { setBlown(true); signal({ blown: 1 }); }}>
-        {blown ? c.contact.blown : c.contact.blow}
-      </button>
       <footer className={s.foot}>
         <span>© 2026 {SITE_CONFIG.fullName}</span>
         <PrivacyFooterLink />

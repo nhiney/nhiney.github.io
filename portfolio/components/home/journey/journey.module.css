@@ -135,17 +135,22 @@ article:nth-of-type(2) .shots { order: 2; }
 .when { font-weight: 500; }
 .page.page.page .experience h3 { font-size: 1.375rem; line-height: 1.25; }
 .where { font-weight: 500; }
-.contact { color: var(--night); min-height: 100svh; padding: 13vh var(--edge) 0; display: flex; flex-direction: column; align-items: flex-start; }
-.contactText { max-width: 40rem; }
+.contact { color: var(--night); min-height: 100svh; padding: 13vh var(--edge) 7rem; display: flex; flex-direction: column; align-items: flex-start; }
+.contactText { width: 100%; max-width: 40rem; }
+.need [role="status"]:focus { outline: none; }
 .contactText > p { margin-top: 1.25rem; }
 .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .mail a { font-family: var(--j-display), sans-serif; font-weight: 700; font-size: clamp(1.2rem, 2.2vw, 1.9rem); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
-.mail button, .blow { min-height: 2.75rem; padding: 0 1rem; border: 1.5px solid var(--night); border-radius: 6px; font-weight: 600; font-size: 1rem; background: rgb(248 251 255 / 0.85); }
-.mail button:hover, .blow:hover:enabled { background: var(--night); color: var(--pappus); }
+.mail button { min-height: 2.75rem; padding: 0 1rem; border: 1.5px solid var(--night); border-radius: 6px; font-weight: 600; font-size: 1rem; background: rgb(248 251 255 / 0.85); }
+.mail button:hover { background: var(--night); color: var(--pappus); }
 .contactLinks { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
 .contactLinks a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
-.blow { position: absolute; right: 12vw; bottom: 7rem; padding: 0 1.5rem; }
-.page[data-flat="true"] .blow { display: none; }
+.need { margin-top: 2rem; padding: 1.1rem 1.25rem 1.25rem; max-width: 36rem; background: var(--pappus); border-radius: 3px; box-shadow: 0 24px 48px -28px rgb(8 16 36 / 0.55); }
+.need label { font-family: var(--j-display), sans-serif; font-weight: 700; font-size: 1.25rem; }
+.need > div:not([role]) { display: flex; gap: 0.6rem; margin-top: 0.6rem; }
+.need input { flex: 1; min-width: 0; min-height: 3rem; padding: 0 0.9rem; border: 1.5px solid var(--mist); border-radius: 6px; background: #fff; font-size: 1.0625rem; }
+.need input::placeholder { color: #56688a; opacity: 1; }
+.need .dark:is(a) { margin-top: 0.8rem; }
 .foot { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.2rem var(--edge); background: var(--pappus); font-size: 0.9375rem; }
 .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--night); font-size: 0.9375rem; }
 
@@ -184,8 +189,7 @@ article:nth-of-type(2) .shots { order: 2; }
   .experience li { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
   .week { gap: 0.2rem; }
   .speak { font-size: 0.9375rem; padding: 0 0.5rem; }
-  .contact { padding-top: 6rem; }
-  .blow { right: var(--edge); bottom: 5.5rem; }
+  .contact { padding: 6rem var(--edge) 46svh; }
   .stillPicture { top: 9svh; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
