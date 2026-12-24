@@ -119,6 +119,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   const at = Object.fromEntries(STATIONS.map((n) => [n, { top: 0, height: 1 }])) as Record<Station, { top: number; height: number }>;
   let vh = 1, narrow = false, ratio = 1, quality = 1, tall = 1;
   const base = new THREE.Vector3();
+  const phone = window.matchMedia("(max-width: 767px)");
   const layout = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     vh = window.innerHeight;
@@ -127,8 +128,10 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     for (const el of root.querySelectorAll<HTMLElement>("[data-station]")) {
-      const box = el.getBoundingClientRect();
-      at[el.dataset.station as Station] = { top: box.top + window.scrollY, height: box.height };
+      // Phones read about the project first; its model arrives with the rule below that.
+      const { bottom } = el.getBoundingClientRect(), stand = phone.matches && el.querySelector("[data-stand]");
+      const { top } = (stand || el).getBoundingClientRect();
+      at[el.dataset.station as Station] = { top: top + window.scrollY, height: bottom - top };
     }
     field.aspect = table.aspect = w / h;
     table.position.set(6.8, 7.4, 13.2).multiplyScalar(narrow ? 2.15 : clamp(2.1 / table.aspect, 1.12, 1.5));

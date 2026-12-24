@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
-import { Be_Vietnam_Pro, Merriweather } from "next/font/google";
+import { Be_Vietnam_Pro } from "next/font/google";
+import "@/app/fonts/merriweather.css";
 
 interface EditorialProps {
   children: ReactNode;
@@ -16,20 +17,12 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: "swap",
 });
 
-const merriweather = Merriweather({
-  subsets: ["latin", "latin-ext", "vietnamese"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-atomic-serif",
-  display: "swap",
-});
-
-const serifStack = 'var(--font-atomic-serif), "Merriweather", Georgia, "Times New Roman", serif';
+const serifStack = '"Merriweather", "Merriweather Fallback", Georgia, "Times New Roman", serif';
 const bodyStack = 'var(--font-atomic-body), "Be Vietnam Pro", var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
 export function EditorialArticle({ children }: EditorialProps) {
   return (
-    <section className={`atomic-editorial-minimalism ${beVietnamPro.variable} ${merriweather.variable}`}>
+    <section className={`atomic-editorial-minimalism ${beVietnamPro.variable}`}>
       <style>{`
         .book-page:has(.atomic-editorial-minimalism) {
           --ink: #6D5D50;

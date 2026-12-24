@@ -168,14 +168,19 @@ function Project({ project: p, scene, result, c, lang, flat }: { project: HomePr
   return (
     <article id={id} aria-labelledby={`${id}-title`}>
       <div className={s.play} data-station={station}>
-        {flat && picture}
-        <noscript>{picture}</noscript>
         <div className={s.desk}>
           <div className={s.sheet}>
-            <h2 id={`${id}-title`} className={s.title}>{p.title}</h2>
-            <p className={s.meta}>{p.role}, <span>{p.period}</span></p>
-            <p className={s.problem}>{p.problem}</p>
-            <Rule c={c} onCase={setRan} />
+            <div className={s.head}>
+              <h2 id={`${id}-title`} className={s.title}>{p.title}</h2>
+              <p className={s.meta}>{p.role}, <span>{p.period}</span></p>
+              <p className={s.problem}>{p.problem}</p>
+            </div>
+            {/* On phones the model stands in the space above the rule, so both are in view while playing. */}
+            <div className={s.stand} data-stand>
+              {flat && picture}
+              <noscript>{picture}</noscript>
+              <Rule c={c} onCase={setRan} />
+            </div>
           </div>
           <Spec c={c} ran={ran} />
         </div>
