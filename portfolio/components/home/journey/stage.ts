@@ -11,7 +11,7 @@ import { createMeadow } from "./meadow";
 import { signals } from "./signals";
 import { createSky } from "./sky";
 import { createTrack } from "./track";
-import { createWind } from "./wind";
+import { createLanding, createWind, growth } from "./wind";
 
 export type StageOptions = {
   /** Holds the `data-station` sections whose positions drive the scenes. */
@@ -77,7 +77,14 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     world.group.add(shade.clone());
     if (name === "track") world.group.scale.setScalar(0.92);
     scene.add(world.group);
-    return { name, ...world, shift: 1 };
+    const size = world.grown.map((o) => o.scale.x);
+    const landing = createLanding(world.grown.map((o) => {
+      const at = new THREE.Vector3();
+      for (let p: THREE.Object3D | null = o; p && p !== world.group; p = p.parent) at.add(p.position);
+      return at;
+    }), mobile ? 3 : 5, mobile ? 16 : 24);
+    front.add(landing.mesh);
+    return { name, ...world, size, landing, shift: 1 };
   };
   const models = [
     model("harbour", createHarbour(papers, font)),
@@ -135,6 +142,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     const facing = Math.atan2(table.position.x, table.position.z);
     for (const m of models) for (const o of (m.group.userData.faceCamera ?? []) as THREE.Object3D[]) o.rotation.y = facing;
     sky.uniforms.uAspect.value = wind.uniforms.uAspect.value = w / h;
+    for (const m of models) m.landing.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(13))) / (h * ratio);
     dandelion.uniforms.uPixel.value = wind.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(15))) / (h * ratio);
     composer?.setPixelRatio(ratio);
     composer?.setSize(w, h);
@@ -166,11 +174,19 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     for (const m of models) {
       m.shift = shiftOf(m.name, y);
       m.group.visible = Math.abs(m.shift) < 0.999;
-      if (!m.group.visible) continue;
+      if (!m.group.visible) { m.landing.mesh.visible = false; continue; }
       busy = true;
       m.group.position.copy(base).multiplyScalar(-m.shift * tall);
       turn += ((pointer.x > 2 || still ? 0 : pointer.x * 0.05) - turn) * 0.05;
       m.group.rotation.y = turn + m.shift * 0.3;
+      // Counts from when the model has mostly come into view, and stays done once it is above.
+      const arrive = still ? 1 : clamp((0.62 - m.shift) / 0.62, 0, 1);
+      m.grown.forEach((o, i) => o.scale.setScalar(m.size[i] * growth(arrive, i, m.grown.length)));
+      m.landing.uniforms.uArrive.value = arrive;
+      m.landing.uniforms.uTime.value = time;
+      m.landing.mesh.visible = arrive > 0 && arrive < 1;
+      m.landing.mesh.position.copy(m.group.position);
+      m.landing.mesh.scale.copy(m.group.scale);
       m.update?.(time, delta);
       if (Math.abs(m.shift) < 0.5) key.target.position.copy(m.group.position);
     }
@@ -216,6 +232,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     sky.uniforms.uSun.value.set(busy ? 0.8 : 0.74, busy ? 0.34 : 0.3);
     const linear = busy && composer ? 1 : 0;
     sky.uniforms.uLinear.value = wind.uniforms.uLinear.value = linear;
+    for (const m of models) m.landing.uniforms.uLinear.value = linear;
 
     // Loose seeds carry the eye between scenes and settle once a scene has arrived.
     const flight = ease(left, 0.3, 1) * ease(models[0].shift, 0.05, 0.8);
@@ -232,7 +249,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       renderer.clear();
       renderer.render(back, camera);
       if (busy || open) renderer.render(scene, camera);
-      if (wind.mesh.visible) renderer.render(front, camera);
+      if (wind.mesh.visible || busy) renderer.render(front, camera);
     }
     if (!still) pace(timer.getDelta());
   };

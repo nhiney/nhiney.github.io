@@ -192,7 +192,7 @@ export function createHarbour(papers: [string, string, string], font: string): W
     holder.position.set(-0.6 + i * 1.32, 0, 2.4);
     holder.rotation.y = 0.1 - i * 0.03;
     group.add(holder);
-    return { sheet, wire };
+    return { holder, sheet, wire };
   });
 
   // Papers drop into place and slide forward; the lamp follows the rule.
@@ -222,5 +222,5 @@ export function createHarbour(papers: [string, string, string], font: string): W
   };
   sheets[2].sheet.visible = false;
   sync();
-  return { group, sync, update };
+  return { group, grown: sheets.map((s) => s.holder), sync, update };
 }

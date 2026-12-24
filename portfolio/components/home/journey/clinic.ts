@@ -118,5 +118,5 @@ export function createClinic(font: string): World {
     }
   };
   sync();
-  return { group, sync, update };
+  return { group, grown: doors.map((d) => d.hinge), sync, update };
 }

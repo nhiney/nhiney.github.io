@@ -8,7 +8,13 @@ export const INK = "#14213D";
 export const FLOWER = "#F5C518";
 
 /** What every model gives the stage. `update` runs each frame while the model is on screen. */
-export type World = { group: THREE.Group; sync: () => void; update?: (time: number, delta: number) => void };
+export type World = {
+  group: THREE.Group;
+  /** What the seeds turn into, in landing order. */
+  grown: THREE.Object3D[];
+  sync: () => void;
+  update?: (time: number, delta: number) => void;
+};
 
 export const box = (w: number, h: number, d: number, x = 0, y = 0, z = 0, round = 0.012): THREE.BufferGeometry =>
   new RoundedBoxGeometry(w, h, d, 2, Math.min(round, w / 2.1, h / 2.1, d / 2.1)).translate(x, y, z);

@@ -123,5 +123,5 @@ export function createTrack(days: string[], font: string): World {
   group.userData.faceCamera = posts.map((p) => p.post);
   posts.forEach((p) => group.add(p.post));
   sync();
-  return { group, sync, update };
+  return { group, grown: posts.map((p) => p.post), sync, update };
 }
