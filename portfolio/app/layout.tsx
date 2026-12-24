@@ -8,7 +8,6 @@ import {
   Lora,
   Outfit,
   Plus_Jakarta_Sans,
-  Sora,
 } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { SITE_CONFIG } from "@/lib/constants";
@@ -18,6 +17,7 @@ import { RouteTextPalette } from "@/components/layout/RouteTextPalette";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { PostHogProvider } from "@/components/posthog/PostHogProvider";
+import "./fonts/sora.css";
 import "./globals.css";
 
 const inter = Inter({
@@ -34,15 +34,6 @@ const inter = Inter({
 const caveat = Caveat({
   subsets: ["latin", "latin-ext"],
   variable: "--font-caveat",
-  display: "swap",
-  preload: false,
-  weight: ["400", "500", "600", "700"],
-});
-
-// Sora — geometric grotesk for headings: modern, professional, high-clarity.
-const sora = Sora({
-  subsets: ["latin"],
-  variable: "--font-sora",
   display: "swap",
   preload: false,
   weight: ["400", "500", "600", "700"],
@@ -303,7 +294,6 @@ export default function RootLayout({
       <body className={cn(
         inter.variable,
         caveat.variable,
-        sora.variable,
         outfit.variable,
         plusJakarta.variable,
         breathingSerif.variable,
