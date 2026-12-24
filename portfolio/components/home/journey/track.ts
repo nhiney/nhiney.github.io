@@ -126,5 +126,5 @@ export function createTrack(days: string[], font: string): World {
   posts.forEach((p) => group.add(p.post));
   sync();
   fuse(group, [fine]);
-  return { group, grown: posts.map((p) => p.post), sync, update };
+  return { group, grown: posts.map((p) => p.post), sync, update, solved: () => signals.pass, cheer: new THREE.Vector3(0, 1.3, 0) };
 }

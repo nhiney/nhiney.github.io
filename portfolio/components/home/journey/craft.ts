@@ -14,6 +14,9 @@ export type World = {
   /** What the seeds turn into, in landing order. */
   grown: THREE.Object3D[];
   sync: () => void;
+  /** Whether the visitor has the rule right just now, and where on the model to celebrate it. */
+  solved: () => boolean;
+  cheer: THREE.Vector3;
   update?: (time: number, delta: number) => void;
 };
 

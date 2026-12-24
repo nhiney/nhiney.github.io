@@ -46,6 +46,20 @@ const SHAPES: ((g: Pen) => void)[] = [
   },
 ];
 
+/** A seed seen from above, as one point. */
+const SEED = /* glsl */ `
+  varying float vAlpha, vSpin, vGold;
+  void main() {
+    // A bright heart and nine fine hairs.
+    vec2 q = gl_PointCoord * 2.0 - 1.0;
+    float d = length(q);
+    float hair = pow(abs(cos(atan(q.y, q.x) * 4.5 + vSpin)), 10.0) * smoothstep(1.0, 0.25, d);
+    float a = max(smoothstep(0.3, 0.08, d), hair * 0.75) * vAlpha;
+    if (a < 0.02) discard;
+    gl_FragColor = vec4(mix(vec3(0.95, 0.97, 1.0), vec3(0.98, 0.80, 0.20), vGold), a);
+  }
+`;
+
 /** `count` points inside a drawing, more of them on its outline so it reads at a glance. */
 function scatterIn(draw: (g: Pen) => void, count: number, r: () => number) {
   const c = document.createElement("canvas");
@@ -112,21 +126,48 @@ export function createSwarm(count: number) {
         vGold = step(0.93, aRand.y);
       }
     `,
-    fragmentShader: /* glsl */ `
-      varying float vAlpha, vSpin, vGold;
-      void main() {
-        // A seed seen from above: a bright heart and nine fine hairs.
-        vec2 q = gl_PointCoord * 2.0 - 1.0;
-        float d = length(q);
-        float hair = pow(abs(cos(atan(q.y, q.x) * 4.5 + vSpin)), 10.0) * smoothstep(1.0, 0.25, d);
-        float a = max(smoothstep(0.3, 0.08, d), hair * 0.75) * vAlpha;
-        if (a < 0.02) discard;
-        gl_FragColor = vec4(mix(vec3(0.95, 0.97, 1.0), vec3(0.98, 0.80, 0.20), vGold), a);
-      }
-    `,
+    fragmentShader: SEED,
   }));
   mesh.frustumCulled = false;
   mesh.renderOrder = 8;
+  mesh.visible = false;
+  return { mesh, uniforms };
+}
+
+/** The reward for getting a rule right: a handful of seeds, mostly gold, thrown up and left to the wind. */
+export function createCheer(count: number) {
+  const r = mulberry32(19);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+  geometry.setAttribute("aRand", new THREE.BufferAttribute(new Float32Array(count * 4).map(() => r()), 4));
+  const uniforms = { uAge: { value: 1 }, uSize: { value: 20 } };
+  const mesh = new THREE.Points(geometry, new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    vertexShader: /* glsl */ `
+      attribute vec4 aRand;
+      uniform float uAge, uSize;
+      varying float vAlpha, vSpin, vGold;
+      void main() {
+        float t = clamp(uAge * 1.25 - aRand.w * 0.25, 0.0, 1.0), out_ = 1.0 - pow(1.0 - t, 3.0);
+        float a = aRand.x * 6.28318, lift = 0.5 + aRand.y * 1.1;
+        vec3 p = vec3(cos(a), 0.0, sin(a)) * (0.3 + aRand.z * 1.5) * out_;
+        p.y = lift * 2.1 * out_ - t * t * 1.5;
+        p.x += t * t * 1.4 + sin(t * 9.0 + a) * 0.12 * t;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uSize * (1.0 + aRand.y) * (1.0 - t * 0.4);
+        vAlpha = smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.55, t);
+        vSpin = a + t * 5.0;
+        vGold = step(0.35, aRand.z);
+      }
+    `,
+    fragmentShader: SEED,
+  }));
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 9;
   mesh.visible = false;
   return { mesh, uniforms };
 }

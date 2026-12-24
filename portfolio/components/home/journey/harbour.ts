@@ -251,5 +251,5 @@ export function createHarbour(papers: [string, string, string], font: string): W
   sheets[2].sheet.visible = false;
   sync();
   fuse(group);
-  return { group, grown: sheets.map((s) => s.holder), sync, update };
+  return { group, grown: sheets.map((s) => s.holder), sync, update, solved: () => signals.shipment === "clear", cheer: new THREE.Vector3(3.35, 2, 2.4) };
 }

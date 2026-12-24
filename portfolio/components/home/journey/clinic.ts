@@ -96,9 +96,11 @@ export function createClinic(font: string): World {
   group.userData.shadowOnly = [casement];
 
   let last: number | null = null;
+  const cheer = new THREE.Vector3();
   const sync = () => {
     if (signals.slot !== last && signals.slot !== null) doors[signals.slot].shake = 1;
     last = signals.slot;
+    if (last !== null) for (let p: THREE.Object3D | null = doors[last].hinge, o = cheer.set(0.4, 0, 0.3); p && p !== group; p = p.parent) o.add(p.position);
   };
   const update = (time: number, delta: number) => {
     const k = 1 - Math.exp(-delta * 6);
@@ -120,5 +122,5 @@ export function createClinic(font: string): World {
   };
   sync();
   fuse(group);
-  return { group, grown: doors.map((d) => d.hinge), sync, update };
+  return { group, grown: doors.map((d) => d.hinge), sync, update, solved: () => signals.slot !== null && doors[signals.slot].kind === "free", cheer };
 }

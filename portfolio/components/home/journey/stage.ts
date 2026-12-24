@@ -8,7 +8,7 @@ import { createHarbour } from "./harbour";
 import { createMeadow } from "./meadow";
 import { signals } from "./signals";
 import { createSky } from "./sky";
-import { createSwarm } from "./swarm";
+import { createCheer, createSwarm } from "./swarm";
 import { createTrack } from "./track";
 import { createLanding, createWind, growth } from "./wind";
 
@@ -47,7 +47,8 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   const sky = createSky(), wind = createWind(mobile ? 70 : 190, mobile ? 16 : 24);
   back.add(sky.mesh);
   const swarm = createSwarm(mobile ? 1500 : 3400);
-  front.add(wind.mesh, swarm.mesh);
+  const cheer = createCheer(mobile ? 90 : 160);
+  front.add(wind.mesh, swarm.mesh, cheer.mesh);
 
   const key = new THREE.DirectionalLight("#ffd2a0", 3);
   key.castShadow = true;
@@ -161,6 +162,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     for (const m of models) m.landing.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(13))) / (h * ratio);
     dandelion.uniforms.uPixel.value = wind.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(15))) / (h * ratio);
     contact?.resize(w, h);
+    cheer.uniforms.uSize.value = h * ratio * 0.016;
     swarm.uniforms.uSize.value = Math.max(6, Math.min(w * 0.8, h) * ratio * 0.0145);
   };
 
@@ -213,6 +215,9 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       m.update?.(time, delta);
       if (Math.abs(m.shift) < 0.5) key.target.position.copy(m.group.position);
     }
+
+    cheer.uniforms.uAge.value += delta / 2.6;
+    cheer.mesh.visible = !still && busy && cheer.uniforms.uAge.value < 1;
 
     // The field: the first dandelion at night, a fresh one in the morning.
     const left = at.hero.height ? (y - at.hero.top) / at.hero.height : 0, morning = 1 - shiftOf("contact", y);
@@ -346,7 +351,21 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     tapped = true;
     wake();
   };
-  const signalled = () => { wake(); for (const m of models) m.sync(); if (still) draw(); };
+  const right = models.map(() => "");
+  const signalled = () => {
+    wake();
+    models.forEach((m, i) => {
+      m.sync();
+      // Once per answer: the same right answer does not cheer twice, another right one does.
+      const answer = m.solved() ? `${signals.slot}` : "";
+      if (answer && answer !== right[i] && Math.abs(m.shift) < 0.6) {
+        cheer.uniforms.uAge.value = 0;
+        m.group.localToWorld(cheer.mesh.position.copy(m.cheer));
+      }
+      right[i] = answer;
+    });
+    if (still) draw();
+  };
   const lost = (e: Event) => { e.preventDefault(); renderer.setAnimationLoop(null); onLost(); };
   const sizes = new ResizeObserver(refresh);
   sizes.observe(canvas);
