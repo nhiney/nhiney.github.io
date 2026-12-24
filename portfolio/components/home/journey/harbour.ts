@@ -64,7 +64,16 @@ export function createHarbour(papers: [string, string, string], font: string): W
   }
   const flatWater = water.toNonIndexed();
   flatWater.computeVertexNormals();
-  add(flatWater, new THREE.MeshStandardMaterial({ color: "#3a639c", roughness: 0.42, flatShading: true })).position.set(-2.86, -0.06, 0);
+  // Flat shading reads its normals off the surface, so moving the points is enough to make the light run over the waves.
+  const swell = { value: 0 }, sea = new THREE.MeshStandardMaterial({ color: "#3a639c", roughness: 0.42, flatShading: true });
+  sea.onBeforeCompile = (shader) => {
+    shader.uniforms.uSwell = swell;
+    shader.vertexShader = shader.vertexShader.replace("void main() {", "uniform float uSwell;\nvoid main() {").replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\ntransformed.y += sin(position.x * 4.0 + position.z * 1.7 + uSwell * 1.3) * 0.022 + sin(position.z * 5.0 - uSwell * 1.7) * 0.014;",
+    );
+  };
+  add(flatWater, sea).position.set(-2.86, -0.06, 0);
   // Quay edge, bollards and road markings.
   add(box(0.12, 0.08, 5.8, -1.46, 0.19, 0), night);
   for (let i = 0; i < 6; i++) add(new THREE.CylinderGeometry(0.05, 0.062, 0.13, 16).translate(-1.27, 0.23, -2.4 + i * 0.95), night);
@@ -125,12 +134,18 @@ export function createHarbour(papers: [string, string, string], font: string): W
     brace.rotation.z = 0.72;
   }
   for (const x of [-3.0, -2.1, -0.95, 0.35, 0.98]) add(box(0.1, 0.1, 1.24, x, 3.24, 0), beam, crane);
-  add(box(0.42, 0.18, 1.4, -1.6, 3.4, 0), night, crane);
-  for (const x of [-0.13, 0.13]) for (const z of [-0.16, 0.16]) add(new THREE.CylinderGeometry(0.008, 0.008, 1.0, 6).translate(-1.6 + x, 2.82, z), night, crane);
-  add(box(0.5, 0.06, 0.4, -1.6, 2.33, 0), night, crane);
+  // The trolley runs along the beams; its cables pay out to the container below.
+  const trolley = new THREE.Group(), cables = new THREE.Group(), grab = new THREE.Group();
+  add(box(0.42, 0.18, 1.4, 0, 3.4, 0), night, trolley);
+  for (const x of [-0.13, 0.13]) for (const z of [-0.16, 0.16]) add(new THREE.CylinderGeometry(0.008, 0.008, 1, 6).translate(x, -0.5, z), night, cables);
+  cables.position.y = 3.32;
+  add(box(0.5, 0.06, 0.4, 0, 0, 0), night, grab);
+  trolley.add(cables, grab);
+  crane.add(trolley);
   crane.position.set(-0.75, 0, -0.95);
   group.add(crane);
-  put(n + 4, -2.35, 2.05, -0.95, 0, "#a4604b");
+  const hooked = new THREE.Vector3(-2.35, 2.05, -0.95);
+  put(n + 4, hooked.x, hooked.y, hooked.z, 0, "#a4604b");
   yard.instanceMatrix.needsUpdate = true;
   group.add(yard);
 
@@ -218,6 +233,19 @@ export function createHarbour(papers: [string, string, string], font: string): W
       sheet.position.z += (goal[i].z - sheet.position.z) * k;
     });
     ship.position.y = Math.sin(time * 0.9) * 0.012;
+    swell.value = time;
+    // One round trip in 16 seconds: hoist, cross, lower to the quay, and back again.
+    const t = (time / 8) % 2, half = t % 1, go = THREE.MathUtils.smoothstep(half, 0.28, 0.72), across = t < 1 ? go : 1 - go;
+    const aloft = THREE.MathUtils.smoothstep(half, 0.06, 0.3) * (1 - THREE.MathUtils.smoothstep(half, 0.7, 0.94));
+    const deck = across < 0.5 ? 1.83 : 0.16 + H / 2;
+    hooked.set(-2.35 + across * 1.3, deck + (2.35 - deck) * aloft, -0.95);
+    trolley.position.x = hooked.x - crane.position.x;
+    grab.position.y = hooked.y + H / 2 + 0.05;
+    cables.scale.y = cables.position.y - grab.position.y;
+    yard.setMatrixAt(n + 4, m.compose(hooked, q.identity(), one));
+    yard.instanceMatrix.needsUpdate = true;
+    // Papers in order: the lorry goes through the gate.
+    truck.position.x += ((signals.shipment === "clear" ? 2.62 : 0.95) - truck.position.x) * (1 - Math.exp(-delta * 1.3));
     if (signals.shipment !== "clear") lamp.intensity = 2.1 + Math.sin(time * 2.4) * 0.5;
   };
   sheets[2].sheet.visible = false;

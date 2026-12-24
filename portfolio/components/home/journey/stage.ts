@@ -84,7 +84,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       return at;
     }), mobile ? 3 : 5, mobile ? 16 : 24);
     front.add(landing.mesh);
-    return { name, ...world, size, landing, shift: 1 };
+    return { name, ...world, size, landing, shift: 1, scale: world.group.scale.x };
   };
   const models = [
     model("harbour", createHarbour(papers, font)),
@@ -198,7 +198,10 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       busy = true;
       m.group.position.copy(base).multiplyScalar(-m.shift * tall);
       turn += ((pointer.x > 2 || still ? 0 : pointer.x * 0.05) - turn) * 0.05;
-      m.group.rotation.y = turn + m.shift * 0.3;
+      // It swings in from the side and close to the lens, then keeps turning slowly while its words are held.
+      const { top, height } = at[m.name], enter = Math.max(0, m.shift), held = clamp((now - top) / Math.max(1, height - vh), 0, 1);
+      m.group.rotation.y = turn + (still ? 0 : enter * enter * 1.15 + (stacked.matches ? 0 : (0.5 - held) * 0.3)) + Math.min(0, m.shift) * 0.3;
+      m.group.scale.setScalar(m.scale * (still ? 1 : 1 + ease(enter, 0, 1) * 0.45));
       // Counts from when the model has mostly come into view, and stays done once it is above.
       const arrive = still ? 1 : clamp((0.62 - m.shift) / 0.62, 0, 1);
       m.grown.forEach((o, i) => o.scale.setScalar(m.size[i] * growth(arrive, i, m.grown.length)));
