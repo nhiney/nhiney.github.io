@@ -6,6 +6,9 @@ export type ShipmentStage = "missing" | "review" | "open" | "clear";
 export const WEIGHTS = { net: 4160, grossRead: 4085, grossPaper: 4685 } as const;
 const NEXT: Record<ShipmentStage, ShipmentStage> = { missing: "review", review: "open", open: "clear", clear: "missing" };
 export const nextStage = (stage: ShipmentStage) => NEXT[stage];
+/** Where the AI's reading and the paper part ways: the one digit a person has to catch. */
+export const misread = (read: number = WEIGHTS.grossRead, paper: number = WEIGHTS.grossPaper) =>
+  [...String(read)].findIndex((digit, i) => digit !== String(paper)[i]);
 
 // StravaOps. A day counts from 30 minutes; four such days pass the week, otherwise the fund gets 100,000 VND.
 export const WEEK = { minutes: 30, days: 4, penalty: 100_000 } as const;

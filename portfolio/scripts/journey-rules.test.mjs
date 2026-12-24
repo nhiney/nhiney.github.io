@@ -1,7 +1,7 @@
 // Run: node --test scripts/journey-rules.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FIRST_VERSION, LAST_WEEK, SLOTS, SPOKEN_SLOT, WEEK, WEIGHTS, canBook, judgeWeek, nextStage, publish } from "../components/home/journey/rules.ts";
+import { FIRST_VERSION, LAST_WEEK, SLOTS, SPOKEN_SLOT, WEEK, WEIGHTS, canBook, judgeWeek, misread, nextStage, publish } from "../components/home/journey/rules.ts";
 
 const days = (n) => Array.from({ length: 7 }, (_, i) => i < n);
 
@@ -26,6 +26,8 @@ test("a shipment goes from missing to clear only through review and a person", (
   const path = ["missing"];
   while (path.at(-1) !== "clear") path.push(nextStage(path.at(-1)));
   assert.deepEqual(path, ["missing", "review", "open", "clear"]);
+  assert.equal(misread(), 1);
+  assert.equal(misread(4685, 4685), -1);
   assert.ok(WEIGHTS.net > WEIGHTS.grossRead && WEIGHTS.net < WEIGHTS.grossPaper);
 });
 

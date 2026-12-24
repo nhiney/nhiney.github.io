@@ -5,7 +5,7 @@ import type { ShipmentStage, SlotKind } from "./rules";
 
 export type SpecCase = ShipmentStage | "pass" | "fail" | "short" | "version" | "pick" | SlotKind;
 
-type Step = { status: string; body: string; action: string };
+type Step = { status: string; body: string; /** None while the digits themselves are the buttons. */ action?: string };
 export type JourneyCopy = {
   role: string; intro: string; cv: string; email: string;
   nav: { projects: string; experience: string; certificates: string; blog: string; contact: string; menu: string; switchTo: string; switchLabel: string };
@@ -13,7 +13,7 @@ export type JourneyCopy = {
   brief: { open: string; seeking: string; projects: string; also: string; copy: string; copied: string; close: string };
   wind: { lead: string; groups: [string, string, string]; close: string };
   tryIt: string; made: string; result: string; caseStudy: string; code: string; sample: string; screen: string;
-  shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step> };
+  shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step>; paper: string; read: string; digit: (d: string) => string; same: (d: string) => string };
   week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string; ruleLabel: string; need: (n: number) => string; version: (n: number) => string; easier: string; harder: string; lastWeek: (active: number, version: number) => string };
   slots: { group: string; kinds: Record<SlotKind, string>; start: string; startBody: string; answer: Record<SlotKind, { status: (t: string) => string; body: string }>; speak: string; speaking: string; phrase: string };
   /** The requirement behind what the visitor just did: given, when, then. */
@@ -36,9 +36,10 @@ const VI: JourneyCopy = {
     steps: {
       missing: { status: "Còn thiếu vận đơn", body: "Hệ thống nhắc ngay, trước khi ai đó nộp tờ khai.", action: "Thêm vận đơn" },
       review: { status: "Phiếu đóng gói cần xem xét", body: "Trọng lượng tịnh 4.160 kg lớn hơn cả bì 4.085 kg.", action: "Mở phiếu đóng gói" },
-      open: { status: "AI đọc nhầm một chữ số", body: "Trên giấy, cả bì là 4.685 kg. Hệ thống chờ bạn sửa, không tự đoán.", action: "Sửa thành 4.685 kg" },
+      open: { status: "AI đọc nhầm một chữ số", body: "Bấm vào chữ số sai. Hệ thống chờ bạn sửa, không tự đoán." },
       clear: { status: "Đủ chứng từ, số liệu khớp", body: "Giờ người phụ trách có thể chuyển hồ sơ sang bước tiếp theo.", action: "Thử lại từ đầu" },
     },
+    paper: "Bản giấy", read: "AI đọc", digit: (d) => `Chữ số ${d}`, same: (d) => `Số ${d} khớp với bản giấy rồi, bạn xem lại nhé.`,
   },
   week: {
     days: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"], dayNames: ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"],
@@ -109,9 +110,10 @@ const EN: JourneyCopy = {
     steps: {
       missing: { status: "The bill of lading is missing", body: "The system says so right away, before anyone files.", action: "Add the bill of lading" },
       review: { status: "The packing list needs review", body: "Net weight 4,160 kg is above gross weight 4,085 kg.", action: "Open the packing list" },
-      open: { status: "The AI misread one digit", body: "The paper says 4,685 kg gross. The system waits for you instead of guessing.", action: "Correct it to 4,685 kg" },
+      open: { status: "The AI misread one digit", body: "Press the wrong digit. The system waits for you instead of guessing." },
       clear: { status: "All papers in, numbers agree", body: "The person in charge can now move the file to the next step.", action: "Start again" },
     },
+    paper: "On paper", read: "AI read", digit: (d) => `Digit ${d}`, same: (d) => `The ${d} matches the paper, look again.`,
   },
   week: {
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], dayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],

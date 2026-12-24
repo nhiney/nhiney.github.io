@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { JourneyCopy, SpecCase } from "./journeyCopy";
-import { FIRST_VERSION, LAST_WEEK, SLOTS, SPOKEN_SLOT, WEEK, judgeWeek, nextStage, publish, type RuleVersion, type ShipmentStage } from "./rules";
+import { FIRST_VERSION, LAST_WEEK, SLOTS, SPOKEN_SLOT, WEEK, WEIGHTS, judgeWeek, misread, nextStage, publish, type RuleVersion, type ShipmentStage } from "./rules";
 import { signal } from "./signals";
 import s from "./journey.module.css";
 
@@ -15,6 +15,8 @@ const played = (label: string) => ({ "data-analytics-event": "product_rule_playe
 
 export function ShipmentRule({ c, onCase }: RuleProps) {
   const [stage, setStage] = useState<ShipmentStage>("missing");
+  const [tried, setTried] = useState<string | null>(null); // a digit that was right all along
+  const answer = useRef<HTMLDivElement>(null);
   const t = c.shipment, step = t.steps[stage];
   const review = stage === "review" || stage === "open";
   const states = [
@@ -25,8 +27,11 @@ export function ShipmentRule({ c, onCase }: RuleProps) {
   const advance = () => {
     const next = nextStage(stage);
     setStage(next);
+    setTried(null);
     onCase(next);
     signal({ shipment: next });
+    // The button or the digits just pressed go away: the keyboard continues from the answer.
+    if (next === "open" || next === "clear") answer.current?.focus({ preventScroll: true });
   };
   return (
     <div className={s.rule}>
@@ -36,8 +41,29 @@ export function ShipmentRule({ c, onCase }: RuleProps) {
           <li key={paper} data-warn={states[i].warn}><span>{paper}</span><span>{states[i].text}</span></li>
         ))}
       </ul>
-      <Answer status={step.status} body={step.body} />
-      <button type="button" onClick={advance} className={s.primary} {...played("Smart-Logi")}>{step.action}</button>
+      <div ref={answer} tabIndex={-1} className={s.answer}><Answer status={step.status} body={tried ? t.same(tried) : step.body} /></div>
+      {stage === "open" ? (
+        <div className={s.compare}>
+          <span>{t.paper}</span><strong>{[...String(WEIGHTS.grossPaper)].map((d, i) => <span key={i}>{d}</span>)}</strong><span>kg</span>
+          <span id="ai-read">{t.read}</span>
+          <div role="group" aria-labelledby="ai-read">
+            {[...String(WEIGHTS.grossRead)].map((d, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={t.digit(d)}
+                onClick={() => (i === misread() ? advance() : setTried(d))}
+                {...played("Smart-Logi")}
+              >
+                {d}
+              </button>
+            ))}
+          </div>
+          <span>kg</span>
+        </div>
+      ) : (
+        <button type="button" onClick={advance} className={s.primary} {...played("Smart-Logi")}>{step.action}</button>
+      )}
     </div>
   );
 }
