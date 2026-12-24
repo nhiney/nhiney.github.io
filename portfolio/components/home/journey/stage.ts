@@ -144,6 +144,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     tall = 2 * Math.tan(THREE.MathUtils.degToRad(13)) * table.position.length() * 1.15;
     const facing = Math.atan2(table.position.x, table.position.z);
     for (const m of models) for (const o of (m.group.userData.faceCamera ?? []) as THREE.Object3D[]) o.rotation.y = facing;
+    wind.uniforms.uWords.value = narrow ? 0.75 : 0.3;
     sky.uniforms.uAspect.value = wind.uniforms.uAspect.value = w / h;
     for (const m of models) m.landing.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(13))) / (h * ratio);
     dandelion.uniforms.uPixel.value = wind.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(15))) / (h * ratio);

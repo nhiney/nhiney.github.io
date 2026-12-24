@@ -15,6 +15,8 @@ export function createWind(count: number, hairs: number) {
   geometry.instanceCount = count;
   const uniforms = {
     uTravel: { value: 0 }, uAmount: { value: 0 }, uTime: { value: 0 }, uPixel: { value: 0.001 }, uAspect: { value: 1 }, uDawn: { value: 0 }, uLinear: { value: 0 },
+    /** Seeds left of this point (-1 to 1 across the screen) fly behind words, so they dim. */
+    uWords: { value: 0.3 },
   };
   const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
     uniforms,
@@ -24,7 +26,7 @@ export function createWind(count: number, hairs: number) {
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
       attribute vec3 aDir; attribute vec4 aInfo, aAt, aRand;
-      uniform float uTravel, uAmount, uTime, uPixel, uAspect;
+      uniform float uTravel, uAmount, uTime, uPixel, uAspect, uWords;
       varying float vAlpha, vKind, vT, vNear;
       void main() {
         // A tube of air in front of the lens: x runs with the scroll, depth sets the speed.
@@ -50,6 +52,7 @@ export function createWind(count: number, hairs: number) {
         gl_Position = projectionMatrix * vec4(p, 1.0);
         float shown = step(aRand.y, uAmount * 1.05) * smoothstep(0.0, 0.35, uAmount);
         vAlpha = (w / drawn) * shown * smoothstep(1.0, 0.86, abs(x)) * smoothstep(9.2, 6.0, depth);
+        vAlpha *= mix(0.26, 1.0, smoothstep(uWords - 0.25, uWords + 0.25, gl_Position.x / gl_Position.w));
         vKind = aInfo.w; vT = aInfo.z; vNear = 1.0 - aAt.z;
       }
     `,
