@@ -121,8 +121,8 @@
 .version span { font-weight: 600; font-size: 1rem; line-height: 1.35; }
 .version small { display: block; font-weight: 400; font-size: 0.9375rem; color: var(--dusk); }
 .version button { width: 2.75rem; height: 2.75rem; border: 1.5px solid var(--night); border-radius: 6px; font-weight: 600; font-size: 1.25rem; line-height: 1; }
-.version button:hover:enabled { background: var(--night); color: var(--pappus); }
-.version button:disabled { opacity: 0.4; cursor: default; }
+.version button:not([aria-disabled="true"]):hover { background: var(--night); color: var(--pappus); }
+.version button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 .lastWeek { margin-top: 0.4rem; }
 
 .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.7rem; }

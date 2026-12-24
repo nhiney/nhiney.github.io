@@ -278,7 +278,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   const pace = (delta: number) => {
     if (delta > 0.2) return; // came back from another tab
     counted++;
-    if (delta > 0.03) slow++;
+    if (delta > 0.037) slow++; // a phone saving power is held at 30 a second: that is not a struggle
     if (counted < 90) return;
     if (slow > 45 && quality > 0.5) {
       if (composer) { dropComposer(); } else quality *= 0.75;

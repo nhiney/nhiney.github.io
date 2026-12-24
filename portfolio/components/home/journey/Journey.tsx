@@ -40,6 +40,10 @@ export function Journey() {
     const load = async () => {
       if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return setFlat(true);
       const { createStage } = await import("./stage");
+      if (gone || !root.current) return;
+      // The labels are painted once, so their letters must be here first: Vietnamese ones load on demand.
+      const family = getComputedStyle(root.current).getPropertyValue("--j-text");
+      await document.fonts.load(`600 72px ${family}`, [...c.shipment.papers, ...c.week.days].join("")).catch(() => {});
       await document.fonts.ready;
       if (gone || !canvas.current || !root.current) return;
       const stage = createStage(canvas.current, {
@@ -190,7 +194,7 @@ function Bar({ c, lang }: { c: JourneyCopy; lang: "en" | "vi" }) {
       <nav className={s.links}>{links}</nav>
       <button type="button" className={s.lang} aria-label={c.nav.switchLabel} onClick={() => setLanguage(lang === "vi" ? "en" : "vi")}>{c.nav.switchTo}</button>
       <Link href="/resume/" className={s.barCv} {...click("hero_cta_clicked", "cv_bar")}>CV</Link>
-      <details ref={menu} className={s.menu} onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
+      <details ref={menu} className={s.menu} onKeyDown={(e) => { if (e.key === "Escape" && menu.current?.open) { close(); menu.current.querySelector("summary")?.focus(); } }}>
         <summary>{c.nav.menu}</summary>
         <nav>{links}</nav>
       </details>

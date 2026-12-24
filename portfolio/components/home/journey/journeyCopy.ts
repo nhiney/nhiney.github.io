@@ -44,7 +44,7 @@ const VI: JourneyCopy = {
     paper: "Bản giấy", read: "AI đọc", digit: (d) => `Chữ số ${d}`, same: (d) => `Số ${d} khớp với bản giấy rồi, bạn xem lại nhé.`,
   },
   week: {
-    days: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"], dayNames: ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"],
+    days: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"], dayNames: ["T2, thứ Hai", "T3, thứ Ba", "T4, thứ Tư", "T5, thứ Năm", "T6, thứ Sáu", "T7, thứ Bảy", "CN, Chủ nhật"],
     minutes: "Mỗi buổi vận động", unit: "phút", counted: "được tính", short: "chưa đủ phút", off: "nghỉ",
     pass: "Đạt tuần", passBody: (n) => `${n} ngày đủ 30 phút. Tuần này không phải góp quỹ.`,
     fail: (n) => `Còn thiếu ${n} ngày`, failBody: "Nếu tuần kết thúc lúc này, 100.000đ sẽ vào quỹ chung.",
@@ -125,7 +125,7 @@ const EN: JourneyCopy = {
   week: {
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], dayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
     minutes: "Each session lasts", unit: "min", counted: "counted", short: "too short", off: "rest",
-    pass: "The week passes", passBody: (n) => `${n} days with 30 minutes or more. Nothing goes to the fund.`,
+    pass: "The week passes", passBody: (n) => `${n} ${n === 1 ? "day" : "days"} with 30 minutes or more. Nothing goes to the fund.`,
     fail: (n) => (n === 1 ? "One more day needed" : `${n} more days needed`), failBody: "If the week ended now, 100,000 VND would go to the club fund.",
     tooShort: "A session under 30 minutes does not count as a day. 100,000 VND would go to the club fund.",
     ruleLabel: "Change the club’s rule", need: (n) => `${n} ${n === 1 ? "day" : "days"} needed a week`, version: (n) => `Rule version ${n}`, easier: "One day fewer, publish a new version", harder: "One day more, publish a new version",

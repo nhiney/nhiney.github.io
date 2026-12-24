@@ -108,7 +108,7 @@ export function WeekRule({ c, onCase }: RuleProps) {
       <div role="group" aria-label={t.ruleLabel} className={s.version}>
         <span>{t.need(rule.need)}<small>{t.version(rule.version)}</small></span>
         {[-1, 1].map((step) => (
-          <button key={step} type="button" aria-label={step < 0 ? t.easier : t.harder} disabled={publish(rule, rule.need + step) === rule} onClick={() => apply(days, minutes, publish(rule, rule.need + step))} {...played("StravaOps version")}>
+          <button key={step} type="button" aria-label={step < 0 ? t.easier : t.harder} aria-disabled={publish(rule, rule.need + step) === rule} onClick={() => { const next = publish(rule, rule.need + step); if (next !== rule) apply(days, minutes, next); }} {...played("StravaOps version")}>
             {step < 0 ? "−" : "+"}
           </button>
         ))}
