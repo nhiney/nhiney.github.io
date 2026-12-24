@@ -134,9 +134,10 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       at[el.dataset.station as Station] = { top: top + window.scrollY, height: bottom - top };
     }
     field.aspect = table.aspect = w / h;
-    table.position.set(6.8, 7.4, 13.2).multiplyScalar(narrow ? 2.15 : clamp(2.1 / table.aspect, 1.12, 1.5));
+    const above = stacked.matches; // the model has the space over the rule, not beside it
+    table.position.set(6.8, 7.4, 13.2).multiplyScalar(above ? (narrow ? 2.15 : 1.9) : clamp(2.1 / table.aspect, 1.12, 1.5));
     table.lookAt(0.1, 0.75, 0);
-    if (narrow) table.setViewOffset(w, h, 0, h * 0.285, w, h);
+    if (above) table.setViewOffset(w, h, 0, h * 0.285, w, h);
     else table.setViewOffset(w, h, -w * 0.185, h * 0.025, w, h);
     for (const c of [field, table]) c.updateProjectionMatrix();
     table.updateMatrixWorld();
