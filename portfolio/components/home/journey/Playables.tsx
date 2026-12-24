@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { JourneyCopy, SpecCase } from "./journeyCopy";
-import { SLOTS, SPOKEN_SLOT, WEEK, judgeWeek, nextStage, type ShipmentStage } from "./rules";
+import { FIRST_VERSION, LAST_WEEK, SLOTS, SPOKEN_SLOT, WEEK, judgeWeek, nextStage, publish, type RuleVersion, type ShipmentStage } from "./rules";
 import { signal } from "./signals";
 import s from "./journey.module.css";
 
@@ -45,12 +45,14 @@ export function ShipmentRule({ c, onCase }: RuleProps) {
 export function WeekRule({ c, onCase }: RuleProps) {
   const [days, setDays] = useState([true, true, true, false, false, false, false]);
   const [minutes, setMinutes] = useState(35);
-  const t = c.week, result = judgeWeek(days, minutes);
-  const apply = (nextDays: boolean[], nextMinutes: number) => {
+  const [rule, setRule] = useState<RuleVersion>(FIRST_VERSION);
+  const t = c.week, result = judgeWeek(days, minutes, rule.need);
+  const apply = (nextDays: boolean[], nextMinutes: number, nextRule = rule) => {
     setDays(nextDays);
     setMinutes(nextMinutes);
-    const { counted, pass } = judgeWeek(nextDays, nextMinutes);
-    onCase(pass ? "pass" : nextMinutes < WEEK.minutes && nextDays.some(Boolean) ? "short" : "fail");
+    setRule(nextRule);
+    const { counted, pass } = judgeWeek(nextDays, nextMinutes, nextRule.need);
+    onCase(nextRule !== rule ? "version" : pass ? "pass" : nextMinutes < WEEK.minutes && nextDays.some(Boolean) ? "short" : "fail");
     signal({ counted, pass });
   };
   const short = minutes < WEEK.minutes;
@@ -77,8 +79,17 @@ export function WeekRule({ c, onCase }: RuleProps) {
         <output>{minutes} {t.unit}</output>
         <input type="range" min={5} max={60} step={5} value={minutes} aria-valuetext={`${minutes} ${t.unit}`} onChange={(e) => apply(days, Number(e.target.value))} />
       </label>
+      <div role="group" aria-label={t.ruleLabel} className={s.version}>
+        <span>{t.need(rule.need)}<small>{t.version(rule.version)}</small></span>
+        {[-1, 1].map((step) => (
+          <button key={step} type="button" aria-label={step < 0 ? t.easier : t.harder} disabled={publish(rule, rule.need + step) === rule} onClick={() => apply(days, minutes, publish(rule, rule.need + step))} {...played("StravaOps version")}>
+            {step < 0 ? "−" : "+"}
+          </button>
+        ))}
+      </div>
       <Answer
         status={result.pass ? t.pass : t.fail(result.missing)}
+        note={rule.version > 1 ? t.lastWeek(LAST_WEEK.active, LAST_WEEK.judgedBy.version) : undefined}
         body={result.pass ? t.passBody(result.active) : short && days.some(Boolean) ? t.tooShort : t.failBody}
       />
     </div>
@@ -140,13 +151,14 @@ export function SlotRule({ c, onCase }: RuleProps) {
   );
 }
 
-function Answer({ status, body, quote }: { status: string; body: string; quote?: string }) {
+function Answer({ status, body, note, quote }: { status: string; body: string; note?: string; quote?: string }) {
   return (
     <div className={s.result}>
       {quote !== undefined && <p className={s.quote} aria-hidden="true">{quote || "\u00a0"}</p>}
       <div aria-live="polite">
         <p><strong>{status}</strong></p>
         {body && <p>{body}</p>}
+        {note && <p className={s.lastWeek}>{note}</p>}
       </div>
     </div>
   );

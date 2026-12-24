@@ -3,7 +3,7 @@ import type { ShipmentStage, SlotKind } from "./rules";
 // Words for the journey homepage. Project facts stay in homeProjects.ts; every number here
 // is a rule from rules.ts or a fact stated in data/cv-en.ts and lib/i18n/dictionaries.ts.
 
-export type SpecCase = ShipmentStage | "pass" | "fail" | "short" | "pick" | SlotKind;
+export type SpecCase = ShipmentStage | "pass" | "fail" | "short" | "version" | "pick" | SlotKind;
 
 type Step = { status: string; body: string; action: string };
 export type JourneyCopy = {
@@ -14,7 +14,7 @@ export type JourneyCopy = {
   wind: { lead: string; groups: [string, string, string]; close: string };
   tryIt: string; made: string; result: string; caseStudy: string; code: string; sample: string; screen: string;
   shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step> };
-  week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string };
+  week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string; ruleLabel: string; need: (n: number) => string; version: (n: number) => string; easier: string; harder: string; lastWeek: (active: number, version: number) => string };
   slots: { group: string; kinds: Record<SlotKind, string>; start: string; startBody: string; answer: Record<SlotKind, { status: (t: string) => string; body: string }>; speak: string; speaking: string; phrase: string };
   /** The requirement behind what the visitor just did: given, when, then. */
   spec: { title: string; words: [string, string, string]; cases: Record<SpecCase, [string, string, string]> };
@@ -46,6 +46,8 @@ const VI: JourneyCopy = {
     pass: "Đạt tuần", passBody: (n) => `${n} ngày đủ 30 phút. Tuần này không phải góp quỹ.`,
     fail: (n) => `Còn thiếu ${n} ngày`, failBody: "Nếu tuần kết thúc lúc này, 100.000đ sẽ vào quỹ chung.",
     tooShort: "Buổi dưới 30 phút chưa được tính là một ngày. 100.000đ sẽ vào quỹ chung.",
+    ruleLabel: "Đổi quy tắc của câu lạc bộ", need: (n) => `Cần ${n} ngày mỗi tuần`, version: (n) => `Quy tắc bản ${n}`, easier: "Bớt một ngày, đăng bản mới", harder: "Thêm một ngày, đăng bản mới",
+    lastWeek: (n, v) => `Tuần trước có ${n} ngày vẫn là chưa đạt, vì đã xét theo bản ${v}.`,
   },
   slots: {
     group: "Chọn giờ khám", kinds: { free: "còn trống", taken: "đã có người đặt", own: "trùng lịch của bạn" },
@@ -64,9 +66,10 @@ const VI: JourneyCopy = {
       review: ["phiếu đóng gói đã được AI đọc", "trọng lượng tịnh lớn hơn cả bì", "chuyển phiếu sang “Cần xem xét” và chỉ rõ hai con số"],
       open: ["một con số AI đọc sai", "người dùng sửa theo bản giấy", "giữ lại số AI đã đọc và kiểm tra lại từ đầu"],
       clear: ["đủ ba chứng từ", "các con số đã khớp nhau", "bỏ cảnh báo; hệ thống vẫn không tự nộp tờ khai"],
-      pass: ["một tuần có bảy ngày", "có từ 4 ngày, mỗi ngày đủ 30 phút", "tuần đạt và không phát sinh tiền phạt"],
-      fail: ["một tuần có bảy ngày", "chưa đủ 4 ngày khi tuần kết thúc", "ghi 100.000đ vào quỹ chung"],
+      pass: ["một tuần có bảy ngày", "đủ số ngày cần, mỗi ngày từ 30 phút", "tuần đạt và không phát sinh tiền phạt"],
+      fail: ["một tuần có bảy ngày", "chưa đủ số ngày cần khi tuần kết thúc", "ghi 100.000đ vào quỹ chung"],
       short: ["một buổi vận động đã đồng bộ", "buổi đó dưới 30 phút", "không tính là một ngày vận động"],
+      version: ["một tuần đã kết thúc và đã có kết quả", "admin đăng bản quy tắc mới", "tuần cũ giữ bản đã xét nó, tuần này dùng bản mới"],
       pick: ["danh sách giờ khám của bác sĩ", "bệnh nhân mở lịch", "phân biệt rõ giờ trống, giờ đã đặt và giờ trùng lịch"],
       free: ["một giờ khám còn trống", "bệnh nhân chọn giờ đó", "giữ giờ và chuyển sang bước xác nhận"],
       taken: ["một giờ khám đã có người đặt", "bệnh nhân khác chọn giờ đó", "khóa ô và mời chọn giờ khác"],
@@ -116,6 +119,8 @@ const EN: JourneyCopy = {
     pass: "The week passes", passBody: (n) => `${n} days with 30 minutes or more. Nothing goes to the fund.`,
     fail: (n) => (n === 1 ? "One more day needed" : `${n} more days needed`), failBody: "If the week ended now, 100,000 VND would go to the club fund.",
     tooShort: "A session under 30 minutes does not count as a day. 100,000 VND would go to the club fund.",
+    ruleLabel: "Change the club’s rule", need: (n) => `${n} ${n === 1 ? "day" : "days"} needed a week`, version: (n) => `Rule version ${n}`, easier: "One day fewer, publish a new version", harder: "One day more, publish a new version",
+    lastWeek: (n, v) => `Last week had ${n} days and still fails, because version ${v} judged it.`,
   },
   slots: {
     group: "Pick a time", kinds: { free: "free", taken: "already booked", own: "clashes with your own visit" },
@@ -134,9 +139,10 @@ const EN: JourneyCopy = {
       review: ["a packing list read by the AI", "net weight is above gross weight", "move it to “Needs review” and point at both numbers"],
       open: ["a number the AI misread", "someone corrects it from the paper", "keep what the AI read and run the check again"],
       clear: ["all three papers are in", "the numbers agree", "drop the warning; the system still never files by itself"],
-      pass: ["a week of seven days", "4 or more days have 30 minutes each", "the week passes and no penalty is created"],
-      fail: ["a week of seven days", "it ends with fewer than 4 such days", "add 100,000 VND to the club fund"],
+      pass: ["a week of seven days", "enough days have 30 minutes each", "the week passes and no penalty is created"],
+      fail: ["a week of seven days", "it ends with too few active days", "add 100,000 VND to the club fund"],
       short: ["a synced activity", "it lasts under 30 minutes", "do not count it as an active day"],
+      version: ["a week that has ended with a result", "an admin publishes a new rule version", "that week keeps its version, this week uses the new one"],
       pick: ["a doctor’s list of times", "a patient opens it", "tell apart free, booked and clashing times"],
       free: ["a free appointment time", "a patient picks it", "hold it and move on to confirmation"],
       taken: ["a time someone has booked", "another patient picks it", "keep it locked and offer other times"],

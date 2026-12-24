@@ -9,12 +9,21 @@ export const nextStage = (stage: ShipmentStage) => NEXT[stage];
 
 // StravaOps. A day counts from 30 minutes; four such days pass the week, otherwise the fund gets 100,000 VND.
 export const WEEK = { minutes: 30, days: 4, penalty: 100_000 } as const;
-export function judgeWeek(days: readonly boolean[], minutes: number) {
+/** `need` is the number of days the club's current rule version asks for. */
+export function judgeWeek(days: readonly boolean[], minutes: number, need: number = WEEK.days) {
   const counted = days.map((on) => on && minutes >= WEEK.minutes);
   const active = counted.filter(Boolean).length;
-  const pass = active >= WEEK.days;
-  return { counted, active, pass, missing: Math.max(0, WEEK.days - active), penalty: pass ? 0 : WEEK.penalty };
+  const pass = active >= need;
+  return { counted, active, pass, missing: Math.max(0, need - active), penalty: pass ? 0 : WEEK.penalty };
 }
+
+// Every published change is a new version. A finished week keeps the version it was judged by.
+export type RuleVersion = { version: number; need: number };
+export const FIRST_VERSION: RuleVersion = { version: 1, need: WEEK.days };
+export const publish = (rule: RuleVersion, need: number): RuleVersion =>
+  need < 1 || need > 7 || need === rule.need ? rule : { version: rule.version + 1, need };
+/** Sample: last week ended with three active days, under the first version. */
+export const LAST_WEEK = { active: 3, judgedBy: FIRST_VERSION } as const;
 
 // ICare. The morning shown on the real booking screen (public/projects/icare-time-*.webp).
 export type SlotKind = "free" | "taken" | "own";

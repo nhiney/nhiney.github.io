@@ -110,6 +110,13 @@
 .minutes { display: grid; grid-template-columns: 1fr auto; margin-top: 1rem; font-size: 1rem; }
 .minutes output { font-weight: 600; }
 .minutes input { grid-column: 1 / -1; width: 100%; height: 2.5rem; accent-color: var(--night); }
+.version { display: grid; grid-template-columns: 1fr auto auto; gap: 0.5rem; align-items: center; padding-top: 0.6rem; border-top: 1px solid #c9d7ea; }
+.version span { font-weight: 600; font-size: 1rem; line-height: 1.35; }
+.version small { display: block; font-weight: 400; font-size: 0.9375rem; color: var(--dusk); }
+.version button { width: 2.75rem; height: 2.75rem; border: 1.5px solid var(--night); border-radius: 6px; font-weight: 600; font-size: 1.25rem; line-height: 1; }
+.version button:hover:enabled { background: var(--night); color: var(--pappus); }
+.version button:disabled { opacity: 0.4; cursor: default; }
+.lastWeek { margin-top: 0.4rem; }
 
 .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.7rem; }
 .slots button { min-height: 2.9rem; border: 1.5px solid var(--mist); border-radius: 6px; font-weight: 600; font-size: 1rem; }
@@ -207,6 +214,8 @@ article:nth-of-type(2) .shots { order: 2; }
   .proof[data-kind="phone"] .shots img { scroll-snap-align: center; }
   .experience li { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
   .week { gap: 0.2rem; }
+  .week button { font-size: 0.875rem; letter-spacing: -0.02em; }
+  .week button[aria-pressed="true"] { border-width: 2px; }
   .speak { font-size: 0.9375rem; padding: 0 0.5rem; }
   .contact { padding: 6rem var(--edge) 46svh; }
   .stillPicture { top: 8svh; right: 0; width: 100%; }
