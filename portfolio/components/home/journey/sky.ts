@@ -8,7 +8,6 @@ export function createSky() {
     uTime: { value: 0 },
     uHills: { value: 1 },
     uLift: { value: 0 }, // raises the horizon on phones, where the copy sits lower
-    uLinear: { value: 0 }, // 1 when a later pass converts to display colours
     uSun: { value: new THREE.Vector2(0.74, 0.3) },
   };
   const material = new THREE.ShaderMaterial({
@@ -21,7 +20,7 @@ export function createSky() {
     `,
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
-      uniform float uDawn, uAspect, uTime, uHills, uLift, uLinear;
+      uniform float uDawn, uAspect, uTime, uHills, uLift;
       uniform vec2 uSun;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p) {
@@ -57,7 +56,7 @@ export function createSky() {
           c = mix(c, hill, inside);
         }
         c += (hash(gl_FragCoord.xy) - 0.5) / 160.0; // hides banding
-        gl_FragColor = vec4(mix(c, pow(max(c, 0.0), vec3(2.2)), uLinear), 1.0);
+        gl_FragColor = vec4(c, 1.0);
       }
     `,
   });

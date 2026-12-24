@@ -1,8 +1,6 @@
 import * as THREE from "three";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import { createClinic } from "./clinic";
 import type { World } from "./craft";
 import { createDandelion } from "./dandelion";
@@ -42,7 +40,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   const mobile = window.innerWidth < 768;
   const font = getComputedStyle(root).getPropertyValue("--j-text") || "sans-serif";
 
-  // Back to front: sky, the scene itself, loose seeds. Apart, so contact shading only sees the scene.
+  // Back to front: sky, the scene itself, loose seeds. Apart, so contact shading only touches the scene.
   const back = new THREE.Scene(), scene = new THREE.Scene(), front = new THREE.Scene();
   const field = new THREE.PerspectiveCamera(30, 1, 0.1, 60), table = new THREE.PerspectiveCamera(26, 1, 1, 60);
   const sky = createSky(), wind = createWind(mobile ? 70 : 190, mobile ? 16 : 24);
@@ -92,27 +90,38 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     model("clinic", createClinic(font)),
   ];
 
-  let composer: EffectComposer | null = null;
+  // Contact shading, laid over the finished picture as a multiply: the scene itself goes straight to the screen.
+  let contact: { resize: (w: number, h: number) => void; prepare: () => void; draw: () => void; dispose: () => void } | null = null;
   if (!mobile) {
-    composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     const ao = new GTAOPass(scene, table, 1, 1);
+    ao.output = GTAOPass.OUTPUT.Off;
     ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.2, thickness: 1.2, scale: 1.25, samples: 16 });
-    ao.blendIntensity = 0.95;
     // Shadow-only props must not darken the air around them.
     const props = models.flatMap((m) => (m.group.userData.shadowOnly ?? []) as THREE.Object3D[]);
-    const shadeCorners = ao.render.bind(ao);
-    ao.render = (...args) => {
-      for (const o of props) o.visible = false;
-      shadeCorners(...args);
-      for (const o of props) o.visible = true;
+    const over = new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms: { map: { value: ao.pdRenderTarget.texture } },
+      depthTest: false,
+      depthWrite: false,
+      transparent: true,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.ZeroFactor,
+      blendDst: THREE.SrcColorFactor,
+      vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      // The screen already holds display colours, so the shade is turned into one before it multiplies them.
+      fragmentShader: "varying vec2 vUv; uniform sampler2D map; void main() { gl_FragColor = vec4(vec3(pow(mix(1.0, texture2D(map, vUv).r, 0.95), 1.0 / 2.2)), 1.0); }",
+    }));
+    contact = {
+      // Soft by nature: a quarter of the pixels looks the same.
+      resize: (w, h) => ao.setSize(Math.ceil((w * ratio) / 2), Math.ceil((h * ratio) / 2)),
+      prepare: () => {
+        for (const o of props) o.visible = false;
+        ao.render(renderer, ao.pdRenderTarget, ao.pdRenderTarget, 0, false);
+        for (const o of props) o.visible = true;
+        renderer.setRenderTarget(null);
+      },
+      draw: () => over.render(renderer),
+      dispose: () => { ao.dispose(); over.material.dispose(); over.dispose(); },
     };
-    const over = new RenderPass(scene, table), last = new RenderPass(front, table);
-    over.clear = last.clear = false;
-    composer.addPass(new RenderPass(back, table));
-    composer.addPass(over);
-    composer.addPass(ao);
-    composer.addPass(last);
-    composer.addPass(new OutputPass());
   }
 
   // --- layout: section positions and camera framing, read only when something resizes
@@ -149,8 +158,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     sky.uniforms.uAspect.value = wind.uniforms.uAspect.value = w / h;
     for (const m of models) m.landing.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(13))) / (h * ratio);
     dandelion.uniforms.uPixel.value = wind.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(15))) / (h * ratio);
-    composer?.setPixelRatio(ratio);
-    composer?.setSize(w, h);
+    contact?.resize(w, h);
   };
 
   /** 1 while a section waits below the screen, 0 while it is here, -1 once it has gone above. */
@@ -169,15 +177,18 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   const pointer = { x: 9, y: 9 }, seen = new THREE.Vector3(99, 99, 0), ray = new THREE.Vector3();
   const timer = new THREE.Timer();
   let y = window.scrollY, blow = 0, turn = 0, busy = false;
-  const frame = () => {
+  /** Draws the page as it is, or as it would be scrolled to `to`. */
+  const frame = (to?: number) => {
     timer.update();
     const time = still ? 4 : timer.getElapsed(), delta = still ? 10 : Math.min(timer.getDelta(), 0.1);
-    y += (window.scrollY - y) * (1 - Math.exp(-delta * 14));
+    // Models sit beside words, so they keep to the scroll exactly; the camera and the light may glide after it.
+    const now = to ?? window.scrollY;
+    y = to ?? y + (now - y) * (1 - Math.exp(-delta * 14));
     const dawn = dawnAt(y);
 
     busy = false;
     for (const m of models) {
-      m.shift = shiftOf(m.name, y);
+      m.shift = shiftOf(m.name, now);
       m.group.visible = Math.abs(m.shift) < 0.999;
       if (!m.group.visible) { m.landing.mesh.visible = false; continue; }
       busy = true;
@@ -235,9 +246,6 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     sky.uniforms.uDawn.value = wind.uniforms.uDawn.value = dawn;
     sky.uniforms.uTime.value = wind.uniforms.uTime.value = time;
     sky.uniforms.uSun.value.set(busy ? 0.8 : 0.74, busy ? 0.34 : 0.3);
-    const linear = busy && composer ? 1 : 0;
-    sky.uniforms.uLinear.value = wind.uniforms.uLinear.value = linear;
-    for (const m of models) m.landing.uniforms.uLinear.value = linear;
 
     // Loose seeds carry the eye between scenes and settle once a scene has arrived.
     const flight = ease(left, 0.3, 1) * ease(models[0].shift, 0.05, 0.8);
@@ -247,46 +255,40 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     wind.uniforms.uTravel.value = y / vh * 0.4 + (morning > 0.5 ? blow : 0);
     wind.mesh.visible = wind.uniforms.uAmount.value > 0.01;
 
+    const camera = busy ? table : field;
+    if (busy) contact?.prepare();
     // Only the models cast, but the map must exist from the first frame: without it every lit material fails to draw.
     renderer.shadowMap.needsUpdate = busy || !key.shadow.map;
-    if (busy && composer) composer.render();
-    else {
-      const camera = busy ? table : field;
-      renderer.clear();
-      renderer.render(back, camera);
-      if (busy || open) renderer.render(scene, camera);
-      if (wind.mesh.visible || busy) renderer.render(front, camera);
-    }
-    if (!still && !resting) pace(timer.getDelta());
+    renderer.clear();
+    renderer.render(back, camera);
+    if (busy || open) renderer.render(scene, camera);
+    if (busy) contact?.draw();
+    if (wind.mesh.visible || busy) renderer.render(front, camera);
+    if (!still && to === undefined) pace(timer.getDelta());
   };
 
-  // Someone reading needs no 60 frames a second: half of them once they rest, fewer when only clouds move.
-  let touched = performance.now(), ticks = 0, resting = false;
+  // When only clouds move, ten frames a second look the same as sixty.
+  let touched = performance.now(), ticks = 0;
   const wake = () => { touched = performance.now(); };
   const tick = () => {
-    resting = performance.now() - touched > 6000;
-    if (resting && ++ticks % (busy || flower.visible ? 2 : 6)) return;
+    if (!busy && !flower.visible && performance.now() - touched > 1500 && ++ticks % 6) return;
     frame();
   };
 
-  const dropComposer = () => {
-    composer?.passes.forEach((pass) => pass.dispose());
-    composer?.dispose();
-    composer = null;
-  };
-
-  // A device that cannot keep up gets fewer pixels, then no contact shading.
-  let slow = 0, counted = 0;
+  // Below about 50 frames a second, spend less: fewer pixels, then no contact shading, then fewer still.
+  let spent = 0, counted = 0, before = 0;
   const pace = (delta: number) => {
-    if (delta > 0.2) return; // came back from another tab
-    counted++;
-    if (delta > 0.037) slow++; // a phone saving power is held at 30 a second: that is not a struggle
-    if (counted < 90) return;
-    if (slow > 45 && quality > 0.5) {
-      if (composer) { dropComposer(); } else quality *= 0.75;
-      layout();
-    }
-    counted = slow = 0;
+    if (delta > 0.1) return; // came back from another tab, or one hiccup
+    spent += delta;
+    if (++counted < 60) return;
+    const each = spent / counted;
+    spent = counted = 0;
+    if (each < 0.02 || quality < 0.5) return;
+    // A phone saving power is held at 30 a second whatever we draw: if the last step bought nothing, stop there.
+    if (before && each > before * 0.93) return;
+    before = each;
+    if (contact && quality < 1) { contact.dispose(); contact = null; } else quality *= 0.8;
+    layout();
   };
 
   let queued = 0;
@@ -311,15 +313,28 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   canvas.addEventListener("webglcontextlost", lost);
   layout();
   signalled();
-  // Compile and upload every model now, so no scene stutters when it first scrolls in.
-  for (const m of models) m.group.visible = true;
-  renderer.compile(scene, table);
   frame();
   watch();
 
+  // Get every model ready while the visitor is still on the first screen: shaders in the background,
+  // then one unseen drawing each. Otherwise each scene freezes the page as it scrolls in.
+  let gone = false;
+  const pause = () => new Promise((next) => setTimeout(next, 60));
+  const warm = async () => {
+    await Promise.all([scene, front].map((part) => renderer.compileAsync(part, table)));
+    for (const m of models) {
+      await pause();
+      if (gone) return;
+      frame(at[m.name].top);
+      frame(window.scrollY); // same task, so the other drawing never reaches the screen
+    }
+  };
+  void warm();
+
   return {
-    info: () => ({ ...renderer.info.render, quality, ao: !!composer }),
+    info: () => ({ ...renderer.info.render, quality, ao: !!contact }),
     dispose() {
+      gone = true;
       renderer.setAnimationLoop(null);
       cancelAnimationFrame(queued);
       sizes.disconnect();
@@ -339,7 +354,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
           material.dispose();
         }
       });
-      dropComposer();
+      contact?.dispose();
       key.dispose();
       renderer.dispose();
       // three keeps one shared texture that holds on to every renderer, so let the context go by hand.
