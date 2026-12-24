@@ -1,7 +1,7 @@
 1:"$Sreact.fragment"
-2:I[19635,["/_next/static/chunks/128s1wfjdwpxy.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0d1.07f1t~sf0.js","/_next/static/chunks/0e2rrexaayxq7.js","/_next/static/chunks/17q37u4iag1dw.js","/_next/static/chunks/07acegl8x7lrl.js"],"HomeClient"]
+2:I[19635,["/_next/static/chunks/128s1wfjdwpxy.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0d1.07f1t~sf0.js","/_next/static/chunks/0-8amwtork3he.js","/_next/static/chunks/17q37u4iag1dw.js","/_next/static/chunks/16v8cut_9efcm.js"],"HomeClient"]
 3:I[97367,["/_next/static/chunks/128s1wfjdwpxy.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0d1.07f1t~sf0.js"],"OutletBoundary"]
 4:"$Sreact.suspense"
-:HL["/_next/static/chunks/0tql1_n.m289m.css","style"]
-0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0tql1_n.m289m.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/0e2rrexaayxq7.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/17q37u4iag1dw.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/07acegl8x7lrl.js","async":true}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"uZV3XFUU4VZBknwhhYlWa"}
+:HL["/_next/static/chunks/14~yb7hn488gf.css","style"]
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/14~yb7hn488gf.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/0-8amwtork3he.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/17q37u4iag1dw.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/16v8cut_9efcm.js","async":true}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"hikqwmHi8-000Lcmkcg5y"}
 5:null
