@@ -27,7 +27,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>("en");
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("language") as Language | null;
+    // A link can carry the language (startup.id.vn/?lang=vi); it counts as the visitor's choice.
+    const asked = new URLSearchParams(window.location.search).get("lang") as Language | null;
+    const linked = asked && Object.hasOwn(dictionaries, asked) ? asked : null;
+    if (linked) localStorage.setItem("language", linked);
+    const savedLang = linked ?? (localStorage.getItem("language") as Language | null);
     if (savedLang && dictionaries[savedLang]) {
       document.documentElement.lang = savedLang;
       const frame = requestAnimationFrame(() => setLanguage(savedLang));
