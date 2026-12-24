@@ -66,6 +66,8 @@ export function seedGeometry(hairs: number) {
 const seedUniforms = () => ({
   uTime: { value: 0 },
   uRelease: { value: 0 },
+  /** 0: every seed is loose in the night air. 1: they have come together into the head. */
+  uGather: { value: 1 },
   uPointer: { value: new THREE.Vector3(99, 99, 0) },
   uPixel: { value: 0.001 },
   uLight: { value: new THREE.Vector3(0.45, 0.12, -1).normalize() },
@@ -91,15 +93,44 @@ export function createDandelion({ seeds, hairs }: { seeds: number; hairs: number
   geometry.setAttribute("aRand", new THREE.InstancedBufferAttribute(rand, 4));
   geometry.instanceCount = seeds;
 
+  // Seeds knocked loose by a hand: a spring on each brings it home again.
+  const off = new Float32Array(seeds * 3), speed = new Float32Array(seeds * 3);
+  const loose = new THREE.InstancedBufferAttribute(off, 3).setUsage(THREE.DynamicDrawUsage);
+  geometry.setAttribute("aOff", loose);
+  let awake = false;
+  /** `push` carries seeds near `at` along with it; `burst` throws them outward. All in the head's own space. */
+  const stir = (at: THREE.Vector3, push: THREE.Vector3, burst: number, reach: number) => {
+    for (let i = 0; i < seeds; i++) {
+      const k = i * 3, d = Math.hypot(normals[k] * 0.8 + off[k] - at.x, normals[k + 1] * 0.8 + off[k + 1] - at.y);
+      if (d > reach) continue;
+      const f = (1 - d / reach) * (0.35 + rand[i * 4] * 0.9);
+      speed[k] += (push.x + normals[k] * burst) * f;
+      speed[k + 1] += (push.y + normals[k + 1] * burst + burst * 0.25) * f;
+      speed[k + 2] += (normals[k + 2] * burst + Math.hypot(push.x, push.y) * 0.35 * (rand[i * 4 + 1] - 0.3)) * f;
+      awake = true;
+    }
+  };
+  const settle = (delta: number) => {
+    if (!awake) return;
+    let most = 0;
+    for (let i = 0; i < seeds * 3; i++) {
+      speed[i] += (-off[i] * (1.6 + rand[Math.floor(i / 3) * 4 + 2] * 1.6) - speed[i] * 1.9) * delta;
+      off[i] += speed[i] * delta;
+      most = Math.max(most, Math.abs(off[i]) + Math.abs(speed[i]));
+    }
+    if (most < 0.002) { off.fill(0); speed.fill(0); awake = false; }
+    loose.needsUpdate = true;
+  };
+
   const material = new THREE.ShaderMaterial({
     uniforms,
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
-      attribute vec3 aDir, aN;
+      attribute vec3 aDir, aN, aOff;
       attribute vec4 aInfo, aRand;
-      uniform float uTime, uRelease, uPixel;
+      uniform float uTime, uRelease, uGather, uPixel;
       uniform vec3 uPointer, uLight;
       varying float vAlpha, vKind, vT, vLit;
       varying vec2 vSide;
@@ -129,6 +160,13 @@ export function createDandelion({ seeds, hairs }: { seeds: number; hairs: number
         vec3 wind = vec3(1.0, 0.34 + 0.4 * (aRand.y - 0.4), 0.5 * (aRand.z - 0.35));
         p += wind * fly + vec3(0.0, sin(fly * 2.2 + aRand.y * 9.0) * 0.16, 0.0) * min(fly, 1.0);
 
+        // The opening: from all over the sky, each on its own bend, into place.
+        float home = clamp(uGather * 1.6 - aRand.x * 0.6, 0.0, 1.0);
+        float far = pow(1.0 - home, 3.0);
+        vec3 from = vec3(-6.5 + 9.0 * aRand.y, -1.2 + 4.2 * aRand.z, -3.0 + 5.5 * aRand.w);
+        p += from * far + vec3(sin(home * 5.0 + aRand.z * 6.28), cos(home * 4.0 + aRand.y * 6.28), 0.0) * 0.55 * far * home * 4.0;
+        p += aOff;
+
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         vec3 tangent = normalize(mat3(modelViewMatrix) * (B * aDir));
         vec3 side = normalize(cross(tangent, normalize(-mv.xyz)));
@@ -147,6 +185,7 @@ export function createDandelion({ seeds, hairs }: { seeds: number; hairs: number
         float rim = pow(1.0 - abs(nv.z), 2.0);
         vLit = clamp(facing * 0.62 + rim * 0.34 + through * 0.18, 0.0, 1.0);
         vAlpha = (w / drawn) * mix(1.0, 1.0 - smoothstep(2.8, 4.2, fly), step(0.001, fly));
+        vAlpha *= smoothstep(0.0, 0.25, home);
         vKind = aInfo.w;
         vT = aInfo.z;
         vSide = vec2(aInfo.x, 0.0);
@@ -215,5 +254,5 @@ export function createDandelion({ seeds, hairs }: { seeds: number; hairs: number
   const stem = new THREE.Mesh(stemGeometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }));
   group.add(stem);
 
-  return { group, stem, uniforms };
+  return { group, stem, uniforms, stir, settle };
 }

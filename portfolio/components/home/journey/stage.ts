@@ -176,7 +176,8 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   // --- the frame
   const pointer = { x: 9, y: 9 }, seen = new THREE.Vector3(99, 99, 0), ray = new THREE.Vector3();
   const timer = new THREE.Timer();
-  let y = window.scrollY, blow = 0, turn = 0, busy = false;
+  const last = new THREE.Vector3(99, 99, 0), push = new THREE.Vector3();
+  let y = window.scrollY, blow = 0, turn = 0, busy = false, gathered = still ? 1 : 0, tapped = false;
   /** Draws the page as it is, or as it would be scrolled to `to`. */
   const frame = (to?: number) => {
     timer.update();
@@ -230,8 +231,18 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       field.updateMatrixWorld();
       ray.set(pointer.x, pointer.y, 0.5).unproject(field).sub(field.position).normalize();
       ray.multiplyScalar(-(field.position.z - 0.5) / ray.z).add(field.position);
-      seen.lerp(dandelion.group.worldToLocal(ray), 0.12);
+      dandelion.group.worldToLocal(ray);
+      // A slow hand parts the seeds; a quick one, or a tap, knocks them loose.
+      push.copy(ray).sub(last).divideScalar(Math.max(delta, 0.008)).clampLength(0, 14);
+      if (!still && last.x < 50 && push.length() > 2.5) dandelion.stir(ray, push.multiplyScalar(0.2), 0, 0.55);
+      if (!still && tapped) dandelion.stir(ray, push.set(0, 0, 0), 3.4, 0.95);
+      last.copy(ray);
+      tapped = false;
+      dandelion.settle(Math.min(delta, 0.034));
+      seen.lerp(ray, 0.12);
       dandelion.uniforms.uPointer.value.copy(seen);
+      gathered = Math.min(1, gathered + delta / 3.4);
+      dandelion.uniforms.uGather.value = gathered;
       key.target.position.set(0, 0, 0);
       sky.uniforms.uLift.value = (narrow && !day ? 0.13 : 0) - rise * 0.16;
       sky.uniforms.uHills.value = 1;
@@ -301,12 +312,21 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.y = 1 - (e.clientY / window.innerHeight) * 2;
   };
+  // A tap anywhere on the flower blows it; taps on links and buttons are left alone.
+  const tap = (e: PointerEvent) => {
+    if ((e.target as Element).closest("a, button, input, label, dialog, summary")) return;
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = 1 - (e.clientY / window.innerHeight) * 2;
+    tapped = true;
+    wake();
+  };
   const signalled = () => { wake(); for (const m of models) m.sync(); if (still) draw(); };
   const lost = (e: Event) => { e.preventDefault(); renderer.setAnimationLoop(null); onLost(); };
   const sizes = new ResizeObserver(refresh);
   sizes.observe(canvas);
   sizes.observe(root);
   window.addEventListener("pointermove", move, { passive: true });
+  window.addEventListener("pointerdown", tap, { passive: true });
   window.addEventListener("journey:signal", signalled);
   window.addEventListener("scroll", still ? draw : wake, { passive: true });
   document.addEventListener("visibilitychange", watch);
@@ -323,8 +343,8 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   const warm = async () => {
     await Promise.all([scene, front].map((part) => renderer.compileAsync(part, table)));
     for (const m of models) {
-      await pause();
-      if (gone) return;
+      // Not during the opening, unless the visitor is already on the way down.
+      do { await pause(); if (gone) return; } while (gathered < 1 && window.scrollY < 40);
       frame(at[m.name].top);
       frame(window.scrollY); // same task, so the other drawing never reaches the screen
     }
@@ -339,6 +359,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       cancelAnimationFrame(queued);
       sizes.disconnect();
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", tap);
       window.removeEventListener("journey:signal", signalled);
       window.removeEventListener("scroll", still ? draw : wake);
       document.removeEventListener("visibilitychange", watch);
