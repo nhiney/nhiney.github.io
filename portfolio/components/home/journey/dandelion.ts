@@ -159,6 +159,7 @@ export function createDandelion({ seeds, hairs }: { seeds: number; hairs: number
         vec3 p = B * position * scale;
         vec3 wind = vec3(1.0, 0.34 + 0.4 * (aRand.y - 0.4), 0.5 * (aRand.z - 0.35));
         p += wind * fly + vec3(0.0, sin(fly * 2.2 + aRand.y * 9.0) * 0.16, 0.0) * min(fly, 1.0);
+        p += aN * gone * 0.9;
 
         // The opening: from all over the sky, each on its own bend, into place.
         float home = clamp(uGather * 1.6 - aRand.x * 0.6, 0.0, 1.0);
@@ -185,7 +186,7 @@ export function createDandelion({ seeds, hairs }: { seeds: number; hairs: number
         float rim = pow(1.0 - abs(nv.z), 2.0);
         vLit = clamp(facing * 0.62 + rim * 0.34 + through * 0.18, 0.0, 1.0);
         vAlpha = (w / drawn) * mix(1.0, 1.0 - smoothstep(2.8, 4.2, fly), step(0.001, fly));
-        vAlpha *= smoothstep(0.0, 0.25, home);
+        vAlpha *= smoothstep(0.0, 0.25, home) * smoothstep(0.12, 0.6, -mv.z); // nothing pokes the lens
         vKind = aInfo.w;
         vT = aInfo.z;
         vSide = vec2(aInfo.x, 0.0);

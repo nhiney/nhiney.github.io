@@ -210,20 +210,22 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
 
     // The field: the first dandelion at night, a fresh one in the morning.
     const left = at.hero.height ? (y - at.hero.top) / at.hero.height : 0, morning = 1 - shiftOf("contact", y);
-    const open = !busy && (left < 1.35 || morning > 0.02);
+    const open = !busy && (left < 1.7 || morning > 0.02);
     flower.visible = meadow.group.visible = open;
     if (open) {
       const day = morning > 0.02;
-      const rise = day ? (1 - Math.min(morning, 1)) * 3.2 : still ? left * 3.4 : ease(left, 0.1, 1.3) * 5;
-      field.position.set(day ? 0 : still ? 0 : ease(left, 0, 1.2) * 1.4, rise, 6.6);
+      const x = narrow ? (day ? 0.42 : 0.18) : field.aspect * (day ? 0.92 : 0.8);
+      const rise = day ? (1 - Math.min(morning, 1)) * 3.2 : still ? left * 3.4 : ease(left, 1.2, 1.7) * 5;
+      // Scrolling flies the camera into the head, and out the other side as it comes apart.
+      const dive = day || still ? 0 : ease(left, 0.03, 1.35);
+      field.position.set(dive * x, rise + dive * dive * (narrow ? 1.75 : 1.12), 6.6 - dive * 7.6);
       if (day && signals.blown && !still) blow = Math.min(1.1, blow + delta * 0.2);
       if (day && signals.blown && still) blow = 1.1;
-      dandelion.uniforms.uRelease.value = day ? blow : still ? 0 : ease(left, 0.02, 0.95);
+      dandelion.uniforms.uRelease.value = day ? blow : still ? 0 : ease(left, 0.5, 1.6);
       dandelion.uniforms.uTime.value = meadow.uTime.value = time;
       dandelion.uniforms.uShade.value.lerpColors(nightShade, dayShade, dawn);
       meadow.uDawn.value = dawn;
       meadow.flowers.visible = day;
-      const x = narrow ? (day ? 0.42 : 0.18) : field.aspect * (day ? 0.92 : 0.8);
       dandelion.group.position.set(x, narrow ? (day ? -0.62 : 0.62) : day ? 0.05 : 0.34, 0);
       dandelion.group.rotation.set(0.1, 0.3, -0.1);
       dandelion.group.scale.setScalar(narrow ? (day ? 0.42 : 0.72) : day ? 0.8 : 1.12);
@@ -259,7 +261,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     sky.uniforms.uSun.value.set(busy ? 0.8 : 0.74, busy ? 0.34 : 0.3);
 
     // Loose seeds carry the eye between scenes and settle once a scene has arrived.
-    const flight = ease(left, 0.3, 1) * ease(models[0].shift, 0.05, 0.8);
+    const flight = ease(left, 0.9, 1.6) * ease(models[0].shift, 0.05, 0.8);
     const between = Math.max(0, ...models.map((m) => (m.shift > 0 && m.shift < 1 ? Math.sin(m.shift * Math.PI) : 0))) * 0.5;
     const gust = blow > 0.2 && morning > 0.5 ? Math.sin(clamp((blow - 0.2) / 0.9, 0, 1) * Math.PI) * 0.5 : 0;
     wind.uniforms.uAmount.value = still ? 0 : Math.max(flight, between, gust);
