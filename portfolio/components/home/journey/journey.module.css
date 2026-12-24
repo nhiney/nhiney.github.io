@@ -64,6 +64,10 @@
 .wind h2 span:nth-child(2) { margin-left: 6vw; }
 .wind h2 span:nth-child(3) { margin-left: 15vw; }
 .wind h2 span:nth-child(4) { margin-left: 9vw; }
+.wind h2 a { position: relative; display: inline-block; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: transparent; text-underline-offset: 0.16em; transition: text-decoration-color 0.2s; }
+.wind h2 a:hover, .wind h2 a:focus-visible { text-decoration-color: var(--flower); }
+.wind h2 small { display: inline-block; margin-left: 0.5rem; padding: 0.2rem 0.7rem; vertical-align: middle; border: 1.5px solid #8ba4c9; border-radius: 6px; font-family: var(--j-text), sans-serif; font-size: 1rem; font-weight: 600; line-height: 1.5; letter-spacing: 0; }
+.wind h2 a:hover small { background: var(--flower); border-color: var(--flower); color: var(--night); }
 .page.page.page .wind > p { margin: 2rem 0 0 9vw; max-width: 30rem; font-size: 1.25rem; color: var(--dawn); }
 
 /* A project: first the rule beside its model, then the evidence. */
