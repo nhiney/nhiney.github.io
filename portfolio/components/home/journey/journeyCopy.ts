@@ -12,7 +12,7 @@ export type JourneyCopy = {
   /** The page in a few lines, for a recruiter in a hurry or to pass on to a colleague. */
   brief: { open: string; seeking: string; projects: string; also: string; copy: string; copied: string; close: string };
   wind: { lead: string; groups: [string, string, string]; close: string };
-  tryIt: string; made: string; result: string; caseStudy: string; code: string; sample: string; screen: string;
+  tryIt: string; seeIt: string; made: string; result: string; caseStudy: string; code: string; sample: string; screen: string;
   shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step>; paper: string; read: string; digit: (d: string) => string; same: (d: string) => string };
   week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string; ruleLabel: string; need: (n: number) => string; version: (n: number) => string; easier: string; harder: string; lastWeek: (active: number, version: number) => string };
   slots: { group: string; kinds: Record<SlotKind, string>; start: string; startBody: string; answer: Record<SlotKind, { status: (t: string) => string; body: string }>; speak: string; speaking: string; phrase: string };
@@ -30,7 +30,7 @@ const VI: JourneyCopy = {
   nav: { projects: "Dự án", experience: "Kinh nghiệm", certificates: "Chứng chỉ", blog: "Blog", contact: "Liên hệ", menu: "Menu", switchTo: "EN", switchLabel: "Switch to English" },
   brief: { open: "Tóm tắt 30 giây", seeking: "Đang tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", projects: "Ba sản phẩm", also: "Học vấn và chứng chỉ", copy: "Sao chép để gửi đồng nghiệp", copied: "Đã chép", close: "Đóng" },
   wind: { lead: "Mình làm sản phẩm cho", groups: ["nhân viên hải quan,", "câu lạc bộ thể thao", "và người lớn tuổi đi khám."], close: "Mỗi nhóm có một vấn đề riêng, và mỗi sản phẩm bắt đầu từ một quy tắc." },
-  tryIt: "Thử quy tắc", made: "Tài liệu mình làm ra", result: "Kết quả", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.", screen: "Màn hình thật của",
+  tryIt: "Thử quy tắc", seeIt: "Quy tắc nằm ở đâu trên màn hình", made: "Tài liệu mình làm ra", result: "Kết quả", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.", screen: "Màn hình thật của",
   shipment: {
     papers: ["Hóa đơn", "Phiếu đóng gói", "Vận đơn"], have: "Đã có", missing: "Còn thiếu", check: "Cần xem xét", checked: "Đã kiểm",
     steps: {
@@ -104,7 +104,7 @@ const EN: JourneyCopy = {
   nav: { projects: "Projects", experience: "Experience", certificates: "Certificates", blog: "Blog", contact: "Contact", menu: "Menu", switchTo: "VI", switchLabel: "Chuyển sang tiếng Việt" },
   brief: { open: "30-second summary", seeking: "Looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", projects: "Three products", also: "Education and certificates", copy: "Copy to send to a colleague", copied: "Copied", close: "Close" },
   wind: { lead: "I make products for", groups: ["customs staff,", "sports clubs", "and older patients."], close: "Each group has its own problem, and each product starts with one rule." },
-  tryIt: "Try the rule", made: "What I produced", result: "Result", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.", screen: "A real screen from",
+  tryIt: "Try the rule", seeIt: "Where the rules show on screen", made: "What I produced", result: "Result", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.", screen: "A real screen from",
   shipment: {
     papers: ["Invoice", "Packing list", "Bill of lading"], have: "On file", missing: "Missing", check: "Needs review", checked: "Checked",
     steps: {

@@ -220,25 +220,66 @@ function Project({ project: p, scene, result, c, lang, flat }: { project: HomePr
         </div>
       </div>
 
-      <div className={s.proof} data-kind={p.visual.kind}>
-        <div className={s.shots}>
-          {p.visual.src.map((src, i) => (
-            // eslint-disable-next-line @next/next/no-img-element -- static export, files are already sized
-            <img key={src} src={src} width={p.visual.size[0]} height={p.visual.size[1]} loading="lazy" decoding="async" alt={i === 0 ? `${c.screen} ${p.title}: ${p.rules[0].title}` : `${c.screen} ${p.title}: ${p.rules[i]?.title ?? ""}`} />
-          ))}
-        </div>
-        <div className={s.facts}>
-          <Fact title={c.result}>{result}</Fact>
-          <Fact title={c.made}>{p.artifacts.join(", ")}.</Fact>
-          <p className={s.projectLinks}>
-            <a href={`${demo}?lang=${lang}`} target="_blank" rel="noopener" className={s.dark} {...click("project_live_clicked", p.title)}>{lang === "vi" ? "Mở bản demo" : "Open the demo"}</a>
-            <Link href={p.page!} {...click("project_page_clicked", p.title)}>{c.caseStudy}</Link>
-            {p.repo && <a href={p.repo} target="_blank" rel="noopener noreferrer" {...click("project_repo_clicked", p.title)}>{c.code}</a>}
-          </p>
-          <p className={s.note}>{c.sample}</p>
-        </div>
-      </div>
+      <Proof p={p} result={result} demo={demo} c={c} lang={lang} />
     </article>
+  );
+}
+
+/** The real screens. Pressing a rule goes to the spot on the screen where that rule shows. */
+function Proof({ p, result, demo, c, lang }: { p: HomeProject; result: string; demo: string; c: JourneyCopy; lang: string }) {
+  const [shown, setShown] = useState<number | null>(null);
+  const shots = useRef<HTMLDivElement>(null);
+  const { kind, src: screens, size: [w, h] } = p.visual;
+  const spot = shown === null ? null : p.rules[shown].at;
+  const show = (i: number) => {
+    setShown(i === shown ? null : i);
+    // Phones show one screen at a time: bring the right one over.
+    const row = shots.current!, shot = row.children[p.rules[i].at[0]] as HTMLElement;
+    row.scrollTo({ left: shot.offsetLeft - (row.clientWidth - shot.offsetWidth) / 2, behavior: "smooth" });
+  };
+  const zoom = () => {
+    if (!spot || kind === "phone") return undefined;
+    const [, x, y, sw, sh] = spot;
+    const scale = Math.min(3, (0.92 * w) / sw, (0.7 * h) / sh);
+    const move = (middle: number) => Math.min(0, Math.max(1 - scale, 0.5 - middle * scale)) * 100;
+    return { transform: `translate(${move((x + sw / 2) / w)}%, ${move((y + sh / 2) / h)}%) scale(${scale})` };
+  };
+  return (
+    <div className={s.proof} data-kind={p.visual.kind}>
+      <div ref={shots} className={s.shots}>
+        {screens.map((src, i) => (
+          <div key={src} className={s.shot}>
+            <div style={zoom()}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export, files are already sized */}
+              <img src={src} width={w} height={h} loading="lazy" decoding="async" alt={`${c.screen} ${p.title}: ${p.rules[i]?.title ?? ""}`} />
+              {spot?.[0] === i && <span style={{ left: `${(spot[1] / w) * 100}%`, top: `${(spot[2] / h) * 100}%`, width: `${(spot[3] / w) * 100}%`, height: `${(spot[4] / h) * 100}%` }} />}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className={s.facts}>
+        <div>
+          <h3>{c.seeIt}</h3>
+          <ul className={s.spots}>
+            {p.rules.map((rule, i) => (
+              <li key={rule.title}>
+                <button type="button" aria-expanded={shown === i} onClick={() => show(i)} {...click("project_rule_shown", p.title)}>{rule.title}</button>
+                {shown === i && <p>{rule.text}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Fact title={c.result}>{result}</Fact>
+        <Fact title={c.made}>{p.artifacts.join(", ")}.</Fact>
+        <p className={s.projectLinks}>
+          <a href={`${demo}?lang=${lang}`} target="_blank" rel="noopener" className={s.dark} {...click("project_live_clicked", p.title)}>{lang === "vi" ? "Mở bản demo" : "Open the demo"}</a>
+          <Link href={p.page!} {...click("project_page_clicked", p.title)}>{c.caseStudy}</Link>
+          {p.repo && <a href={p.repo} target="_blank" rel="noopener noreferrer" {...click("project_repo_clicked", p.title)}>{c.code}</a>}
+        </p>
+        <p className={s.note}>{c.sample}</p>
+      </div>
+    </div>
   );
 }
 
