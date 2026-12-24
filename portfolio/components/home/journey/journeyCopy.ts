@@ -12,12 +12,14 @@ export type JourneyCopy = {
   /** The page in a few lines, for a recruiter in a hurry or to pass on to a colleague. */
   brief: { open: string; seeking: string; projects: string; also: string; copy: string; copied: string; close: string };
   wind: { lead: string; groups: [string, string, string]; close: string };
-  tryIt: string; seeIt: string; made: string; result: string; caseStudy: string; code: string; sample: string; screen: string;
+  tryIt: string; seeIt: string; chose: string; made: string; result: string; caseStudy: string; code: string; sample: string; screen: string;
   shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step>; paper: string; read: string; digit: (d: string) => string; same: (d: string) => string };
   week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string; ruleLabel: string; need: (n: number) => string; version: (n: number) => string; easier: string; harder: string; lastWeek: (active: number, version: number) => string };
   slots: { group: string; kinds: Record<SlotKind, string>; start: string; startBody: string; answer: Record<SlotKind, { status: (t: string) => string; body: string }>; speak: string; speaking: string; phrase: string };
   /** The requirement behind what the visitor just did: given, when, then. */
   spec: { title: string; words: [string, string, string]; cases: Record<SpecCase, [string, string, string]> };
+  /** One decision per product, each stated in its case study. */
+  choices: [string, string, string];
   results: [string, string, string];
   experience: { title: string; lead: string; rows: { when: string; what: string; where: string; body: string; href?: string; link?: string }[] };
   contact: { title: string; body: string; need: string; needHint: string; blow: string; blown: string; blownBody: string; again: string; subject: string; hello: (need: string) => string; copy: string; copied: string; cv: string };
@@ -30,7 +32,7 @@ const VI: JourneyCopy = {
   nav: { projects: "Dự án", experience: "Kinh nghiệm", certificates: "Chứng chỉ", blog: "Blog", contact: "Liên hệ", menu: "Menu", switchTo: "EN", switchLabel: "Switch to English" },
   brief: { open: "Tóm tắt 30 giây", seeking: "Đang tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", projects: "Ba sản phẩm", also: "Học vấn và chứng chỉ", copy: "Sao chép để gửi đồng nghiệp", copied: "Đã chép", close: "Đóng" },
   wind: { lead: "Mình làm sản phẩm cho", groups: ["nhân viên hải quan,", "câu lạc bộ thể thao", "và người lớn tuổi đi khám."], close: "Mỗi nhóm có một vấn đề riêng, và mỗi sản phẩm bắt đầu từ một quy tắc." },
-  tryIt: "Thử quy tắc", seeIt: "Quy tắc nằm ở đâu trên màn hình", made: "Tài liệu mình làm ra", result: "Kết quả", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.", screen: "Màn hình thật của",
+  tryIt: "Thử quy tắc", seeIt: "Quy tắc nằm ở đâu trên màn hình", chose: "Quyết định quan trọng", made: "Tài liệu mình làm ra", result: "Kết quả", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.", screen: "Màn hình thật của",
   shipment: {
     papers: ["Hóa đơn", "Phiếu đóng gói", "Vận đơn"], have: "Đã có", missing: "Còn thiếu", check: "Cần xem xét", checked: "Đã kiểm",
     steps: {
@@ -77,6 +79,11 @@ const VI: JourneyCopy = {
       own: ["bệnh nhân đã có lịch khám vào giờ này", "họ chọn đúng giờ đó với bác sĩ khác", "báo trùng lịch, không tạo lịch mới"],
     },
   },
+  choices: [
+    "AI không tự chốt tờ khai. Người phụ trách sửa và xác nhận từng mục rồi mới xuất file. Số AI đọc vẫn được giữ lại để hoàn tác.",
+    "Tuần cũ không bị chấm lại bằng quy tắc mới. Mỗi khoản góp quỹ giữ nguyên bản quy tắc đã sinh ra nó.",
+    "Màn hình mở lâu có thể đã cũ, nên app kiểm tra lại giờ khám ngay lúc xác nhận.",
+  ],
   results: [
     "Chính xác 99,5% ở trường thông tin chung và 100% ở chi tiết hàng hóa, trong mẫu 12 chứng từ thật từ 6 lô hàng.",
     "Quy tắc tính điểm cho 4 nhóm môn, câu lạc bộ khác có thể cấu hình lại.",
@@ -104,7 +111,7 @@ const EN: JourneyCopy = {
   nav: { projects: "Projects", experience: "Experience", certificates: "Certificates", blog: "Blog", contact: "Contact", menu: "Menu", switchTo: "VI", switchLabel: "Chuyển sang tiếng Việt" },
   brief: { open: "30-second summary", seeking: "Looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", projects: "Three products", also: "Education and certificates", copy: "Copy to send to a colleague", copied: "Copied", close: "Close" },
   wind: { lead: "I make products for", groups: ["customs staff,", "sports clubs", "and older patients."], close: "Each group has its own problem, and each product starts with one rule." },
-  tryIt: "Try the rule", seeIt: "Where the rules show on screen", made: "What I produced", result: "Result", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.", screen: "A real screen from",
+  tryIt: "Try the rule", seeIt: "Where the rules show on screen", chose: "The key decision", made: "What I produced", result: "Result", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.", screen: "A real screen from",
   shipment: {
     papers: ["Invoice", "Packing list", "Bill of lading"], have: "On file", missing: "Missing", check: "Needs review", checked: "Checked",
     steps: {
@@ -151,6 +158,11 @@ const EN: JourneyCopy = {
       own: ["a patient with a visit at this time", "they pick the same time with another doctor", "warn about the clash and create nothing"],
     },
   },
+  choices: [
+    "The AI never closes a declaration by itself. A person corrects it and confirms each section before export. What the AI read is kept, so a change can be undone.",
+    "Past weeks are not judged again by new rules. Each payment keeps the version of the rules that caused it.",
+    "A screen left open can be out of date, so the app checks the time again at the moment of confirming.",
+  ],
   results: [
     "99.5% accuracy on header fields and 100% on line items, in a sample of 12 real documents from 6 shipments.",
     "Scoring rules for 4 sport groups, which other clubs can configure for themselves.",

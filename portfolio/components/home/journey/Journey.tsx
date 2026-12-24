@@ -108,7 +108,7 @@ export function Journey() {
 
       <div id="projects">
         {projects.map((project, i) => (
-          <Project key={project.title} project={project} scene={SCENES[i]} result={c.results[i]} c={c} lang={lang} flat={flat} />
+          <Project key={project.title} project={project} scene={SCENES[i]} result={c.results[i]} choice={c.choices[i]} c={c} lang={lang} flat={flat} />
         ))}
       </div>
 
@@ -196,7 +196,7 @@ function Bar({ c, lang }: { c: JourneyCopy; lang: "en" | "vi" }) {
   );
 }
 
-function Project({ project: p, scene, result, c, lang, flat }: { project: HomeProject; scene: (typeof SCENES)[number]; result: string; c: JourneyCopy; lang: string; flat: boolean }) {
+function Project({ project: p, scene, result, choice, c, lang, flat }: { project: HomeProject; scene: (typeof SCENES)[number]; result: string; choice: string; c: JourneyCopy; lang: string; flat: boolean }) {
   const { station, Rule, opening, demo } = scene;
   const [ran, setRan] = useState<SpecCase>(opening);
   const id = p.title.toLowerCase();
@@ -222,7 +222,7 @@ function Project({ project: p, scene, result, c, lang, flat }: { project: HomePr
         </div>
       </div>
 
-      <Proof p={p} result={result} demo={demo} c={c} lang={lang} />
+      <Proof p={p} result={result} choice={choice} demo={demo} c={c} lang={lang} />
     </article>
   );
 }
@@ -239,7 +239,7 @@ function Backdrop({ scene, flat }: { scene: "hero" | "contact"; flat: boolean })
 }
 
 /** The real screens. Pressing a rule goes to the spot on the screen where that rule shows. */
-function Proof({ p, result, demo, c, lang }: { p: HomeProject; result: string; demo: string; c: JourneyCopy; lang: string }) {
+function Proof({ p, result, choice, demo, c, lang }: { p: HomeProject; result: string; choice: string; demo: string; c: JourneyCopy; lang: string }) {
   const [shown, setShown] = useState<number | null>(null);
   const shots = useRef<HTMLDivElement>(null);
   const { kind, src: screens, size: [w, h] } = p.visual;
@@ -284,6 +284,7 @@ function Proof({ p, result, demo, c, lang }: { p: HomeProject; result: string; d
           </ul>
         </div>
         <Fact title={c.result}>{result}</Fact>
+        <Fact title={c.chose}>{choice}</Fact>
         <Fact title={c.made}>{p.artifacts.join(", ")}.</Fact>
         <p className={s.projectLinks}>
           <a href={`${demo}?lang=${lang}`} target="_blank" rel="noopener" className={s.dark} {...click("project_live_clicked", p.title)}>{lang === "vi" ? "Mở bản demo" : "Open the demo"}</a>
