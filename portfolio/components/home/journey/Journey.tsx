@@ -232,7 +232,6 @@ function Backdrop({ scene, flat }: { scene: "hero" | "contact"; flat: boolean })
   const picture = (
     <picture className={s.backdrop}>
       <source media="(max-aspect-ratio: 9/10)" srcSet={`/journey/${scene}-phone.webp`} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
       <img src={`/journey/${scene}.webp`} alt="" loading={scene === "hero" ? "eager" : "lazy"} />
     </picture>
   );

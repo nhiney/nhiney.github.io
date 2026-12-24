@@ -245,3 +245,22 @@ article:nth-of-type(2) .shots { order: 2; }
   .spec dl > div { animation: none; }
   .shot > div { transition: none; }
 }
+
+/* Printed or saved as PDF: ink on white paper, without the scene, the controls or the empty scrolling space. */
+@media print {
+  :has(.page) { background: #fff !important; color-scheme: light !important; }
+  .page.page.page :is(p, span, small, a) { color: #000 !important; }
+  .page.page.page .wind h2 > span { padding: 0; margin: 0; }
+  .page.page.page .dark { min-height: 0; padding: 0; background: none; text-decoration: underline; }
+  .page.page.page .facts > div { margin-top: 8pt; }
+  .page.page { background: none; color: #000; font-size: 10.5pt; line-height: 1.45; }
+  .page.page.page :is(.canvas, .bar, .backdrop, .actions, .stand, .spec, .shots, .facts > div:has(.spots), .need, .foot, .mail button, .stillPicture) { display: none; }
+  .page.page.page :is(.hero, .wind, .play, .desk, .sheet, .head, .proof, .facts, .experience, .contact) { display: block; position: static; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; color: #000; box-shadow: none; }
+  .page.page.page :is(.wind, .experience, .contact), .page.page.page article { margin-top: 18pt; }
+  .page.page.page :is(h1, h2) { font-size: 17pt; color: #000; }
+  .page.page.page .name { font-size: 24pt; }
+  .page.page.page h3 { font-size: 11.5pt; }
+  .page.page.page :is(li, .facts > div, .head) { break-inside: avoid; }
+  .heroText::before { display: none; }
+  .contactLinks a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; }
+}
