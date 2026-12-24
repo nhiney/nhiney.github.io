@@ -110,7 +110,9 @@ export function createTrack(days: string[], font: string): World {
     for (const p of posts) p.material.emissiveIntensity += (p.glow - p.material.emissiveIntensity) * k;
     // Passed weeks keep running laps; otherwise the runner waits by the last counted day.
     const active = signals.counted.filter(Boolean).length;
-    place = signals.pass ? place + delta * 0.055 : place + (Math.round(place) + 0.02 + active * 0.088 - place) * k * 0.4;
+    // Still frames arrive as one big step: no laps then, straight to the last day.
+    const laps = signals.pass && delta < 1;
+    place = laps ? place + delta * 0.055 : place + (Math.round(place) + 0.02 + active * 0.088 - place) * (1 - Math.exp(-delta * 2));
     loop(place, HALF, MID, runner.position);
     loop(place + 0.01, HALF, MID, ahead);
     runner.lookAt(group.localToWorld(ahead.setY(0)));

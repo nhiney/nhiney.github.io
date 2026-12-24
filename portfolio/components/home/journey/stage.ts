@@ -121,7 +121,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   const base = new THREE.Vector3();
   const stacked = window.matchMedia("(max-width: 767px), (max-aspect-ratio: 9/10)");
   const layout = () => {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; // hidden while printing
     vh = window.innerHeight;
     narrow = w / h < 0.9;
     ratio = Math.min(window.devicePixelRatio || 1, narrow ? 2 : 1.75) * quality;
@@ -338,7 +338,10 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
         }
       });
       dropComposer();
+      key.dispose();
       renderer.dispose();
+      // three keeps one shared texture that holds on to every renderer, so let the context go by hand.
+      renderer.forceContextLoss();
     },
   };
 }

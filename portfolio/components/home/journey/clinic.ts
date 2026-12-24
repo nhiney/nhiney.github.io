@@ -114,7 +114,7 @@ export function createClinic(font: string): World {
     for (const { wave, material } of waves) {
       const t = (time * 0.7 + wave.userData.offset) % 1;
       wave.scale.setScalar(0.7 + t * 1.5);
-      material.opacity += ((signals.speaking ? (1 - t) * 0.8 : 0) - material.opacity) * 0.2;
+      material.opacity += ((signals.speaking ? (1 - t) * 0.8 : 0) - material.opacity) * (1 - Math.exp(-delta * 13));
       wave.visible = material.opacity > 0.01;
     }
   };

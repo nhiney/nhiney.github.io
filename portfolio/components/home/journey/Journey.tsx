@@ -11,7 +11,7 @@ import { HOME_PROJECTS, type HomeProject } from "../homeProjects";
 import { display, text } from "./fonts";
 import { JOURNEY_COPY, type JourneyCopy, type SpecCase } from "./journeyCopy";
 import { ShipmentRule, SlotRule, WeekRule } from "./Playables";
-import { signal, signals } from "./signals";
+import { resetSignals, signal, signals } from "./signals";
 import s from "./journey.module.css";
 
 const CV_PDF = "/NguyenThiYenNhi_ProductOwner_CV.pdf";
@@ -47,15 +47,17 @@ export function Journey() {
         papers: c.shipment.papers,
         days: c.week.days,
         still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-        onLost: () => setFlat(true),
+        onLost: () => { dispose(); setFlat(true); },
       });
-      dispose = stage.dispose;
+      dispose = () => { dispose = () => {}; stage.dispose(); };
       canvas.current.dataset.ready = "true";
       document.documentElement.dataset.journey = JSON.stringify(stage.info());
     };
     load().catch(() => { if (!gone) setFlat(true); });
     return () => { gone = true; dispose(); };
   }, [c]);
+
+  useEffect(() => resetSignals, []);
 
   // The bar turns from night to paper with the page; one attribute, no re-render.
   useEffect(() => {
