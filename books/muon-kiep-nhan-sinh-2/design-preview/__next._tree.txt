@@ -4,4 +4,4 @@
 :HL["/_next/static/media/2bbe8d2671613f1f-s.p.16_h275115~9o.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/83afe278b6a6bb3c-s.p.0ppem4h4u4.as.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/chunks/0fq-f9cfu8.dk.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"books","param":null,"prefetchHints":0,"slots":{"children":{"name":"muon-kiep-nhan-sinh-2","param":null,"prefetchHints":0,"slots":{"children":{"name":"design-preview","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}}}},"staleTime":300,"buildId":"bw5b0CAPX0a1HOusYaVBN"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"books","param":null,"prefetchHints":0,"slots":{"children":{"name":"muon-kiep-nhan-sinh-2","param":null,"prefetchHints":0,"slots":{"children":{"name":"design-preview","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}}}},"staleTime":300,"buildId":"igvhi3pnWjzy_zuaBXHqS"}
