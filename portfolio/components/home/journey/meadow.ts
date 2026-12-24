@@ -23,8 +23,8 @@ function bloom() {
   return g;
 }
 
-/** Grass in front of the hills, dark with a lit edge, and other seed heads far out of focus. */
-export function createMeadow(blades: number, distantHeads: boolean) {
+/** Grass in front of the hills, dark with a lit edge, and the yellow field of the morning. */
+export function createMeadow(blades: number) {
   const group = new THREE.Group();
   const r = mulberry32(77);
   const uTime = { value: 0 }, uDawn = { value: 0 };
@@ -74,29 +74,6 @@ export function createMeadow(blades: number, distantHeads: boolean) {
   grass.frustumCulled = false;
   group.add(grass);
 
-  // Soft discs stand in for the rest of the field; cheaper than real depth of field.
-  const far: [number, number, number, number][] = [[0.55, -1.2, -3.2, 0.22], [3.7, -0.95, -2.2, 0.34], [3.05, -1.3, -3, 0.18]];
-  const disc = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    vertexShader: "varying vec2 vUv; void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        float d = length(vUv - vec2(0.0, 0.35)) / 0.62;
-        float head = smoothstep(1.0, 0.62, d) * (0.34 + 0.3 * smoothstep(0.2, 0.9, d));
-        float stem = smoothstep(0.05, 0.0, abs(vUv.x)) * step(vUv.y, 0.0) * 0.22 * smoothstep(-1.0, -0.6, vUv.y);
-        gl_FragColor = vec4(mix(vec3(0.42, 0.55, 0.78), vec3(0.98, 0.95, 0.88), smoothstep(-0.5, 0.9, vUv.x)), max(head, stem) * 0.8);
-      }
-    `,
-  });
-  for (const [x, y, z, s] of distantHeads ? far : []) {
-    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), disc);
-    q.position.set(x, y, z);
-    q.scale.setScalar(s);
-    q.renderOrder = 1;
-    group.add(q);
-  }
   // Morning: the same field in flower. Yellow heads on thin stems, turned a little toward the sun.
   const flowers = new THREE.Group();
   const petals = new THREE.InstancedMesh(bloom(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), 70);

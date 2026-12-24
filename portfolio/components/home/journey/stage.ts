@@ -60,7 +60,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
   const nightKey = new THREE.Color("#ffd2a0"), dayKey = new THREE.Color("#fff3df");
 
   const dandelion = createDandelion({ seeds: mobile ? 170 : 290, hairs: mobile ? 26 : 38 });
-  const meadow = createMeadow(mobile ? 500 : 1500, !mobile);
+  const meadow = createMeadow(mobile ? 500 : 1500);
   const flower = new THREE.Group();
   flower.add(dandelion.group);
   scene.add(flower, meadow.group);
@@ -247,7 +247,8 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     wind.uniforms.uTravel.value = y / vh * 0.4 + (morning > 0.5 ? blow : 0);
     wind.mesh.visible = wind.uniforms.uAmount.value > 0.01;
 
-    renderer.shadowMap.needsUpdate = busy; // only the models cast
+    // Only the models cast, but the map must exist from the first frame: without it every lit material fails to draw.
+    renderer.shadowMap.needsUpdate = busy || !key.shadow.map;
     if (busy && composer) composer.render();
     else {
       const camera = busy ? table : field;
