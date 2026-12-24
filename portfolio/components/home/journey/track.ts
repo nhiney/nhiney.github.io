@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { FLOWER, INK, box, canvasTexture, print, workshop, type World } from "./craft";
+import { FLOWER, INK, box, canvasTexture, fuse, print, workshop, type World } from "./craft";
 import { signals } from "./signals";
 
 // The club's week as a running track: seven posts for seven days, and the fund jar in the middle.
@@ -123,5 +123,6 @@ export function createTrack(days: string[], font: string): World {
   group.userData.faceCamera = posts.map((p) => p.post);
   posts.forEach((p) => group.add(p.post));
   sync();
+  fuse(group, [fine]);
   return { group, grown: posts.map((p) => p.post), sync, update };
 }

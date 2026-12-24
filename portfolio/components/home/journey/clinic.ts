@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { FLOWER, INK, box, canvasTexture, print, workshop, type World } from "./craft";
+import { FLOWER, INK, box, canvasTexture, fuse, print, workshop, type World } from "./craft";
 import { SLOTS } from "./rules";
 import { signals } from "./signals";
 
@@ -88,7 +88,8 @@ export function createClinic(font: string): World {
   // Out of frame: a window whose bars draw the morning light across the floor and wall.
   const casement = new THREE.Group();
   for (const [w, h, x, y] of [[5.2, 1.6, 0, 4.0], [5.2, 0.7, 0, 0], [0.16, 4, 0, 2], [5.2, 0.14, 0, 1.9], [0.9, 5, -2.8, 2], [0.9, 5, 2.8, 2]]) add(box(w, h, 0.08, x, y, 0, 0.01), wall, casement);
-  casement.traverse((o) => { if (o instanceof THREE.Mesh) { o.material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); } });
+  const unseen = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  casement.traverse((o) => { if (o instanceof THREE.Mesh) o.material = unseen; });
   casement.position.set(-3.6, 1.6, 6.2);
   casement.rotation.y = -0.5;
   group.add(casement);
@@ -118,5 +119,6 @@ export function createClinic(font: string): World {
     }
   };
   sync();
+  fuse(group);
   return { group, grown: doors.map((d) => d.hinge), sync, update };
 }

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mulberry32 } from "../sceneShapes";
-import { FLOWER, INK, box, canvasTexture, print, rib, workshop, type World } from "./craft";
+import { FLOWER, INK, box, canvasTexture, fuse, print, rib, workshop, type World } from "./craft";
 import { signals } from "./signals";
 
 // A tabletop harbour. The signal only warns: there is no barrier on purpose,
@@ -185,8 +185,8 @@ export function createHarbour(papers: [string, string, string], font: string): W
     const sheet = add(g, print(paperTexture(title, i, font), 0.22), holder);
     sheet.position.set(0, 0.85, 0);
     // An empty wire frame marks the paper that is not there yet.
-    const wire = new THREE.Group();
-    for (const [w, h, x, y] of [[0.88, 0.022, 0, 1.45], [0.022, 1.2, -0.43, 0.85], [0.022, 1.2, 0.43, 0.85]] as const) add(box(w, h, 0.022, x, y, 0, 0.008), new THREE.MeshStandardMaterial({ color: FLOWER, roughness: 0.7 }), wire);
+    const wire = new THREE.Group(), yellow = new THREE.MeshStandardMaterial({ color: FLOWER, roughness: 0.7 });
+    for (const [w, h, x, y] of [[0.88, 0.022, 0, 1.45], [0.022, 1.2, -0.43, 0.85], [0.022, 1.2, 0.43, 0.85]] as const) add(box(w, h, 0.022, x, y, 0, 0.008), yellow, wire);
     holder.add(wire);
     holder.scale.setScalar(1.28);
     holder.position.set(-0.6 + i * 1.32, 0, 2.4);
@@ -222,5 +222,6 @@ export function createHarbour(papers: [string, string, string], font: string): W
   };
   sheets[2].sheet.visible = false;
   sync();
+  fuse(group);
   return { group, grown: sheets.map((s) => s.holder), sync, update };
 }

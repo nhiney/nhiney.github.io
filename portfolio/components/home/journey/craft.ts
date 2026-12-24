@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mulberry32 } from "../sceneShapes";
 
 // Shared workshop for the tabletop models: painted wood, card and paper.
@@ -50,6 +51,33 @@ export function workshop(group: THREE.Group) {
     return mesh;
   };
   return { paint, add };
+}
+
+/** Joins parts that share a parent and a material, so a model costs a handful of draw calls. `keep` holds parts that move alone. */
+export function fuse(root: THREE.Object3D, keep: THREE.Object3D[] = []) {
+  const parents: THREE.Object3D[] = [];
+  root.traverse((o) => { if (!(o instanceof THREE.Mesh)) parents.push(o); });
+  for (const parent of parents) {
+    const alike = new Map<string, THREE.Mesh[]>();
+    for (const o of parent.children) {
+      if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || o.children.length || keep.includes(o)) continue;
+      const name = `${(o.material as THREE.Material).uuid} ${o.castShadow}`;
+      alike.set(name, [...(alike.get(name) ?? []), o]);
+    }
+    for (const parts of alike.values()) {
+      if (parts.length < 2) continue;
+      const whole = mergeGeometries(parts.map((part) => {
+        part.updateMatrix();
+        return (part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone()).applyMatrix4(part.matrix);
+      }));
+      const [first] = parts;
+      parent.remove(...parts);
+      first.geometry = whole;
+      first.position.set(0, 0, 0);
+      first.rotation.set(0, 0, 0);
+      parent.add(first);
+    }
+  }
 }
 
 export function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
