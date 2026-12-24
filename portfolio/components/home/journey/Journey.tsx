@@ -33,11 +33,12 @@ export function Journey() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const brief = useRef<HTMLDialogElement>(null);
-  const [flat, setFlat] = useState(false); // no WebGL: still pictures instead
+  const [flat, setFlat] = useState(false); // no WebGL, or saving data: still pictures instead
 
   useEffect(() => {
     let gone = false, dispose = () => {};
     const load = async () => {
+      if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return setFlat(true);
       const { createStage } = await import("./stage");
       await document.fonts.ready;
       if (gone || !canvas.current || !root.current) return;
@@ -75,6 +76,7 @@ export function Journey() {
       <Bar c={c} lang={lang} />
 
       <section className={s.hero} data-station="hero">
+        <Backdrop scene="hero" flat={flat} />
         <div className={s.heroText}>
           <h1 className={s.name}>{SITE_CONFIG.fullName}</h1>
           <p className={s.role}>{c.role}</p>
@@ -130,7 +132,7 @@ export function Journey() {
         </ol>
       </section>
 
-      <Contact c={c} />
+      <Contact c={c} flat={flat} />
     </div>
   );
 }
@@ -225,6 +227,18 @@ function Project({ project: p, scene, result, c, lang, flat }: { project: HomePr
   );
 }
 
+/** The flower as a photograph of the 3D scene, for visitors who get no 3D. */
+function Backdrop({ scene, flat }: { scene: "hero" | "contact"; flat: boolean }) {
+  const picture = (
+    <picture className={s.backdrop}>
+      <source media="(max-aspect-ratio: 9/10)" srcSet={`/journey/${scene}-phone.webp`} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
+      <img src={`/journey/${scene}.webp`} alt="" loading={scene === "hero" ? "eager" : "lazy"} />
+    </picture>
+  );
+  return flat ? picture : <noscript>{picture}</noscript>;
+}
+
 /** The real screens. Pressing a rule goes to the spot on the screen where that rule shows. */
 function Proof({ p, result, demo, c, lang }: { p: HomeProject; result: string; demo: string; c: JourneyCopy; lang: string }) {
   const [shown, setShown] = useState<number | null>(null);
@@ -306,7 +320,7 @@ function Fact({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Contact({ c }: { c: JourneyCopy }) {
+function Contact({ c, flat }: { c: JourneyCopy; flat: boolean }) {
   const [need, setNeed] = useState("");
   const [blown, setBlown] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -318,6 +332,7 @@ function Contact({ c }: { c: JourneyCopy }) {
   const letter = `mailto:${EMAIL}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.hello(words))}`;
   return (
     <section id="contact" className={s.contact} data-station="contact">
+      <Backdrop scene="contact" flat={flat} />
       <div className={s.contactText}>
         <h2>{t.title}</h2>
         <p>{t.body}</p>
@@ -343,8 +358,9 @@ function Contact({ c }: { c: JourneyCopy }) {
           {blown ? null : (
             <>
               <label htmlFor="need">{t.need}</label>
+              <p id="need-hint">{t.needHint}.</p>
               <div>
-                <input id="need" value={need} maxLength={200} autoComplete="off" placeholder={t.needHint} onChange={(e) => setNeed(e.target.value)} />
+                <input id="need" value={need} maxLength={200} autoComplete="off" aria-describedby="need-hint" onChange={(e) => setNeed(e.target.value)} />
                 <button type="submit" className={s.dark} {...click("contact_channel_clicked", "need_blown")}>{t.blow}</button>
               </div>
             </>
