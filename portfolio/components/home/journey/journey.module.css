@@ -190,6 +190,17 @@ article:nth-of-type(2) .shots { order: 2; }
   .experience { grid-template-columns: minmax(0, 1fr); }
   .experience header { position: static; }
 }
+/* Phones and upright tablets: about the project, then its model, then the rule. stage.ts asks the same question. */
+@media (max-width: 767px), (max-aspect-ratio: 9/10) {
+  .play { min-height: 0; padding: 1rem 0.75rem; }
+  .desk { position: relative; top: auto; display: block; min-height: 0; }
+  .sheet { width: auto; max-width: 30rem; margin: 0 auto; padding: 0; background: none; box-shadow: none; }
+  .head, .rule { padding: 1.25rem; background: var(--pappus); border-radius: 3px; box-shadow: 0 30px 60px -24px rgb(8 16 36 / 0.6); }
+  .stand { position: relative; padding-top: 44svh; }
+  .rule { margin-top: 0; border-top: 0; }
+  .spec { max-width: 30rem; margin: 0.6rem auto 0; }
+  .stillPicture { top: 8svh; right: 0; width: 100%; }
+}
 @media (max-width: 767px) {
   .hero { padding-bottom: 2rem; }
   /* The name sits on the brightest mist, or on the flower itself on short phones: measured 2-3:1 without this. */
@@ -201,13 +212,6 @@ article:nth-of-type(2) .shots { order: 2; }
   .actions { margin-top: 1.4rem; }
   .actions .quiet { padding: 0; }
   .wind { min-height: 120svh; }
-  .play { min-height: 0; padding: 1rem 0.75rem; }
-  .desk { position: relative; top: auto; display: block; min-height: 0; }
-  .sheet { width: auto; max-width: 30rem; margin: 0 auto; padding: 0; background: none; box-shadow: none; }
-  .head, .rule { padding: 1.25rem; background: var(--pappus); border-radius: 3px; box-shadow: 0 30px 60px -24px rgb(8 16 36 / 0.6); }
-  .stand { position: relative; padding-top: 44svh; }
-  .rule { margin-top: 0; border-top: 0; }
-  .spec { max-width: 30rem; margin: 0.6rem auto 0; }
   .page.page.page .title { font-size: 2.1rem; }
   .proof { width: auto; margin: 0 0.75rem 14svh; }
   .proof[data-kind="phone"] .shots { grid-template-columns: repeat(3, 78%); overflow-x: auto; scroll-snap-type: x mandatory; }
@@ -218,7 +222,6 @@ article:nth-of-type(2) .shots { order: 2; }
   .week button[aria-pressed="true"] { border-width: 2px; }
   .speak { font-size: 0.9375rem; padding: 0 0.5rem; }
   .contact { padding: 6rem var(--edge) 46svh; }
-  .stillPicture { top: 8svh; right: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .canvas { transition: none; }
