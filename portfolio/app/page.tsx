@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { SITE_CONFIG } from "@/lib/constants";
 import { HomeClient } from "./HomeClient";
 
@@ -30,6 +30,9 @@ export const metadata: Metadata = {
     }],
   },
 };
+
+// Phone browsers paint their own bar with this: the night sky at the top of the page.
+export const viewport: Viewport = { themeColor: "#0b1427" };
 
 export default function Home() {
   return <HomeClient />;

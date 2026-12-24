@@ -169,11 +169,6 @@ const jsonLd = {
       alternateName: ["Yến Nhi — Product Owner", "Nguyen Thi Yen Nhi"],
       description: SITE_CONFIG.description,
       author: { "@id": `${BASE}/#person` },
-      potentialAction: {
-        "@type": "SearchAction",
-        target: { "@type": "EntryPoint", urlTemplate: `${BASE}/?q={search_term_string}` },
-        "query-input": "required name=search_term_string",
-      },
     },
   ],
 };
