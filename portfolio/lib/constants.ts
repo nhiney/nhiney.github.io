@@ -49,6 +49,9 @@ export const SITE_CONFIG = {
   },
 };
 
+/** Homepage switch: false brings back the previous homepage, bar and footer. */
+export const JOURNEY_HOME: boolean = true;
+
 export const NAV_ITEMS = [
   // Fellowship VNNIC — hidden from global nav; page still reachable at /nguyenthiyennhi-fellowship-vnnic-hcm.
   // To re-enable, uncomment the line below.

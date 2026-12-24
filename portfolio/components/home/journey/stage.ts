@@ -1,0 +1,313 @@
+import * as THREE from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { createClinic } from "./clinic";
+import type { World } from "./craft";
+import { createDandelion } from "./dandelion";
+import { createHarbour } from "./harbour";
+import { createMeadow } from "./meadow";
+import { signals } from "./signals";
+import { createSky } from "./sky";
+import { createTrack } from "./track";
+import { createWind } from "./wind";
+
+export type StageOptions = {
+  /** Holds the `data-station` sections whose positions drive the scenes. */
+  root: HTMLElement;
+  papers: [string, string, string];
+  days: string[];
+  /** Reduced motion: draw on scroll and on play only, nothing moves by itself. */
+  still: boolean;
+  onLost: () => void;
+};
+
+/** How far the night has gone when each section reaches the top of the screen. */
+const DAWN = { hero: 0, wind: 0.08, harbour: 0.32, track: 0.56, clinic: 0.82, experience: 1, contact: 1 } as const;
+type Station = keyof typeof DAWN;
+const STATIONS = Object.keys(DAWN) as Station[];
+
+const clamp = THREE.MathUtils.clamp, mix = THREE.MathUtils.lerp, ease = THREE.MathUtils.smoothstep;
+
+/** One renderer, one canvas, one number: the scroll position. React never renders for it. */
+export function createStage(canvas: HTMLCanvasElement, { root, papers, days, still, onLost }: StageOptions) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; // asked for once a frame, not once a pass
+  renderer.autoClear = false;
+
+  const mobile = window.innerWidth < 768;
+  const font = getComputedStyle(root).getPropertyValue("--j-text") || "sans-serif";
+
+  // Back to front: sky, the scene itself, loose seeds. Apart, so contact shading only sees the scene.
+  const back = new THREE.Scene(), scene = new THREE.Scene(), front = new THREE.Scene();
+  const field = new THREE.PerspectiveCamera(30, 1, 0.1, 60), table = new THREE.PerspectiveCamera(26, 1, 1, 60);
+  const sky = createSky(), wind = createWind(mobile ? 70 : 190, mobile ? 16 : 24);
+  back.add(sky.mesh);
+  front.add(wind.mesh);
+
+  const key = new THREE.DirectionalLight("#ffd2a0", 3);
+  key.castShadow = true;
+  key.shadow.mapSize.setScalar(mobile ? 1024 : 2048);
+  key.shadow.radius = 5;
+  key.shadow.normalBias = 0.03;
+  Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 });
+  const fill = new THREE.HemisphereLight("#a9c6f2", "#3b4c6d", 1);
+  scene.add(key, key.target, fill);
+  const nightKey = new THREE.Color("#ffd2a0"), dayKey = new THREE.Color("#fff3df");
+
+  const dandelion = createDandelion({ seeds: mobile ? 170 : 290, hairs: mobile ? 26 : 38 });
+  const meadow = createMeadow(mobile ? 500 : 1500, !mobile);
+  const flower = new THREE.Group();
+  flower.add(dandelion.group);
+  scene.add(flower, meadow.group);
+  const nightShade = new THREE.Color("#6f8fc4"), dayShade = new THREE.Color("#7f9cc9");
+
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(17, 13).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    vertexShader: "varying vec2 vUv; void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "varying vec2 vUv; void main() { vec2 q = max(abs(vUv) - vec2(0.36, 0.34), 0.0); gl_FragColor = vec4(0.004, 0.009, 0.025, 0.5 * exp(-dot(q, q) * 26.0)); }",
+  }));
+  shade.position.y = -0.52;
+  const model = (name: Station, world: World) => {
+    world.group.add(shade.clone());
+    if (name === "track") world.group.scale.setScalar(0.92);
+    scene.add(world.group);
+    return { name, ...world, shift: 1 };
+  };
+  const models = [
+    model("harbour", createHarbour(papers, font)),
+    model("track", createTrack(days, font)),
+    model("clinic", createClinic(font)),
+  ];
+
+  let composer: EffectComposer | null = null;
+  if (!mobile) {
+    composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    const ao = new GTAOPass(scene, table, 1, 1);
+    ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.2, thickness: 1.2, scale: 1.25, samples: 16 });
+    ao.blendIntensity = 0.95;
+    // Shadow-only props must not darken the air around them.
+    const props = models.flatMap((m) => (m.group.userData.shadowOnly ?? []) as THREE.Object3D[]);
+    const shadeCorners = ao.render.bind(ao);
+    ao.render = (...args) => {
+      for (const o of props) o.visible = false;
+      shadeCorners(...args);
+      for (const o of props) o.visible = true;
+    };
+    const over = new RenderPass(scene, table), last = new RenderPass(front, table);
+    over.clear = last.clear = false;
+    composer.addPass(new RenderPass(back, table));
+    composer.addPass(over);
+    composer.addPass(ao);
+    composer.addPass(last);
+    composer.addPass(new OutputPass());
+  }
+
+  // --- layout: section positions and camera framing, read only when something resizes
+  const at = Object.fromEntries(STATIONS.map((n) => [n, { top: 0, height: 1 }])) as Record<Station, { top: number; height: number }>;
+  let vh = 1, narrow = false, ratio = 1, quality = 1, tall = 1;
+  const base = new THREE.Vector3();
+  const layout = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    vh = window.innerHeight;
+    narrow = w / h < 0.9;
+    ratio = Math.min(window.devicePixelRatio || 1, narrow ? 2 : 1.75) * quality;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(w, h, false);
+    for (const el of root.querySelectorAll<HTMLElement>("[data-station]")) {
+      const box = el.getBoundingClientRect();
+      at[el.dataset.station as Station] = { top: box.top + window.scrollY, height: box.height };
+    }
+    field.aspect = table.aspect = w / h;
+    table.position.set(6.8, 7.4, 13.2).multiplyScalar(narrow ? 2.15 : clamp(2.1 / table.aspect, 1.12, 1.5));
+    table.lookAt(0.1, 0.75, 0);
+    if (narrow) table.setViewOffset(w, h, 0, h * 0.285, w, h);
+    else table.setViewOffset(w, h, -w * 0.185, -h * 0.02, w, h);
+    for (const c of [field, table]) c.updateProjectionMatrix();
+    table.updateMatrixWorld();
+    base.setFromMatrixColumn(table.matrixWorld, 1); // the camera's up: models slide along it
+    tall = 2 * Math.tan(THREE.MathUtils.degToRad(13)) * table.position.length() * 1.15;
+    const facing = Math.atan2(table.position.x, table.position.z);
+    for (const m of models) for (const o of (m.group.userData.faceCamera ?? []) as THREE.Object3D[]) o.rotation.y = facing;
+    sky.uniforms.uAspect.value = wind.uniforms.uAspect.value = w / h;
+    dandelion.uniforms.uPixel.value = wind.uniforms.uPixel.value = (2 * Math.tan(THREE.MathUtils.degToRad(15))) / (h * ratio);
+    composer?.setPixelRatio(ratio);
+    composer?.setSize(w, h);
+  };
+
+  /** 1 while a section waits below the screen, 0 while it is here, -1 once it has gone above. */
+  const shiftOf = (name: Station, y: number) => {
+    const { top, height } = at[name];
+    return clamp((top - y) / vh, 0, 1) - clamp((y + vh - top - Math.max(height, vh)) / vh, 0, 1);
+  };
+  const dawnAt = (y: number) => {
+    let i = 0;
+    while (i < STATIONS.length - 1 && at[STATIONS[i + 1]].top <= y) i++;
+    const a = STATIONS[i], b = STATIONS[Math.min(i + 1, STATIONS.length - 1)];
+    return mix(DAWN[a], DAWN[b], clamp((y - at[a].top) / Math.max(1, at[b].top - at[a].top), 0, 1));
+  };
+
+  // --- the frame
+  const pointer = { x: 9, y: 9 }, seen = new THREE.Vector3(99, 99, 0), ray = new THREE.Vector3();
+  const timer = new THREE.Timer();
+  let y = window.scrollY, blow = 0, turn = 0, busy = false;
+  const frame = () => {
+    timer.update();
+    const time = still ? 4 : timer.getElapsed(), delta = still ? 10 : Math.min(timer.getDelta(), 0.1);
+    y += (window.scrollY - y) * (1 - Math.exp(-delta * 14));
+    const dawn = dawnAt(y);
+
+    busy = false;
+    for (const m of models) {
+      m.shift = shiftOf(m.name, y);
+      m.group.visible = Math.abs(m.shift) < 0.999;
+      if (!m.group.visible) continue;
+      busy = true;
+      m.group.position.copy(base).multiplyScalar(-m.shift * tall);
+      turn += ((pointer.x > 2 || still ? 0 : pointer.x * 0.05) - turn) * 0.05;
+      m.group.rotation.y = turn + m.shift * 0.3;
+      m.update?.(time, delta);
+      if (Math.abs(m.shift) < 0.5) key.target.position.copy(m.group.position);
+    }
+
+    // The field: the first dandelion at night, a fresh one in the morning.
+    const left = at.hero.height ? (y - at.hero.top) / at.hero.height : 0, morning = 1 - shiftOf("contact", y);
+    const open = !busy && (left < 1.35 || morning > 0.02);
+    flower.visible = meadow.group.visible = open;
+    if (open) {
+      const day = morning > 0.02;
+      const rise = day ? (1 - Math.min(morning, 1)) * 3.2 : still ? left * 3.4 : ease(left, 0.1, 1.3) * 5;
+      field.position.set(day ? 0 : still ? 0 : ease(left, 0, 1.2) * 1.4, rise, 6.6);
+      if (day && signals.blown && !still) blow = Math.min(1.1, blow + delta * 0.2);
+      if (day && signals.blown && still) blow = 1.1;
+      dandelion.uniforms.uRelease.value = day ? blow : still ? 0 : ease(left, 0.02, 0.95);
+      dandelion.uniforms.uTime.value = meadow.uTime.value = time;
+      dandelion.uniforms.uShade.value.lerpColors(nightShade, dayShade, dawn);
+      meadow.uDawn.value = dawn;
+      meadow.flowers.visible = day;
+      const x = narrow ? (day ? 0.42 : 0.18) : field.aspect * (day ? 0.92 : 0.8);
+      dandelion.group.position.set(x, narrow ? (day ? -0.62 : 0.62) : day ? 0.05 : 0.34, 0);
+      dandelion.group.rotation.set(0.1, 0.3, -0.1);
+      dandelion.group.scale.setScalar(narrow ? (day ? 0.42 : 0.72) : day ? 0.8 : 1.12);
+      dandelion.stem.scale.x = narrow ? -1 : 1; // lean away from the words
+      field.updateMatrixWorld();
+      ray.set(pointer.x, pointer.y, 0.5).unproject(field).sub(field.position).normalize();
+      ray.multiplyScalar(-(field.position.z - 0.5) / ray.z).add(field.position);
+      seen.lerp(dandelion.group.worldToLocal(ray), 0.12);
+      dandelion.uniforms.uPointer.value.copy(seen);
+      key.target.position.set(0, 0, 0);
+      sky.uniforms.uLift.value = (narrow && !day ? 0.13 : 0) - rise * 0.16;
+      sky.uniforms.uHills.value = 1;
+    } else sky.uniforms.uHills.value = 0;
+
+    // Light: low and warm at night, high and clear by morning.
+    key.color.lerpColors(nightKey, dayKey, dawn);
+    if (busy) key.position.set(7.5 - dawn * 12, 6.2 + dawn * 1.5, 5.2 + dawn * 2).add(key.target.position);
+    else key.position.set(4, 1.4 + dawn * 4, dawn > 0.5 ? 5 : -6);
+    key.intensity = busy ? 2.9 : 3.4 - dawn;
+    fill.intensity = busy ? 1.75 + dawn * 0.7 : 1.1 + dawn;
+    sky.uniforms.uDawn.value = wind.uniforms.uDawn.value = dawn;
+    sky.uniforms.uTime.value = wind.uniforms.uTime.value = time;
+    sky.uniforms.uSun.value.set(busy ? 0.8 : 0.74, busy ? 0.34 : 0.3);
+    const linear = busy && composer ? 1 : 0;
+    sky.uniforms.uLinear.value = wind.uniforms.uLinear.value = linear;
+
+    // Loose seeds carry the eye between scenes and settle once a scene has arrived.
+    const flight = ease(left, 0.3, 1) * ease(models[0].shift, 0.05, 0.8);
+    const between = Math.max(0, ...models.map((m) => (m.shift > 0 && m.shift < 1 ? Math.sin(m.shift * Math.PI) : 0))) * 0.5;
+    const gust = blow > 0.2 && morning > 0.5 ? Math.sin(clamp((blow - 0.2) / 0.9, 0, 1) * Math.PI) * 0.5 : 0;
+    wind.uniforms.uAmount.value = still ? 0 : Math.max(flight, between, gust);
+    wind.uniforms.uTravel.value = y / vh * 0.4 + (morning > 0.5 ? blow : 0);
+    wind.mesh.visible = wind.uniforms.uAmount.value > 0.01;
+
+    renderer.shadowMap.needsUpdate = true;
+    if (busy && composer) composer.render();
+    else {
+      const camera = busy ? table : field;
+      renderer.clear();
+      renderer.render(back, camera);
+      if (busy || open) renderer.render(scene, camera);
+      if (wind.mesh.visible) renderer.render(front, camera);
+    }
+    if (!still) pace(timer.getDelta());
+  };
+
+  const dropComposer = () => {
+    composer?.passes.forEach((pass) => pass.dispose());
+    composer?.dispose();
+    composer = null;
+  };
+
+  // A device that cannot keep up gets fewer pixels, then no contact shading.
+  let slow = 0, counted = 0;
+  const pace = (delta: number) => {
+    if (delta > 0.2) return; // came back from another tab
+    counted++;
+    if (delta > 0.03) slow++;
+    if (counted < 90) return;
+    if (slow > 45 && quality > 0.5) {
+      if (composer) { dropComposer(); } else quality *= 0.75;
+      layout();
+    }
+    counted = slow = 0;
+  };
+
+  let queued = 0;
+  const draw = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; frame(); }); };
+  const refresh = () => { layout(); frame(); };
+  const watch = () => renderer.setAnimationLoop(still || document.hidden ? null : frame);
+  const move = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = 1 - (e.clientY / window.innerHeight) * 2;
+  };
+  const signalled = () => { for (const m of models) m.sync(); if (still) draw(); };
+  const lost = (e: Event) => { e.preventDefault(); renderer.setAnimationLoop(null); onLost(); };
+  const sizes = new ResizeObserver(refresh);
+  sizes.observe(canvas);
+  sizes.observe(root);
+  window.addEventListener("pointermove", move, { passive: true });
+  window.addEventListener("journey:signal", signalled);
+  if (still) window.addEventListener("scroll", draw, { passive: true });
+  document.addEventListener("visibilitychange", watch);
+  canvas.addEventListener("webglcontextlost", lost);
+  layout();
+  signalled();
+  // Compile and upload every model now, so no scene stutters when it first scrolls in.
+  for (const m of models) m.group.visible = true;
+  renderer.compile(scene, table);
+  frame();
+  watch();
+
+  return {
+    info: () => ({ ...renderer.info.render, quality, ao: !!composer }),
+    dispose() {
+      renderer.setAnimationLoop(null);
+      cancelAnimationFrame(queued);
+      sizes.disconnect();
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("journey:signal", signalled);
+      window.removeEventListener("scroll", draw);
+      document.removeEventListener("visibilitychange", watch);
+      canvas.removeEventListener("webglcontextlost", lost);
+      for (const part of [back, scene, front]) part.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        mesh.geometry?.dispose();
+        for (const material of [mesh.material].flat()) {
+          if (!material) continue;
+          const { map, bumpMap } = material as THREE.MeshStandardMaterial;
+          map?.dispose();
+          bumpMap?.dispose();
+          material.dispose();
+        }
+      });
+      dropComposer();
+      renderer.dispose();
+    },
+  };
+}

@@ -1,0 +1,129 @@
+import type { ShipmentStage, SlotKind } from "./rules";
+
+// Words for the journey homepage. Project facts stay in homeProjects.ts; every number here
+// is a rule from rules.ts or a fact stated in data/cv-en.ts and lib/i18n/dictionaries.ts.
+
+type Step = { status: string; body: string; action: string };
+export type JourneyCopy = {
+  role: string; intro: string; cv: string; email: string;
+  nav: { projects: string; experience: string; certificates: string; blog: string; contact: string; menu: string; switchTo: string; switchLabel: string };
+  skip: string;
+  wind: { lead: string; groups: [string, string, string]; close: string };
+  tryIt: string; made: string; result: string; caseStudy: string; code: string; sample: string; screen: string;
+  shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step> };
+  week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string };
+  slots: { group: string; kinds: Record<SlotKind, string>; start: string; startBody: string; answer: Record<SlotKind, { status: (t: string) => string; body: string }>; speak: string; speaking: string; phrase: string };
+  results: [string, string, string];
+  experience: { title: string; lead: string; rows: { when: string; what: string; where: string; body: string; href?: string; link?: string }[] };
+  contact: { title: string; body: string; blow: string; blown: string; copy: string; copied: string; cv: string };
+};
+
+const VI: JourneyCopy = {
+  role: "Product Owner tại TP. Hồ Chí Minh",
+  intro: "Nhu cầu của người dùng bay tản mác như hạt bồ công anh. Mình gom chúng lại, đặt quy tắc rõ ràng rồi cùng đội làm thành sản phẩm.",
+  cv: "Xem CV", email: "Gửi email",
+  nav: { projects: "Dự án", experience: "Kinh nghiệm", certificates: "Chứng chỉ", blog: "Blog", contact: "Liên hệ", menu: "Menu", switchTo: "EN", switchLabel: "Switch to English" },
+  skip: "Tới phần dự án",
+  wind: { lead: "Mình làm sản phẩm cho", groups: ["nhân viên hải quan,", "câu lạc bộ thể thao", "và người lớn tuổi đi khám."], close: "Mỗi nhóm có một vấn đề riêng, và mỗi sản phẩm bắt đầu từ một quy tắc." },
+  tryIt: "Thử quy tắc", made: "Tài liệu mình làm ra", result: "Kết quả", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.", screen: "Màn hình thật của",
+  shipment: {
+    papers: ["Hóa đơn", "Phiếu đóng gói", "Vận đơn"], have: "Đã có", missing: "Còn thiếu", check: "Cần xem xét", checked: "Đã kiểm",
+    steps: {
+      missing: { status: "Còn thiếu vận đơn", body: "Hệ thống nhắc ngay, trước khi ai đó nộp tờ khai.", action: "Thêm vận đơn" },
+      review: { status: "Phiếu đóng gói cần xem xét", body: "Trọng lượng tịnh 4.160 kg lớn hơn cả bì 4.085 kg.", action: "Mở phiếu đóng gói" },
+      open: { status: "AI đọc nhầm một chữ số", body: "Trên giấy, cả bì là 4.685 kg. Hệ thống chờ bạn sửa, không tự đoán.", action: "Sửa thành 4.685 kg" },
+      clear: { status: "Đủ chứng từ, số liệu khớp", body: "Giờ người phụ trách có thể chuyển hồ sơ sang bước tiếp theo.", action: "Thử lại từ đầu" },
+    },
+  },
+  week: {
+    days: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"], dayNames: ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"],
+    minutes: "Mỗi buổi vận động", unit: "phút", counted: "được tính", short: "chưa đủ phút", off: "nghỉ",
+    pass: "Đạt tuần", passBody: (n) => `${n} ngày đủ 30 phút. Tuần này không phải góp quỹ.`,
+    fail: (n) => `Còn thiếu ${n} ngày`, failBody: "Nếu tuần kết thúc lúc này, 100.000đ sẽ vào quỹ chung.",
+    tooShort: "Buổi dưới 30 phút chưa được tính là một ngày. 100.000đ sẽ vào quỹ chung.",
+  },
+  slots: {
+    group: "Chọn giờ khám", kinds: { free: "còn trống", taken: "đã có người đặt", own: "trùng lịch của bạn" },
+    start: "Chọn một giờ khám", startBody: "Thử cả giờ bị gạch và giờ màu vàng nhé.",
+    answer: {
+      free: { status: (t) => `Giữ được ${t}`, body: "Giờ này còn trống, bạn chỉ cần xác nhận." },
+      taken: { status: (t) => `${t} đã có người đặt`, body: "Ô này khóa lại, không thể đặt chồng lên lịch của người khác." },
+      own: { status: (t) => `${t} trùng lịch của chính bạn`, body: "Bạn đã có một lịch khám khác vào giờ này, nên ô chuyển vàng để nhắc." },
+    },
+    speak: "Xem mẫu câu đặt lịch bằng giọng nói", speaking: "Đang nhận câu nói mẫu", phrase: "Đặt giúp bác lịch khám tim mạch lúc 9 giờ sáng.",
+  },
+  results: [
+    "Chính xác 99,5% ở trường thông tin chung và 100% ở chi tiết hàng hóa, trong mẫu 12 chứng từ thật từ 6 lô hàng.",
+    "Quy tắc tính điểm cho 4 nhóm môn, câu lạc bộ khác có thể cấu hình lại.",
+    "Quy tắc đặt lịch ngăn trùng giờ, dùng chung cho 3 vai trò: bệnh nhân, bác sĩ và admin.",
+  ],
+  experience: {
+    title: "Trước khi viết quy tắc, mình học cách mọi người làm việc.",
+    lead: "Mình phỏng vấn, khảo sát, viết đặc tả rồi cùng làm ra sản phẩm.",
+    rows: [
+      { when: "08/2026 – nay", what: "Business Analyst & Lập trình viên", where: "Smart-Logi", body: "Phỏng vấn đại lý giao nhận và hải quan, viết SRS, kiểm thử AI đọc chứng từ." },
+      { when: "04 – 09/2026", what: "Product Owner & Lập trình viên", where: "StravaOps", body: "Vẽ user flow, đặt quy tắc tính điểm và mức phạt cho câu lạc bộ." },
+      { when: "02 – 06/2026", what: "Product Owner & Lập trình viên chính", where: "ICare", body: "Khảo sát người dùng, thiết kế wireframe, làm việc cùng nhóm 4 người." },
+      { when: "03/2026", what: "Đồng tác giả nghiên cứu AI sinh viên", where: "Cuộc thi NCKH sinh viên, HUIT", body: "Đề tài mạng xã hội tích hợp AI cho sinh viên; mình đóng góp kiến trúc hệ thống và tương tác cốt lõi." },
+      { when: "04 – 11/2026", what: "7 chứng chỉ Google có xác minh", where: "Coursera", body: "Business Intelligence, quản lý dự án, UX, AI, Python và digital marketing.", href: "/certificates/", link: "Xem chứng chỉ" },
+      { when: "đến 2027", what: "Cử nhân Công nghệ Thông tin", where: "Trường Đại học Công Thương TP. Hồ Chí Minh", body: "GPA 3,4 / 4,0.", href: "/resume/", link: "Xem CV đầy đủ" },
+    ],
+  },
+  contact: { title: "Bạn đang có một nhu cầu cần gom lại?", body: "Mình tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", blow: "Thổi", blown: "Hạt đã bay đi", copy: "Sao chép", copied: "Đã chép", cv: "CV (PDF)" },
+};
+
+const EN: JourneyCopy = {
+  role: "Product Owner in Ho Chi Minh City",
+  intro: "User needs drift around like dandelion seeds. I gather them, set clear rules, and help the team grow them into a product.",
+  cv: "View my CV", email: "Email me",
+  nav: { projects: "Projects", experience: "Experience", certificates: "Certificates", blog: "Blog", contact: "Contact", menu: "Menu", switchTo: "VI", switchLabel: "Chuyển sang tiếng Việt" },
+  skip: "Skip to projects",
+  wind: { lead: "I make products for", groups: ["customs staff,", "sports clubs", "and older patients."], close: "Each group has its own problem, and each product starts with one rule." },
+  tryIt: "Try the rule", made: "What I produced", result: "Result", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.", screen: "A real screen from",
+  shipment: {
+    papers: ["Invoice", "Packing list", "Bill of lading"], have: "On file", missing: "Missing", check: "Needs review", checked: "Checked",
+    steps: {
+      missing: { status: "The bill of lading is missing", body: "The system says so right away, before anyone files.", action: "Add the bill of lading" },
+      review: { status: "The packing list needs review", body: "Net weight 4,160 kg is above gross weight 4,085 kg.", action: "Open the packing list" },
+      open: { status: "The AI misread one digit", body: "The paper says 4,685 kg gross. The system waits for you instead of guessing.", action: "Correct it to 4,685 kg" },
+      clear: { status: "All papers in, numbers agree", body: "The person in charge can now move the file to the next step.", action: "Start again" },
+    },
+  },
+  week: {
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], dayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    minutes: "Each session lasts", unit: "min", counted: "counted", short: "too short", off: "rest",
+    pass: "The week passes", passBody: (n) => `${n} days with 30 minutes or more. Nothing goes to the fund.`,
+    fail: (n) => (n === 1 ? "One more day needed" : `${n} more days needed`), failBody: "If the week ended now, 100,000 VND would go to the club fund.",
+    tooShort: "A session under 30 minutes does not count as a day. 100,000 VND would go to the club fund.",
+  },
+  slots: {
+    group: "Pick a time", kinds: { free: "free", taken: "already booked", own: "clashes with your own visit" },
+    start: "Pick an appointment time", startBody: "Try a crossed-out one and the yellow one too.",
+    answer: {
+      free: { status: (t) => `${t} is yours to confirm`, body: "Nobody has this time, so you can book it." },
+      taken: { status: (t) => `${t} is already booked`, body: "The slot stays locked, so nobody can book on top of someone else." },
+      own: { status: (t) => `${t} clashes with your own visit`, body: "You already have another appointment then, so the slot turns yellow to warn you." },
+    },
+    speak: "Show a sample spoken request", speaking: "Taking the sample request", phrase: "Please book me a heart check-up at 9 in the morning.",
+  },
+  results: [
+    "99.5% accuracy on header fields and 100% on line items, in a sample of 12 real documents from 6 shipments.",
+    "Scoring rules for 4 sport groups, which other clubs can configure for themselves.",
+    "Booking rules that prevent overlaps, shared by 3 roles: patient, doctor and admin.",
+  ],
+  experience: {
+    title: "Before I write a rule, I learn how people work.",
+    lead: "I interview, survey, write the spec, then help build the product.",
+    rows: [
+      { when: "Aug 2026 – now", what: "Business Analyst & Developer", where: "Smart-Logi", body: "Interviewed forwarders and customs brokers, wrote the SRS, tested how the AI reads documents." },
+      { when: "Apr – Sep 2026", what: "Product Owner & Developer", where: "StravaOps", body: "Drew the user flows and set the scoring and penalty rules for the club." },
+      { when: "Feb – Jun 2026", what: "Product Owner & Lead Developer", where: "ICare", body: "Surveyed users, designed the wireframes, worked with a 4-member team." },
+      { when: "Mar 2026", what: "Co-author, student AI research", where: "HUIT Student Research Competition", body: "An AI-integrated social network for students; I contributed the system architecture and core interactions." },
+      { when: "Apr – Nov 2026", what: "7 verified Google certificates", where: "Coursera", body: "Business intelligence, project management, UX, AI, Python and digital marketing.", href: "/certificates/", link: "See the certificates" },
+      { when: "until 2027", what: "Bachelor of Information Technology", where: "Ho Chi Minh City University of Industry and Trade", body: "GPA 3.4 / 4.0.", href: "/resume/", link: "See the full CV" },
+    ],
+  },
+  contact: { title: "Got needs that should be gathered?", body: "I am looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", blow: "Blow", blown: "The seeds are away", copy: "Copy", copied: "Copied", cv: "Résumé (PDF)" },
+};
+
+export const JOURNEY_COPY: Record<"en" | "vi", JourneyCopy> = { en: EN, vi: VI };

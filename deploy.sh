@@ -37,7 +37,8 @@ if [ "${SKIP_WAKATIME_SYNC:-0}" != "1" ]; then
 fi
 # Fresh export dir so nothing from an earlier local build is published.
 rm -rf "$REPO_ROOT/portfolio/out"
-bun run build
+# Google Fonts now and then answers with a font URL Next cannot read, which fails the build; a retry gets the usual one.
+bun run build || bun run build || bun run build
 
 echo "Preparing gh-pages branch..."
 cd "$REPO_ROOT"

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { getAllPosts } from "@/lib/mdx";
 import { SITE_CONFIG } from "@/lib/constants";
 import { HomeClient } from "./HomeClient";
 
@@ -32,9 +31,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function Home() {
-  const allPosts = await getAllPosts("blog");
-  const latestPosts = allPosts.slice(0, 3);
-
-  return <HomeClient projects={[]} latestPosts={latestPosts} />;
+export default function Home() {
+  return <HomeClient />;
 }

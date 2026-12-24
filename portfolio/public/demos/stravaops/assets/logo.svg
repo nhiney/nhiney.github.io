@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" role="img" aria-label="StravaOps">
+	<title>StravaOps</title>
+	<g>
+		<rect x="0" y="8" width="64" height="64" rx="14" fill="#0b0d12"/>
+		<path d="M18 38 L32 22 L46 38" transform="translate(0,8)" fill="none" stroke="#fc4c02" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+		<path d="M22 50 L32 38 L42 50" transform="translate(0,8)" fill="none" stroke="#ff7a3d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+		<path d="M12 60 L22 60 L26 55 L31 64 L36 57 L40 60 L52 60" transform="translate(0,8)" fill="none" stroke="#fc4c02" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+	</g>
+	<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="700" font-size="34" letter-spacing="-0.5">
+		<text x="84" y="52" fill="#e6e8ee">Strava</text>
+		<text x="220" y="52" fill="#fc4c02">Ops</text>
+	</g>
+	<rect x="84" y="60" width="156" height="2" rx="1" fill="#fc4c02" opacity="0.3"/>
+</svg>

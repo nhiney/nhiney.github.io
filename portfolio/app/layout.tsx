@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { SITE_CONFIG } from "@/lib/constants";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { OffJourney } from "@/components/layout/OffJourney";
 import { BackgroundEffects } from "@/components/effects/BackgroundEffects";
 import { ScrollProgress } from "@/components/effects/ScrollProgress";
 import { RouteTextPalette } from "@/components/layout/RouteTextPalette";
@@ -29,11 +30,15 @@ const inter = Inter({
   preload: true,
 });
 
+// Only Inter is preloaded: preloading every family cost each page over 500 KB before first paint.
+// The others still load on the pages that use them.
+
 // Hand-written marker for papercraft accents, greetings & margin notes.
 const caveat = Caveat({
   subsets: ["latin", "latin-ext"],
   variable: "--font-caveat",
   display: "swap",
+  preload: false,
   weight: ["400", "500", "600", "700"],
 });
 
@@ -42,6 +47,7 @@ const sora = Sora({
   subsets: ["latin"],
   variable: "--font-sora",
   display: "swap",
+  preload: false,
   weight: ["400", "500", "600", "700"],
 });
 
@@ -49,6 +55,7 @@ const outfit = Outfit({
   subsets: ["latin"],
   variable: "--font-outfit",
   display: "swap",
+  preload: false,
   weight: ["300", "400", "500", "600", "700", "800"],
 });
 
@@ -56,6 +63,7 @@ const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-plus-jakarta",
   display: "swap",
+  preload: false,
   weight: ["400", "500", "600", "700", "800"],
 });
 
@@ -65,6 +73,7 @@ const breathingSerif = Lora({
   subsets: ["latin", "vietnamese"],
   variable: "--font-breathing-serif",
   display: "swap",
+  preload: false,
   weight: ["500", "600", "700"],
 });
 
@@ -72,6 +81,7 @@ const breathingSans = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
   variable: "--font-breathing-sans",
   display: "swap",
+  preload: false,
   weight: ["400", "500", "600", "700"],
 });
 
@@ -79,6 +89,7 @@ const futureLabSerif = Cormorant_Garamond({
   subsets: ["latin", "vietnamese"],
   variable: "--font-future-lab-serif",
   display: "swap",
+  preload: false,
   weight: ["500", "600", "700"],
 });
 
@@ -86,6 +97,7 @@ const futureLabMono = IBM_Plex_Mono({
   subsets: ["latin", "vietnamese"],
   variable: "--font-future-lab-mono",
   display: "swap",
+  preload: false,
   weight: ["400", "500", "600"],
 });
 
@@ -307,11 +319,11 @@ export default function RootLayout({
         <LanguageProvider>
           <PostHogProvider>
             <RouteTextPalette />
-            <ScrollProgress />
+            <OffJourney><ScrollProgress /></OffJourney>
             <BackgroundEffects />
-            <Navbar />
+            <OffJourney><Navbar /></OffJourney>
             <main className="flex-1 relative z-10">{children}</main>
-            <Footer />
+            <OffJourney><Footer /></OffJourney>
             <ServiceWorkerRegistration />
           </PostHogProvider>
         </LanguageProvider>

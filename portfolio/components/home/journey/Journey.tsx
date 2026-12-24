@@ -1,0 +1,232 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+
+import { PrivacyFooterLink } from "@/components/privacy/PrivacyFooterLink";
+import { useLanguage } from "@/context/LanguageContext";
+import { SITE_CONFIG } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+import { HOME_PROJECTS, type HomeProject } from "../homeProjects";
+import { display, text } from "./fonts";
+import { JOURNEY_COPY, type JourneyCopy } from "./journeyCopy";
+import { ShipmentRule, SlotRule, WeekRule } from "./Playables";
+import { signal } from "./signals";
+import s from "./journey.module.css";
+
+const CV_PDF = "/NguyenThiYenNhi_ProductOwner_CV.pdf";
+const EMAIL = SITE_CONFIG.links.email;
+const SCENES = [
+  { station: "harbour", Rule: ShipmentRule, demo: "/demos/smart-logi/index.html" },
+  { station: "track", Rule: WeekRule, demo: "/demos/stravaops/index.html" },
+  { station: "clinic", Rule: SlotRule, demo: "/demos/icare/index.html" },
+] as const;
+
+const click = (event: string, label: string) => ({ "data-analytics-event": event, "data-analytics-label": label });
+
+/** The homepage: one scroll from a night of loose needs to a clear morning. Words are plain HTML; the 3D arrives after. */
+export function Journey() {
+  const { language } = useLanguage();
+  const lang = language === "vi" ? "vi" : "en";
+  const c = JOURNEY_COPY[lang];
+  const projects = HOME_PROJECTS[lang];
+  const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [flat, setFlat] = useState(false); // no WebGL: still pictures instead
+
+  useEffect(() => {
+    let gone = false, dispose = () => {};
+    const load = async () => {
+      const { createStage } = await import("./stage");
+      await document.fonts.ready;
+      if (gone || !canvas.current || !root.current) return;
+      const stage = createStage(canvas.current, {
+        root: root.current,
+        papers: c.shipment.papers,
+        days: c.week.days,
+        still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        onLost: () => setFlat(true),
+      });
+      dispose = stage.dispose;
+      canvas.current.dataset.ready = "true";
+      document.documentElement.dataset.journey = JSON.stringify(stage.info());
+    };
+    load().catch(() => { if (!gone) setFlat(true); });
+    return () => { gone = true; dispose(); };
+  }, [c]);
+
+  // The bar turns from night to paper with the page; one attribute, no re-render.
+  useEffect(() => {
+    const el = root.current!;
+    const paint = () => {
+      const day = el.querySelector("#experience")!.getBoundingClientRect().top < 80;
+      el.dataset.bar = day ? "day" : window.scrollY > 40 ? "night" : "clear";
+    };
+    paint();
+    window.addEventListener("scroll", paint, { passive: true });
+    return () => window.removeEventListener("scroll", paint);
+  }, []);
+
+  return (
+    <div ref={root} id="top" className={cn(s.page, display.variable, text.variable)} data-bar="clear" data-flat={flat}>
+      {/* Keyed by language: the labels are painted into the models. */}
+      {!flat && <canvas key={lang} ref={canvas} className={s.canvas} aria-hidden="true" />}
+      <Bar c={c} lang={lang} />
+
+      <section className={s.hero} data-station="hero">
+        <div className={s.heroText}>
+          <h1 className={s.name}>{SITE_CONFIG.fullName}</h1>
+          <p className={s.role}>{c.role}</p>
+          <p className={s.intro}>{c.intro}</p>
+          <p className={s.actions}>
+            <Link href="/resume/" className={s.primary} {...click("hero_cta_clicked", "cv")}>{c.cv}</Link>
+            <a href={`mailto:${EMAIL}`} className={s.secondary} {...click("contact_channel_clicked", "email_button")}>{c.email}</a>
+            <a href="#projects" className={s.quiet} {...click("hero_cta_clicked", "projects")}>{c.skip}</a>
+          </p>
+        </div>
+      </section>
+
+      <section className={s.wind} data-station="wind">
+        <h2>
+          <span>{c.wind.lead}</span>
+          {c.wind.groups.map((group) => <span key={group}>{group}</span>)}
+        </h2>
+        <p>{c.wind.close}</p>
+      </section>
+
+      <div id="projects">
+        {projects.map((project, i) => (
+          <Project key={project.title} project={project} scene={SCENES[i]} result={c.results[i]} c={c} lang={lang} flat={flat} />
+        ))}
+      </div>
+
+      <section id="experience" className={s.experience} data-station="experience">
+        <header>
+          <h2>{c.experience.title}</h2>
+          <p>{c.experience.lead}</p>
+        </header>
+        <ol>
+          {c.experience.rows.map((row) => (
+            <li key={row.where}>
+              <p className={s.when}>{row.when}</p>
+              <div>
+                <h3>{row.what}</h3>
+                <p className={s.where}>{row.where}</p>
+                <p>{row.body}</p>
+                {row.href && <p><Link href={row.href}>{row.link}</Link></p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <Contact c={c} />
+    </div>
+  );
+}
+
+function Bar({ c, lang }: { c: JourneyCopy; lang: "en" | "vi" }) {
+  const { setLanguage } = useLanguage();
+  const menu = useRef<HTMLDetailsElement>(null);
+  const close = () => menu.current?.removeAttribute("open");
+  const links = (
+    <>
+      <a href="#projects" onClick={close}>{c.nav.projects}</a>
+      <a href="#experience" onClick={close}>{c.nav.experience}</a>
+      <Link href="/certificates/">{c.nav.certificates}</Link>
+      <Link href="/blog/">{c.nav.blog}</Link>
+      <a href="#contact" onClick={close}>{c.nav.contact}</a>
+    </>
+  );
+  return (
+    <header className={s.bar}>
+      <a href="#top" className={s.brand}>Yến Nhi</a>
+      <nav className={s.links}>{links}</nav>
+      <button type="button" className={s.lang} aria-label={c.nav.switchLabel} onClick={() => setLanguage(lang === "vi" ? "en" : "vi")}>{c.nav.switchTo}</button>
+      <Link href="/resume/" className={s.barCv} {...click("hero_cta_clicked", "cv_bar")}>CV</Link>
+      <details ref={menu} className={s.menu} onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
+        <summary>{c.nav.menu}</summary>
+        <nav>{links}</nav>
+      </details>
+    </header>
+  );
+}
+
+function Project({ project: p, scene, result, c, lang, flat }: { project: HomeProject; scene: (typeof SCENES)[number]; result: string; c: JourneyCopy; lang: string; flat: boolean }) {
+  const { station, Rule, demo } = scene;
+  const id = p.title.toLowerCase();
+  const picture = <img src={`/journey/${station}.webp`} width={1200} height={900} alt="" className={s.stillPicture} />; // eslint-disable-line @next/next/no-img-element -- static export
+  return (
+    <article id={id} aria-labelledby={`${id}-title`}>
+      <div className={s.play} data-station={station}>
+        {flat && picture}
+        <noscript>{picture}</noscript>
+        <div className={s.sheet}>
+          <h2 id={`${id}-title`} className={s.title}>{p.title}</h2>
+          <p className={s.meta}>{p.role}, <span>{p.period}</span></p>
+          <p className={s.problem}>{p.problem}</p>
+          <Rule c={c} />
+        </div>
+      </div>
+
+      <div className={s.proof} data-kind={p.visual.kind}>
+        <div className={s.shots}>
+          {p.visual.src.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element -- static export, files are already sized
+            <img key={src} src={src} width={p.visual.size[0]} height={p.visual.size[1]} loading="lazy" decoding="async" alt={i === 0 ? `${c.screen} ${p.title}: ${p.rules[0].title}` : `${c.screen} ${p.title}: ${p.rules[i]?.title ?? ""}`} />
+          ))}
+        </div>
+        <div className={s.facts}>
+          <Fact title={c.result}>{result}</Fact>
+          <Fact title={c.made}>{p.artifacts.join(", ")}.</Fact>
+          <p className={s.projectLinks}>
+            <a href={`${demo}?lang=${lang}`} target="_blank" rel="noopener" className={s.dark} {...click("project_live_clicked", p.title)}>{lang === "vi" ? "Mở bản demo" : "Open the demo"}</a>
+            <Link href={p.page!} {...click("project_page_clicked", p.title)}>{c.caseStudy}</Link>
+            {p.repo && <a href={p.repo} target="_blank" rel="noopener noreferrer" {...click("project_repo_clicked", p.title)}>{c.code}</a>}
+          </p>
+          <p className={s.note}>{c.sample}</p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Fact({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h3>{title}</h3>
+      <p>{children}</p>
+    </div>
+  );
+}
+
+function Contact({ c }: { c: JourneyCopy }) {
+  const [blown, setBlown] = useState(false);
+  const [copied, setCopied] = useState(false);
+  return (
+    <section id="contact" className={s.contact} data-station="contact">
+      <div className={s.contactText}>
+        <h2>{c.contact.title}</h2>
+        <p>{c.contact.body}</p>
+        <p className={s.mail}>
+          <a href={`mailto:${EMAIL}`} {...click("contact_channel_clicked", "email")}>{EMAIL}</a>
+          <button type="button" aria-live="polite" onClick={() => navigator.clipboard.writeText(EMAIL).then(() => setCopied(true), () => {})} {...click("contact_channel_clicked", "email_copy")}>
+            {copied ? c.contact.copied : c.contact.copy}
+          </button>
+        </p>
+        <p className={s.contactLinks}>
+          <a href={CV_PDF} target="_blank" rel="noopener" {...click("contact_channel_clicked", "cv")}>{c.contact.cv}</a>
+          <a href={SITE_CONFIG.links.linkedin} target="_blank" rel="noopener noreferrer" {...click("contact_channel_clicked", "linkedin")}>LinkedIn</a>
+          <a href={SITE_CONFIG.links.github} target="_blank" rel="noopener noreferrer" {...click("contact_channel_clicked", "github")}>GitHub</a>
+        </p>
+      </div>
+      <button type="button" className={s.blow} disabled={blown} onClick={() => { setBlown(true); signal({ blown: 1 }); }}>
+        {blown ? c.contact.blown : c.contact.blow}
+      </button>
+      <footer className={s.foot}>
+        <span>© 2026 {SITE_CONFIG.fullName}</span>
+        <PrivacyFooterLink />
+      </footer>
+    </section>
+  );
+}

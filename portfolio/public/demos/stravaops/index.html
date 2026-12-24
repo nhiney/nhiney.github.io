@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StravaOps — Demo tương tác bảng xếp hạng CLB</title>
+<meta name="description" content="Bản demo tương tác của StravaOps: bảng xếp hạng tuần, chấm ĐẠT/TRƯỢT theo luật cấu hình được, extension đồng bộ Strava, tường phạt và trang vận hành.">
+<meta name="theme-color" content="#07131a">
+<link rel="stylesheet" href="styles.css">
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded');</script>
+</head>
+<body>
+<div class="stage">
+  <aside class="panel" id="panel" aria-label="Kịch bản demo" data-t-aria></aside>
+  <div class="win-wrap">
+    <div class="mobile-bar" id="mobile-bar"></div>
+    <div class="win" role="region" aria-label="Cửa sổ trình duyệt mô phỏng" data-t-aria>
+      <div class="win-top">
+        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="btabs" id="btabs" role="group" aria-label="Tab trình duyệt" data-t-aria></div>
+      </div>
+      <div class="win-bar" aria-hidden="true"><span class="url-lock"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="url" id="url"></span></div>
+      <div class="app" id="app" data-theme="dark">
+        <main class="screen" id="screen"></main>
+        <div id="modal"></div>
+        <div class="toasts" id="toasts" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="shared.js"></script>
+<script src="copy.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

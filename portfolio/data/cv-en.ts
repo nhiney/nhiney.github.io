@@ -70,9 +70,9 @@ export const CV_EN: CVData = {
       ],
       tech: "Next.js · TypeScript · PostgreSQL · Strava OAuth/API",
       techPills: ["Next.js", "TypeScript", "PostgreSQL", "Strava OAuth/API"],
-      cover: "/projects/stravaops-rules.webp",
+      cover: "/projects/stravaops-rules-demo.webp",
       gallery: [
-        { src: "/projects/stravaops-rules.webp", caption: "Scoring rules" },
+        { src: "/projects/stravaops-rules-demo.webp", caption: "Scoring rules" },
       ],
     },
     {
