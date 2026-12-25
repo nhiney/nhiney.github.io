@@ -5,5 +5,5 @@ import { redirect } from "next/navigation";
 export const metadata: Metadata = { robots: { index: false, follow: true } };
 
 export default function ProjectsPage() {
-  redirect("/");
+  redirect("/#projects");
 }

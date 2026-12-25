@@ -860,7 +860,7 @@ export const dictionaries = {
         hero: {
           badge: "Achievements",
           title: "Certificates",
-          description: "A collection of certifications, formal courses, professional workshops, and self-directed learning throughout my journey of developing technical and technology skills.",
+          description: "Google certificates on Coursera, from project management and UX to data and AI. Open any of them to check it on the issuer's site.",
         },
         view_certificate: "View Certificate",
         view_image: "View Image",
@@ -938,10 +938,8 @@ export const dictionaries = {
         hero: {
           badge: "Open to connect",
           title: "Let's talk",
-          description: "If my work fits a role, collaboration, or project you have in mind, reach me through the direct contact channels below.",
+          description: "I am looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7). A question about a project is welcome too.",
         },
-        interest_projects: "Project, collaboration, and Product Owner opportunities are welcome.",
-        interest_articles: "Questions about portfolio projects, system analysis, backend work, or certificates are welcome too.",
         cta_email: "Email me",
         cta_linkedin: "LinkedIn",
         cta_github: "GitHub",
@@ -1810,7 +1808,7 @@ export const dictionaries = {
         hero: {
           badge: "Thành tựu",
           title: "Chứng chỉ",
-          description: "Hồ sơ tổng hợp các chứng chỉ, khóa học chính quy, workshop chuyên môn và quá trình tự học của tôi trong suốt hành trình phát triển kỹ năng kỹ thuật và công nghệ.",
+          description: "Các chứng chỉ Google trên Coursera, từ quản lý dự án, UX đến dữ liệu và AI. Bạn mở từng cái để kiểm tra trên trang của đơn vị cấp.",
         },
         view_certificate: "Xem chứng chỉ",
         view_image: "Xem ảnh chứng chỉ",
@@ -1887,15 +1885,13 @@ export const dictionaries = {
       waitlist: {
         hero: {
           badge: "Sẵn sàng kết nối",
-          title: "Cùng trao đổi nhé",
-          description: "Nếu hồ sơ của mình phù hợp với vị trí, cơ hội hợp tác hoặc dự án bạn đang nghĩ tới, hãy liên hệ qua các kênh bên dưới.",
+          title: "Mình nghe đây, bạn cứ viết.",
+          description: "Mình đang tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7). Bạn muốn hỏi thêm về một dự án cũng được.",
         },
-        interest_projects: "Mình sẵn sàng trao đổi về dự án, hợp tác và cơ hội Product Owner.",
-        interest_articles: "Bạn cũng có thể hỏi về portfolio, phân tích hệ thống, backend hoặc chứng chỉ.",
         cta_email: "Gửi email",
         cta_linkedin: "LinkedIn",
         cta_github: "GitHub",
-        email_subject: "Quan tam tu portfolio",
+        email_subject: "Chào Nhi, mình xem portfolio của bạn",
         privacy_note: "Trang này không thu thập hoặc lưu email. Tin nhắn chỉ được xử lý qua ứng dụng liên hệ mà bạn chọn.",
       },
     },

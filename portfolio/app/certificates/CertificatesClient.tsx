@@ -64,6 +64,11 @@ const CATEGORY_SHORT: Record<string, string> = {
   "Internet Technology": "Internet",
 };
 
+// The ones closest to a Product Owner's work come first; the rest keep the file's order.
+const ORDER = ["Project Management", "Design", "Data", "AI"];
+const rank = (c: Certificate) => (ORDER.indexOf(c.category) + 1 || ORDER.length + 1);
+const CERTIFICATES = certificatesData.filter((c) => (c as Certificate & { type?: string }).type !== "standalone_course").sort((a, b) => rank(a) - rank(b));
+
 const dotColor = (category: string) => CATEGORY_DOT[category] ?? "bg-primary";
 
 export function CertificatesClient() {
@@ -91,25 +96,21 @@ export function CertificatesClient() {
   const [activeCourse, setActiveCourse] = useState<CourseEntry | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
-  const isStandaloneCourse = (c: Certificate) =>
-    (c as Certificate & { type?: string }).type === "standalone_course";
-
   const categories = useMemo(
-    () => [...new Set(certificatesData.filter((c) => !isStandaloneCourse(c)).map((c) => c.category))],
+    () => [...new Set(CERTIFICATES.map((c) => c.category))],
     [],
   );
 
   const filteredCerts = useMemo(
-    () => {
-      const certs = certificatesData.filter((c) => !isStandaloneCourse(c));
-      return categoryFilter === "all" ? certs : certs.filter((c) => c.category === categoryFilter);
-    },
+    () => (categoryFilter === "all" ? CERTIFICATES : CERTIFICATES.filter((c) => c.category === categoryFilter)),
     [categoryFilter],
   );
 
+  const opener = useRef<HTMLElement>(null); // the card to give the keyboard back to
   const modalOpen = active !== null || activeCourse !== null;
   useEffect(() => {
     if (!modalOpen) return;
+    const card = opener.current;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setActive(null);
@@ -121,6 +122,7 @@ export function CertificatesClient() {
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
+      card?.focus({ preventScroll: true });
     };
   }, [modalOpen]);
 
@@ -168,12 +170,13 @@ export function CertificatesClient() {
               return (
                 <FadeIn key={cert.id} delay={i * 0.05} className="h-full">
                   <article
-                    onClick={() => setActive(cert)}
+                    onClick={(e) => { opener.current = e.currentTarget; setActive(cert); }}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
+                        opener.current = e.currentTarget;
                         setActive(cert);
                       }
                     }}
@@ -192,10 +195,10 @@ export function CertificatesClient() {
 
                     {/* Caption */}
                     <div className="flex flex-1 flex-col px-2 pb-2 pt-3.5">
-                      <h3 className="min-h-[2.45rem] text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+                      <h3 className="text-base font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
                         {cert.title}
                       </h3>
-                      <div className="mt-2 flex min-w-0 items-center gap-2 text-[11px] text-muted-foreground">
+                      <div className="mt-2 flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
                         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotColor(cert.category)}`} />
                         <span className="min-w-0 truncate">{cert.issuer}</span>
                         <span className="text-border/80">·</span>
@@ -211,7 +214,7 @@ export function CertificatesClient() {
         {filteredCerts.length > 0 && (
           <FadeIn
             delay={0.2}
-            className="flex items-center justify-center gap-2 pt-2 text-center text-xs text-muted-foreground"
+            className="flex items-center justify-center gap-2 pt-2 text-center text-sm text-muted-foreground"
           >
             <ShieldCheck size={13} className="shrink-0 text-emerald-500" />
             <span>{t("pages.certificates.trust")}</span>
@@ -244,6 +247,7 @@ export function CertificatesClient() {
             >
               <button
                 type="button"
+                autoFocus
                 onClick={() => setActive(null)}
                 aria-label={t("pages.certificates.close")}
                 className="absolute right-3 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-background/80 text-foreground backdrop-blur-md transition-colors hover:border-primary/50 hover:text-primary"
