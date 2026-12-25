@@ -17,16 +17,31 @@ function useStory(index: number) {
   return { lang, c: JOURNEY_COPY[lang], projects: HOME_PROJECTS[lang], project: HOME_PROJECTS[lang][index] };
 }
 
-/** The top of a case study: the homepage's frame for this product, then its key decision and what it cost. */
+/** The top of a case study: the homepage's frame for this product, then its key decision and one requirement as it is written. */
 export function CaseStory({ index }: { index: number }) {
   const { lang, c, projects, project } = useStory(index);
-  const item = c.principles.items[index];
+  const item = c.principles.items[index], trace = c.trace.items[index];
   return (
     <div className={f.island}>
       <ProjectFrame project={project} index={index} count={projects.length} demo="" c={c} lang={lang} own />
       <div className={cn(f.frames, f.keyDecision)}>
         <h2>{item.line}</h2>
         <Decision item={item} c={c} />
+      </div>
+      <div className={cn(f.frames, f.trace)}>
+        <h2>{c.trace.title}</h2>
+        <div>
+          <h3>{c.trace.story}</h3>
+          <p>{trace.story}</p>
+        </div>
+        <div>
+          <h3>{c.trace.accept}</h3>
+          {trace.cases.map((name) => (
+            <dl key={name}>
+              {c.spec.cases[name].map((line, i) => <div key={line}><dt>{c.spec.words[i]}</dt><dd>{line}</dd></div>)}
+            </dl>
+          ))}
+        </div>
       </div>
     </div>
   );

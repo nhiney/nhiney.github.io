@@ -23,6 +23,8 @@ export type JourneyCopy = {
   slots: { group: string; kinds: Record<SlotKind, string>; start: string; startBody: string; answer: Record<SlotKind, { status: (t: string) => string; body: string }>; speak: string; speaking: string; phrase: string };
   /** The requirement behind what the visitor just did: given, when, then. */
   spec: { title: string; words: [string, string, string]; cases: Record<SpecCase, [string, string, string]> };
+  /** One requirement per product, for its case study: the story and which cases above accept it. */
+  trace: { title: string; story: string; accept: string; items: { story: string; cases: SpecCase[] }[] };
   /** One belief per product, the choice that proves it and what that choice cost. */
   principles: { title: string; lead: string; chose: string; price: string; items: [Principle, Principle, Principle] };
   backlog: {
@@ -96,6 +98,14 @@ const VI: JourneyCopy = {
       taken: ["một giờ khám đã có người đặt", "bệnh nhân khác chọn giờ đó", "khóa ô và mời chọn giờ khác"],
       own: ["bệnh nhân đã có lịch khám vào giờ này", "họ chọn đúng giờ đó với bác sĩ khác", "báo trùng lịch, không tạo lịch mới"],
     },
+  },
+  trace: {
+    title: "Một yêu cầu, viết ra thế nào.", story: "User story", accept: "Tiêu chí nghiệm thu",
+    items: [
+      { story: "Là nhân viên làm tờ khai, tôi muốn biết ngay chỗ số liệu không khớp giữa các chứng từ, để sửa trước khi nộp.", cases: ["review", "open"] },
+      { story: "Là admin câu lạc bộ, tôi muốn đổi quy tắc giữa mùa mà kết quả các tuần cũ vẫn giữ nguyên, để không phải giải thích lại.", cases: ["version"] },
+      { story: "Là bệnh nhân lớn tuổi, tôi muốn chỉ đặt được giờ còn trống, để không đến nơi mới biết bị trùng.", cases: ["taken", "own"] },
+    ],
   },
   principles: {
     title: "Cách mình ra quyết định.", lead: "Ba sản phẩm khác nhau, một niềm tin chung: phần mềm gánh việc lặp lại, con người giữ quyền quyết định.", chose: "Mình chọn", price: "Cái giá",
@@ -202,6 +212,14 @@ const EN: JourneyCopy = {
       taken: ["a time someone has booked", "another patient picks it", "keep it locked and offer other times"],
       own: ["a patient with a visit at this time", "they pick the same time with another doctor", "warn about the clash and create nothing"],
     },
+  },
+  trace: {
+    title: "One requirement, written down.", story: "User story", accept: "Acceptance criteria",
+    items: [
+      { story: "As an operator preparing a declaration, I want to see at once where the documents disagree, so that I can fix it before filing.", cases: ["review", "open"] },
+      { story: "As a club admin, I want to change the rules mid-season while past weeks keep their results, so that nothing has to be argued again.", cases: ["version"] },
+      { story: "As an older patient, I want to book only times that are really free, so that I do not find out about a clash at the clinic.", cases: ["taken", "own"] },
+    ],
   },
   principles: {
     title: "How I decide.", lead: "Three different products, one belief: software carries the repeated work, people keep the decision.", chose: "I chose", price: "The price",
