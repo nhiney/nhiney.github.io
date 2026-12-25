@@ -17,7 +17,7 @@ export type JourneyCopy = {
   work: { title: string; lead: string; problem: string; demo: string; others: string; github: string };
   /** What to do at each playable rule: heading and one line. */
   play: [[string, string], [string, string], [string, string]];
-  made: string; /** Leads to the swimlane chart in the case study. */ flow: string; caseStudy: string; code: string; sample: string;
+  /** Heads the list of her own work in a case study. */ did: string; made: string; /** Leads to the swimlane chart in the case study. */ flow: string; caseStudy: string; code: string; sample: string;
   shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step>; paper: string; read: string; digit: (d: string) => string; same: (d: string) => string };
   week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string; ruleLabel: string; need: (n: number) => string; version: (n: number) => string; easier: string; harder: string; lastWeek: (active: number, version: number) => string };
   slots: { group: string; kinds: Record<SlotKind, string>; start: string; startBody: string; answer: Record<SlotKind, { status: (t: string) => string; body: string }>; speak: string; speaking: string; phrase: string };
@@ -54,7 +54,7 @@ const VI: JourneyCopy = {
     ["Bạn thử chấm một tuần.", "Đổi số phút tập hoặc đổi quy tắc, rồi xem tuần này đạt hay chưa."],
     ["Bạn thử đặt một giờ khám.", "Chạm vào giờ đã có người, hoặc giờ trùng với lịch của chính bạn."],
   ],
-  made: "Tài liệu mình làm ra", flow: "Xem sơ đồ quy trình", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.",
+  did: "Mình đã làm gì", made: "Tài liệu mình làm ra", flow: "Xem sơ đồ quy trình", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.",
   shipment: {
     papers: ["Hóa đơn", "Phiếu đóng gói", "Vận đơn"], have: "Đã có", missing: "Còn thiếu", check: "Cần xem xét", checked: "Đã kiểm",
     steps: {
@@ -186,7 +186,7 @@ const EN: JourneyCopy = {
     ["Judge a week yourself.", "Change the minutes or the rule, then see whether the week passes."],
     ["Book a visit yourself.", "Press a time someone has taken, or one that clashes with your own visit."],
   ],
-  made: "What I produced", flow: "See the process chart", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.",
+  did: "What I did", made: "What I produced", flow: "See the process chart", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.",
   shipment: {
     papers: ["Invoice", "Packing list", "Bill of lading"], have: "On file", missing: "Missing", check: "Needs review", checked: "Checked",
     steps: {

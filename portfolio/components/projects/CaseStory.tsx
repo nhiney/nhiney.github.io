@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { HOME_PROJECTS } from "@/components/home/homeProjects";
-import { Decision, ProjectFrame } from "@/components/home/journey/Frames";
+import { Decision, ProjectFrame, localNumber } from "@/components/home/journey/Frames";
 import { JOURNEY_COPY } from "@/components/home/journey/journeyCopy";
 import f from "@/components/home/journey/frames.module.css";
 import { useLanguage } from "@/context/LanguageContext";
@@ -20,13 +20,17 @@ function useStory(index: number) {
   return { lang, c: JOURNEY_COPY[lang], projects: HOME_PROJECTS[lang], project: HOME_PROJECTS[lang][index] };
 }
 
-/** The top of a case study: the homepage's frame for this product, then its key decision, one requirement as it is written and how work moves through it. */
+/** The top of a case study: the homepage's frame for this product, what she did, then its key decision, one requirement as it is written and how work moves through it. */
 export function CaseStory({ index }: { index: number }) {
   const { lang, c, projects, project } = useStory(index);
   const item = c.principles.items[index], trace = c.trace.items[index];
   return (
     <div className={f.island}>
       <ProjectFrame project={project} index={index} count={projects.length} demo="" c={c} lang={lang} own />
+      <div className={cn(f.frames, f.did)}>
+        <h2>{c.did}</h2>
+        <ul>{project.actions.map((line) => <li key={line}>{localNumber(line, lang)}</li>)}</ul>
+      </div>
       <div className={cn(f.frames, f.keyDecision)}>
         <h2>{item.line}</h2>
         <Decision item={item} c={c} />

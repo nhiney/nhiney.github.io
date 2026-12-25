@@ -15,7 +15,7 @@ const LAYOUTS = ["lead", "right", "left"] as const;
 
 const click = (event: string, label: string) => ({ "data-analytics-event": event, "data-analytics-label": label });
 /** Vietnamese writes decimals with a comma (99,5%). */
-const localNumber = (value: string, lang: string) => (lang === "vi" ? value.replace(/(\d)\.(\d)/g, "$1,$2") : value);
+export const localNumber = (value: string, lang: string) => (lang === "vi" ? value.replace(/(\d)\.(\d)/g, "$1,$2") : value);
 const slug = (title: string) => title.toLowerCase();
 
 /** The three products on the first screen: their real screens together, three results. Pointing at a result shows that product alone (frames.module.css). */
@@ -32,7 +32,7 @@ export function Showcase({ projects, lang }: { projects: HomeProject[]; lang: st
         {projects.map(({ title, visual: { kind, src, size } }) => (
           <div key={title} data-kind={kind} data-project={slug(title)}>
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp */}
-            {src.map((img) => <img key={img} src={img} alt="" width={size[0]} height={size[1]} />)}
+            {src.map((img) => <img key={img} src={img} alt="" width={size[0]} height={size[1]} loading="lazy" />)}
           </div>
         ))}
       </div>
