@@ -55,7 +55,7 @@ export function Navbar() {
         <div className="flex items-center gap-3 shrink-0">
           <Link
             href="/"
-            className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight transition-opacity hover:opacity-80 whitespace-nowrap"
+            className="flex items-center gap-2.5 text-[15px] max-[359px]:text-[13px] font-semibold tracking-tight transition-opacity hover:opacity-80 whitespace-nowrap"
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, small local avatar */}
             <img src="/avatar.jpg" alt="" width={28} height={28} className="h-7 w-7 max-[359px]:hidden rounded-full object-cover ring-1 ring-border" />

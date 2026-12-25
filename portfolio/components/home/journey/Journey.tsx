@@ -40,6 +40,9 @@ export function Journey() {
     let gone = false, dispose = () => {};
     const load = async () => {
       if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return setFlat(true);
+      // The saved language arrives a frame after the first paint; without this wait the whole scene is built twice.
+      await new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(next)));
+      if (gone) return;
       const { createStage } = await import("./stage");
       if (gone || !root.current) return;
       // The labels are painted once, so their letters must be here first: Vietnamese ones load on demand.
@@ -125,7 +128,7 @@ export function Journey() {
         {projects.map((project, i) => (
           <article key={project.title} id={project.title.toLowerCase()} aria-labelledby={`${project.title.toLowerCase()}-title`}>
             <ProjectFrame project={project} index={i} count={projects.length} demo={SCENES[i].demo} c={c} lang={lang} />
-            <Play project={project} scene={SCENES[i]} c={c} flat={flat} />
+            <Play scene={SCENES[i]} invite={c.play[i]} c={c} flat={flat} />
           </article>
         ))}
         <More c={c} />
@@ -205,7 +208,7 @@ function Bar({ c, lang }: { c: JourneyCopy; lang: "en" | "vi" }) {
 }
 
 /** The product's first rule, playable beside its model. */
-function Play({ project: p, scene, c, flat }: { project: HomeProject; scene: (typeof SCENES)[number]; c: JourneyCopy; flat: boolean }) {
+function Play({ scene, invite, c, flat }: { scene: (typeof SCENES)[number]; invite: [string, string]; c: JourneyCopy; flat: boolean }) {
   const { station, Rule, opening } = scene;
   const [ran, setRan] = useState<SpecCase>(opening);
   const picture = <img src={`/journey/${station}.webp`} width={1200} height={900} alt="" className={s.stillPicture} />; // eslint-disable-line @next/next/no-img-element -- static export
@@ -214,8 +217,8 @@ function Play({ project: p, scene, c, flat }: { project: HomeProject; scene: (ty
       <div className={s.desk}>
         <div className={s.sheet}>
           <div>
-            <h3 className={s.title}>{p.rules[0].title}</h3>
-            <p className={s.problem}>{p.rules[0].text}</p>
+            <h3 className={s.title}>{invite[0]}</h3>
+            <p className={s.problem}>{invite[1]}</p>
           </div>
           {/* On phones the model stands in the space above the rule, so both are in view while playing. */}
           <div className={s.stand} data-stand>

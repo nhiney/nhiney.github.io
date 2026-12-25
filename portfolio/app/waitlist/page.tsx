@@ -34,7 +34,7 @@ export default function ContactPage() {
           href={mailHref}
           data-analytics-event="contact_channel_clicked"
           data-analytics-label="email"
-          className="text-xl font-semibold underline decoration-primary decoration-2 underline-offset-8 transition-colors [overflow-wrap:anywhere] hover:text-primary sm:text-3xl"
+          className="text-lg font-semibold underline min-[360px]:text-xl decoration-primary decoration-2 underline-offset-8 transition-colors [overflow-wrap:anywhere] hover:text-primary sm:text-3xl"
         >
           {email}
         </a>

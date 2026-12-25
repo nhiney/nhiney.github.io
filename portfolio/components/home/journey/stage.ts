@@ -332,8 +332,24 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     watch();
   };
 
+  const free = () => {
+    for (const part of [back, scene, front]) part.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      mesh.geometry?.dispose();
+      for (const material of [mesh.material].flat()) {
+        if (!material) continue;
+        (material as THREE.MeshStandardMaterial).map?.dispose();
+        material.dispose();
+      }
+    });
+    renderer.dispose();
+    // three keeps one shared texture that holds on to every renderer, so let the context go by hand.
+    renderer.forceContextLoss();
+  };
+
+  const ready = prepare();
   return {
-    ready: prepare(),
+    ready,
     info: () => ({ ...renderer.info.render, quality }),
     dispose() {
       gone = true;
@@ -346,18 +362,8 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       window.removeEventListener("scroll", draw);
       document.removeEventListener("visibilitychange", watch);
       canvas.removeEventListener("webglcontextlost", lost);
-      for (const part of [back, scene, front]) part.traverse((o) => {
-        const mesh = o as THREE.Mesh;
-        mesh.geometry?.dispose();
-        for (const material of [mesh.material].flat()) {
-          if (!material) continue;
-          (material as THREE.MeshStandardMaterial).map?.dispose();
-          material.dispose();
-        }
-      });
-      renderer.dispose();
-      // three keeps one shared texture that holds on to every renderer, so let the context go by hand.
-      renderer.forceContextLoss();
+      // three goes on asking the materials whether their shaders are ready, so they must outlive the compiling.
+      ready.catch(() => {}).then(free);
     },
   };
 }

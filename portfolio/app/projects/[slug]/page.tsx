@@ -36,13 +36,13 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
     title: project.title,
     description: project.description,
     alternates: {
-      canonical: `/projects/${slug}`,
+      canonical: `/projects/${slug}/`,
     },
     openGraph: {
       title: project.title,
       description: project.description,
       type: "article",
-      url: `${SITE_CONFIG.url}/projects/${slug}`,
+      url: `${SITE_CONFIG.url}/projects/${slug}/`,
       images: [
         {
           url: ogImage,
@@ -80,8 +80,35 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     ["Impact", project.impact],
   ].filter((f): f is [string, string] => Boolean(f[1]));
 
+  const url = `${SITE_CONFIG.url}/projects/${slug}/`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": `${url}#project`,
+        url,
+        name: project.title,
+        description: project.description,
+        image: `${SITE_CONFIG.url}/og/projects/${slug}.png`,
+        dateCreated: project.date,
+        inLanguage: Object.keys(project.i18n ?? { en: 1 }),
+        keywords: project.tags?.join(", "),
+        creator: { "@type": "Person", "@id": `${SITE_CONFIG.url}/#person`, name: SITE_CONFIG.fullName, url: SITE_CONFIG.url },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_CONFIG.fullName, item: SITE_CONFIG.url },
+          { "@type": "ListItem", position: 2, name: project.title, item: url },
+        ],
+      },
+    ],
+  };
+
   return (
     <Container>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Section className={story >= 0 ? "py-8 md:py-12" : "py-20 md:py-28"}>
         <FadeIn>
           {story >= 0 ? (

@@ -15,6 +15,8 @@ export type JourneyCopy = {
   /** Hard spaces keep compound words on one line. */
   wind: { lead: string; groups: [string, string, string] };
   work: { title: string; lead: string; problem: string; demo: string; others: string; github: string };
+  /** What to do at each playable rule: heading and one line. */
+  play: [[string, string], [string, string], [string, string]];
   tryIt: string; made: string; caseStudy: string; code: string; sample: string;
   shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step>; paper: string; read: string; digit: (d: string) => string; same: (d: string) => string };
   week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string; ruleLabel: string; need: (n: number) => string; version: (n: number) => string; easier: string; harder: string; lastWeek: (active: number, version: number) => string };
@@ -43,6 +45,11 @@ const VI: JourneyCopy = {
   brief: { open: "Tóm tắt 30 giây", seeking: "Đang tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", projects: "Ba sản phẩm", also: "Học vấn và chứng chỉ", copy: "Sao chép để gửi đồng nghiệp", copied: "Đã chép", close: "Đóng" },
   wind: { lead: "Mình làm sản phẩm cho", groups: ["nhân\u00a0viên hải\u00a0quan,", "câu\u00a0lạc\u00a0bộ thể\u00a0thao và", "người lớn\u00a0tuổi đi\u00a0khám."] },
   work: { title: "Từ đặc tả đến màn hình.", lead: "Chọn một quy tắc để xem nó nằm ở đâu trong sản phẩm.", problem: "Vấn đề", demo: "Mở bản demo", others: "Code các dự án khác mình để trên GitHub.", github: "Xem trên GitHub" },
+  play: [
+    ["Bạn thử kiểm lô hàng này.", "Thêm chứng từ còn thiếu, rồi sửa chữ số mà AI đọc nhầm."],
+    ["Bạn thử chấm một tuần.", "Đổi số phút tập hoặc đổi quy tắc, rồi xem tuần này đạt hay chưa."],
+    ["Bạn thử đặt một giờ khám.", "Chạm vào giờ đã có người, hoặc giờ trùng với lịch của chính bạn."],
+  ],
   tryIt: "Thử quy tắc", made: "Tài liệu mình làm ra", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.",
   shipment: {
     papers: ["Hóa đơn", "Phiếu đóng gói", "Vận đơn"], have: "Đã có", missing: "Còn thiếu", check: "Cần xem xét", checked: "Đã kiểm",
@@ -144,6 +151,11 @@ const EN: JourneyCopy = {
   brief: { open: "30-second summary", seeking: "Looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", projects: "Three products", also: "Education and certificates", copy: "Copy to send to a colleague", copied: "Copied", close: "Close" },
   wind: { lead: "I make products for", groups: ["customs\u00a0staff,", "sports\u00a0clubs and", "older\u00a0patients."] },
   work: { title: "From spec to screen.", lead: "Pick a rule to see where it sits in the product.", problem: "The problem", demo: "Open the demo", others: "Code for my other projects is on GitHub.", github: "View on GitHub" },
+  play: [
+    ["Check this shipment yourself.", "Add the missing document, then fix the digit the AI misread."],
+    ["Judge a week yourself.", "Change the minutes or the rule, then see whether the week passes."],
+    ["Book a visit yourself.", "Press a time someone has taken, or one that clashes with your own visit."],
+  ],
   tryIt: "Try the rule", made: "What I produced", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.",
   shipment: {
     papers: ["Invoice", "Packing list", "Bill of lading"], have: "On file", missing: "Missing", check: "Needs review", checked: "Checked",

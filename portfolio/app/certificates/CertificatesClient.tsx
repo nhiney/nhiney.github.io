@@ -198,9 +198,9 @@ export function CertificatesClient() {
                       <h3 className="text-base font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
                         {cert.title}
                       </h3>
-                      <div className="mt-2 flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
+                      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
                         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotColor(cert.category)}`} />
-                        <span className="min-w-0 truncate">{cert.issuer}</span>
+                        <span>{cert.issuer}</span>
                         <span className="text-border/80">·</span>
                         <span className="shrink-0">{locDate(cert.date)}</span>
                       </div>
