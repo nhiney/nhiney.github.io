@@ -29,22 +29,9 @@ export function BackgroundEffects() {
   // The homepage keeps a plain, transparent backdrop — no orb loops.
   const hasHeroAtmosphere = pathname === "/";
   const path = (pathname ?? "/").replace(/\/$/, "") || "/";
-  // Pages that opt out of the full-viewport paper-grain overlay: the restored
-  // BA pages, the blog (its reading column reads cleaner on a flat sheet), and
-  // every page with a live WebGL scene — the grain's mix-blend-mode re-blends the
-  // whole screen each frame there (measured: 100ms+ hitches → gone without it).
-  const hideGrain =
-    path === "/" ||
-    path === "/books" ||
-    wantsSeedField(path) ||
-    pathname === "/portfolio" ||
-    pathname?.startsWith("/portfolio/") ||
-    pathname === "/blog" ||
-    pathname?.startsWith("/blog/");
 
   return (
     <>
-      {!hideGrain && <div className="grain" aria-hidden="true" />}
       {!hasHeroAtmosphere && (
         <div
           className="fixed inset-0 -z-10 overflow-hidden pointer-events-none"
