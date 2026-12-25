@@ -104,7 +104,7 @@ function FeaturedArticle({ post }: { post: Post }) {
 
         <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
           <Meta post={post} />
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary opacity-100 transition-transform duration-300 group-hover:translate-x-0.5 md:opacity-0 md:group-hover:opacity-100">
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary dark:text-violet-300 opacity-100 transition-transform duration-300 group-hover:translate-x-0.5 md:opacity-0 md:group-hover:opacity-100">
             {t("blogPage.read")} <ArrowRight size={15} />
           </span>
         </div>
@@ -560,7 +560,7 @@ function TagChip({
       className={cn(
         "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition-colors",
         active
-          ? "border-primary/40 bg-primary/10 font-medium text-primary"
+          ? "border-primary/40 bg-primary/10 font-medium text-primary dark:text-violet-300"
           : "border-border/60 site-soft hover:border-border hover:text-foreground",
       )}
     >
