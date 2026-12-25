@@ -1,6 +1,8 @@
 // ─── CV content types — used by cv-en.ts ─────────────────
 
 export type Project = {
+  /** Its case study on this site. */
+  page?: string;
   title: string;
   role?: string;
   period: string;
@@ -45,7 +47,6 @@ export type EducationEntry = {
 export type CVData = {
   name: string;
   contact: {
-    phone: string;
     email: string;
     github:   { handle: string; url: string };
     linkedin: { handle: string; url: string };

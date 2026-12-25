@@ -5,7 +5,6 @@ import type { CVData } from "./cv-types";
 export const CV_EN: CVData = {
   name: "Nguyen Thi Yen Nhi",
   contact: {
-    phone: "(+84) 326-583-876",
     email: "nhiyen.engineer@gmail.com",
     github:   { handle: "nhiney",      url: "https://github.com/nhiney"        },
     linkedin: { handle: "nhi-yen", url: "https://www.linkedin.com/in/nhi-yen/" },
@@ -26,6 +25,7 @@ export const CV_EN: CVData = {
   projects: [
     {
       title:  "Smart-Logi – AI-Assisted Customs Declaration Platform",
+      page:   "/projects/smart-logi/",
       role:   "BA & Developer",
       period: "Aug 2026 – Present",
       status: { label: "In progress", tone: "ongoing" },
@@ -52,6 +52,7 @@ export const CV_EN: CVData = {
     },
     {
       title:  "StravaOps – Sports Club Operations Platform",
+      page:   "/projects/stravaops/",
       role:   "Product Owner & Developer",
       period: "Apr 2026 – Sep 2026",
       status: { label: "Completed", tone: "shipped" },
@@ -77,6 +78,7 @@ export const CV_EN: CVData = {
     },
     {
       title:  "ICare – Medical Appointment Booking App",
+      page:   "/projects/smart-medical-booking-app/",
       role:   "Product Owner & Lead Developer",
       period: "Feb 2026 – Jun 2026",
       status: { label: "Completed", tone: "shipped" },

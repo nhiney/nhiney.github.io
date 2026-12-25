@@ -1,9 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/widgets/Icons";
 import { useCV, type Project } from "@/data/cv";
-import { useLanguage } from "@/context/LanguageContext";
+import { dictionaries } from "@/lib/i18n/dictionaries";
+
+/** The CV is in English whatever the site language, so its headings are too. */
+const LABELS = dictionaries.en.pages.resume.cv;
 
 // ─── Internal building blocks ─────────────────────────────────────────────────
 
@@ -26,12 +30,14 @@ function Bullet({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ProjectBlock({ project, t }: { project: Project; t: (key: string) => string }) {
+function ProjectBlock({ project }: { project: Project }) {
   return (
     <article className="space-y-3">
       <header className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <h3 className="font-sans text-lg font-bold tracking-tight text-foreground">{project.title}</h3>
+          <h3 className="font-sans text-lg font-bold tracking-tight text-foreground">
+            {project.page ? <Link href={project.page} className="underline decoration-primary/60 underline-offset-4 transition-colors hover:text-primary print:no-underline">{project.title}</Link> : project.title}
+          </h3>
           {project.role && (
             <span className="text-base italic text-muted-foreground">— {project.role}</span>
           )}
@@ -42,12 +48,12 @@ function ProjectBlock({ project, t }: { project: Project; t: (key: string) => st
       </header>
 
       <p className="italic leading-7 text-foreground/75">
-        <span className="font-semibold not-italic text-foreground">{t("pages.resume.cv.problem")}: </span>
+        <span className="font-semibold not-italic text-foreground">{LABELS.problem}: </span>
         {project.problem}
       </p>
 
       <div className="space-y-2">
-        <p className="font-sans font-semibold text-foreground">{t("pages.resume.cv.contributions")}</p>
+        <p className="font-sans font-semibold text-foreground">{LABELS.contributions}</p>
         <ul className="space-y-2">
           {project.contributions.map((c, i) => (
             <Bullet key={i}>{c}</Bullet>
@@ -56,7 +62,7 @@ function ProjectBlock({ project, t }: { project: Project; t: (key: string) => st
       </div>
 
       <p className="leading-7">
-        <span className="font-sans font-semibold text-foreground">{t("pages.resume.cv.tech")}: </span>
+        <span className="font-sans font-semibold text-foreground">{LABELS.tech}: </span>
         <span className="text-foreground/80">{project.tech}</span>
       </p>
     </article>
@@ -70,10 +76,10 @@ const CV_PROJECTS = 3;
 
 export function CVDocument() {
   const cv = useCV();
-  const { t } = useLanguage();
 
   return (
     <article
+      lang="en"
       className="
         rounded-3xl border border-border bg-card text-[15.5px]
         p-5 sm:p-12 lg:p-16 space-y-12
@@ -103,7 +109,7 @@ export function CVDocument() {
       </header>
 
       {/* ── Summary ───────────────────────────────────────────────── */}
-      <CVSection title={t("pages.resume.cv.summary")}>
+      <CVSection title={LABELS.summary}>
         <div className="space-y-3 leading-7 text-foreground/85">
           {cv.summary.map((line, i) => (
             <p key={i}>{line}</p>
@@ -112,7 +118,7 @@ export function CVDocument() {
       </CVSection>
 
       {/* ── Skills & Tools ────────────────────────────────────────── */}
-      <CVSection title={t("pages.resume.cv.skills")}>
+      <CVSection title={LABELS.skills}>
         <dl className="space-y-3 leading-7">
           {cv.skills.map(({ category, items }) => (
             <div key={category} className="flex flex-col gap-1 sm:flex-row sm:gap-4">
@@ -124,10 +130,10 @@ export function CVDocument() {
       </CVSection>
 
       {/* ── Projects ──────────────────────────────────────────────── */}
-      <CVSection title={t("pages.resume.cv.projects")}>
+      <CVSection title={LABELS.projects}>
         <div className="space-y-10">
           {cv.projects.slice(0, CV_PROJECTS).map((p) => (
-            <ProjectBlock key={p.title} project={p} t={t} />
+            <ProjectBlock key={p.title} project={p} />
           ))}
         </div>
         <p className="mt-6 italic text-foreground/70 leading-7">
@@ -150,7 +156,7 @@ export function CVDocument() {
       </CVSection>
 
       {/* ── Education ─────────────────────────────────────────────── */}
-      <CVSection title={t("pages.resume.cv.education")}>
+      <CVSection title={LABELS.education}>
         {cv.education.map((edu) => (
           <div key={edu.school} className="space-y-3">
             <header className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
@@ -161,10 +167,10 @@ export function CVDocument() {
             </header>
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between italic text-foreground/75">
               <span>
-                {edu.degree} | <span className="font-semibold not-italic text-foreground">{t("pages.resume.cv.gpa")}: {edu.gpa}</span>
+                {edu.degree} | <span className="font-semibold not-italic text-foreground">{LABELS.gpa}: {edu.gpa}</span>
               </span>
               <span className="font-sans text-sm font-medium not-italic shrink-0">
-                {t("pages.resume.cv.expected")}: {edu.expected}
+                {LABELS.expected}: {edu.expected}
               </span>
             </div>
             <ul className="space-y-2">
@@ -177,7 +183,7 @@ export function CVDocument() {
       </CVSection>
 
       {/* ── Certifications & Honors ───────────────────────────────── */}
-      <CVSection title={t("pages.resume.cv.certifications")}>
+      <CVSection title={LABELS.certifications}>
         <div className="space-y-8">
           {cv.certifications.map((cert) => (
             <div key={cert.title} className="space-y-3">
@@ -192,7 +198,7 @@ export function CVDocument() {
                 {cert.items.map((item) => (
                   <Bullet key={item.label}>
                     <span className="font-bold text-foreground">{item.label}: </span>
-                    <span className="italic">{t("pages.resume.cv.certificate")}</span> | {item.description}
+                    <span className="italic">{LABELS.certificate}</span> | {item.description}
                   </Bullet>
                 ))}
               </ul>
