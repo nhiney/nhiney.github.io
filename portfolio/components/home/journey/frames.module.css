@@ -584,7 +584,7 @@
   &.proof :is(th, td) { padding: 1.1rem 1.5rem 1.1rem 0; vertical-align: top; text-wrap: pretty; }
   &.proof tbody th { font-family: var(--display); font-size: 1.1875rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; }
   &.proof td { color: var(--body); }
-  &.proof thead th { font-weight: 500; color: var(--soft); }
+  &.proof thead th { padding-block: 0.4rem; vertical-align: middle; font-weight: 500; color: var(--soft); }
   &.proof thead a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; color: var(--gold); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; }
   &.proof thead a:hover { text-decoration-color: currentColor; }
   @media (max-width: 767px) {
