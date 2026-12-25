@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import Link from "next/link";
 
 import { PrivacyFooterLink } from "@/components/privacy/PrivacyFooterLink";
 import { useLanguage } from "@/context/LanguageContext";
 import { SITE_CONFIG } from "@/lib/constants";
 import { HOME_PROJECTS, type HomeProject } from "../homeProjects";
+import { Rich } from "../Rich";
 import { JOURNEY_COPY, type JourneyCopy, type SpecCase } from "./journeyCopy";
+import { Audience, Experience, More, ProjectFrame, WorkTitle } from "./Frames";
 import { ShipmentRule, SlotRule, WeekRule } from "./Playables";
 import { resetSignals, signal, signals } from "./signals";
 import s from "./journey.module.css";
@@ -81,9 +83,10 @@ export function Journey() {
       <section className={s.hero} data-station="hero">
         <Backdrop scene="hero" flat={flat} />
         <div className={s.heroText}>
+          <p className={s.role}>Product Owner</p>
           <h1 className={s.name}>{SITE_CONFIG.fullName}</h1>
-          <p className={s.role}>{c.role}</p>
-          <p className={s.intro}>{c.intro}</p>
+          <p className={s.tagline}>{c.tagline} <span className={s.mark}>{c.taglineMark}</span></p>
+          <p className={s.intro}><Rich text={c.intro} /></p>
           <p className={s.actions}>
             <Link href="/resume/" className={s.primary} {...click("hero_cta_clicked", "cv")}>{c.cv}</Link>
             <a href={`mailto:${EMAIL}`} className={s.secondary} {...click("contact_channel_clicked", "email_button")}>{c.email}</a>
@@ -95,47 +98,22 @@ export function Journey() {
 
       <section className={s.wind} data-station="wind">
         <div>
-          <h2>
-            <span>{c.wind.lead} </span>
-            {c.wind.groups.map((group, i) => (
-              <span key={group}>
-                <a href={`#${projects[i].title.toLowerCase()}`} {...click("page_section_clicked", projects[i].title)}>
-                  {group}
-                  {/* The space keeps the words apart when the heading is read as plain text. */}
-                  {" "}<small>{projects[i].title}</small>
-                </a>{" "}
-              </span>
-            ))}
-          </h2>
-          <p>{c.wind.close}</p>
+          <Audience c={c} projects={projects} />
         </div>
       </section>
 
-      <div id="projects" tabIndex={-1} className={s.projects}>
-        {projects.map((project, i) => (
-          <Project key={project.title} project={project} scene={SCENES[i]} result={c.results[i]} choice={c.choices[i]} c={c} lang={lang} flat={flat} />
-        ))}
-      </div>
+      <Experience c={c} projects={projects} lang={lang} />
 
-      <section id="experience" className={s.experience} data-station="experience">
-        <header>
-          <h2>{c.experience.title}</h2>
-          <p>{c.experience.lead}</p>
-        </header>
-        <ol>
-          {c.experience.rows.map((row) => (
-            <li key={row.where}>
-              <p className={s.when}>{row.when}</p>
-              <div>
-                <h3>{row.what}</h3>
-                <p className={s.where}>{row.where}</p>
-                <p>{row.body}</p>
-                {row.href && <p><Link href={row.href}>{row.link}</Link></p>}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <div id="projects" tabIndex={-1} className={s.projects}>
+        <WorkTitle c={c} />
+        {projects.map((project, i) => (
+          <article key={project.title} id={project.title.toLowerCase()} aria-labelledby={`${project.title.toLowerCase()}-title`}>
+            <ProjectFrame project={project} index={i} count={projects.length} demo={SCENES[i].demo} c={c} lang={lang} />
+            <Play project={project} scene={SCENES[i]} choice={c.choices[i]} c={c} flat={flat} />
+          </article>
+        ))}
+        <More c={c} />
+      </div>
 
       <Contact c={c} flat={flat} />
     </div>
@@ -180,8 +158,8 @@ function Bar({ c, lang }: { c: JourneyCopy; lang: "en" | "vi" }) {
   const close = () => menu.current?.removeAttribute("open");
   const links = (
     <>
-      <a href="#projects" onClick={close}>{c.nav.projects}</a>
       <a href="#experience" onClick={close}>{c.nav.experience}</a>
+      <a href="#projects" onClick={close}>{c.nav.projects}</a>
       <Link href="/certificates/">{c.nav.certificates}</Link>
       <Link href="/blog/">{c.nav.blog}</Link>
       <a href="#contact" onClick={close}>{c.nav.contact}</a>
@@ -190,7 +168,12 @@ function Bar({ c, lang }: { c: JourneyCopy; lang: "en" | "vi" }) {
   return (
     <header className={s.bar}>
       <a href="#projects" className={s.skip}>{c.nav.skip}</a>
-      <a href="#top" className={s.brand}>Yến Nhi</a>
+      <a href="#top" className={s.brand}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- static export, small local avatar */}
+        <img src="/avatar.jpg" alt="" width={28} height={28} />
+        {/* Phones have room for the given name only. */}
+        <b><span>Nguyễn Thị </span>Yến Nhi</b>
+      </a>
       <nav className={s.links}>{links}</nav>
       <button type="button" className={s.lang} aria-label={c.nav.switchLabel} onClick={() => setLanguage(lang === "vi" ? "en" : "vi")}>{c.nav.switchTo}</button>
       <Link href="/resume/" className={s.barCv} {...click("hero_cta_clicked", "cv_bar")}>CV</Link>
@@ -202,34 +185,29 @@ function Bar({ c, lang }: { c: JourneyCopy; lang: "en" | "vi" }) {
   );
 }
 
-function Project({ project: p, scene, result, choice, c, lang, flat }: { project: HomeProject; scene: (typeof SCENES)[number]; result: string; choice: string; c: JourneyCopy; lang: string; flat: boolean }) {
-  const { station, Rule, opening, demo } = scene;
+/** The product's first rule, playable beside its model. */
+function Play({ project: p, scene, choice, c, flat }: { project: HomeProject; scene: (typeof SCENES)[number]; choice: string; c: JourneyCopy; flat: boolean }) {
+  const { station, Rule, opening } = scene;
   const [ran, setRan] = useState<SpecCase>(opening);
-  const id = p.title.toLowerCase();
   const picture = <img src={`/journey/${station}.webp`} width={1200} height={900} alt="" className={s.stillPicture} />; // eslint-disable-line @next/next/no-img-element -- static export
   return (
-    <article id={id} aria-labelledby={`${id}-title`}>
-      <div className={s.play} data-station={station}>
-        <div className={s.desk}>
-          <div className={s.sheet}>
-            <div className={s.head}>
-              <h2 id={`${id}-title`} className={s.title}>{p.title}</h2>
-              <p className={s.meta}>{p.role}, <span>{p.period}</span></p>
-              <p className={s.problem}>{p.problem}</p>
-            </div>
-            {/* On phones the model stands in the space above the rule, so both are in view while playing. */}
-            <div className={s.stand} data-stand>
-              {flat && picture}
-              <noscript>{picture}</noscript>
-              <Rule c={c} onCase={setRan} />
-            </div>
+    <div className={s.play} data-station={station}>
+      <div className={s.desk}>
+        <div className={s.sheet}>
+          <div>
+            <h3 className={s.title}>{p.rules[0].title}</h3>
+            <p className={s.problem}><strong>{c.chose}.</strong> {choice}</p>
           </div>
-          <Spec c={c} ran={ran} />
+          {/* On phones the model stands in the space above the rule, so both are in view while playing. */}
+          <div className={s.stand} data-stand>
+            {flat && picture}
+            <noscript>{picture}</noscript>
+            <Rule c={c} onCase={setRan} />
+          </div>
         </div>
+        <Spec c={c} ran={ran} />
       </div>
-
-      <Proof p={p} result={result} choice={choice} demo={demo} c={c} lang={lang} />
-    </article>
+    </div>
   );
 }
 
@@ -244,65 +222,6 @@ function Backdrop({ scene, flat }: { scene: "hero" | "contact"; flat: boolean })
   return flat ? picture : <noscript>{picture}</noscript>;
 }
 
-/** The real screens. Pressing a rule goes to the spot on the screen where that rule shows. */
-function Proof({ p, result, choice, demo, c, lang }: { p: HomeProject; result: string; choice: string; demo: string; c: JourneyCopy; lang: string }) {
-  const [shown, setShown] = useState<number | null>(null);
-  const shots = useRef<HTMLDivElement>(null);
-  const { kind, src: screens, size: [w, h] } = p.visual;
-  const spot = shown === null ? null : p.rules[shown].at;
-  const show = (i: number) => {
-    setShown(i === shown ? null : i);
-    // Phones show one screen at a time: bring the right one over.
-    const row = shots.current!, shot = row.children[p.rules[i].at[0]] as HTMLElement;
-    row.scrollTo({ left: shot.offsetLeft - (row.clientWidth - shot.offsetWidth) / 2, behavior: "smooth" });
-  };
-  const zoom = () => {
-    if (!spot || kind === "phone") return undefined;
-    const [, x, y, sw, sh] = spot;
-    const scale = Math.min(3, (0.92 * w) / sw, (0.7 * h) / sh);
-    const move = (middle: number) => Math.min(0, Math.max(1 - scale, 0.5 - middle * scale)) * 100;
-    return { transform: `translate(${move((x + sw / 2) / w)}%, ${move((y + sh / 2) / h)}%) scale(${scale})` };
-  };
-  return (
-    <div className={s.proof} data-kind={p.visual.kind}>
-      <div ref={shots} className={s.shots}>
-        {screens.map((src, i) => (
-          <div key={src} className={s.shot}>
-            <div style={zoom()}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- static export, files are already sized */}
-              <img src={src} width={w} height={h} loading="lazy" decoding="async" alt={`${c.screen} ${p.title}: ${p.rules[i]?.title ?? ""}`} />
-              {spot?.[0] === i && <span style={{ left: `${(spot[1] / w) * 100}%`, top: `${(spot[2] / h) * 100}%`, width: `${(spot[3] / w) * 100}%`, height: `${(spot[4] / h) * 100}%` }} />}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className={s.facts}>
-        <div>
-          <h3>{c.seeIt}</h3>
-          <ul className={s.spots}>
-            {p.rules.map((rule, i) => (
-              <li key={rule.title}>
-                <button type="button" aria-expanded={shown === i} onClick={() => show(i)} {...click("project_rule_shown", p.title)}>{rule.title}</button>
-                {shown === i && <p>{rule.text}</p>}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <Fact title={c.result}>{result}</Fact>
-        <Fact title={c.chose}>{choice}</Fact>
-        <Fact title={c.made}>{p.artifacts.join(", ")}.</Fact>
-        <p className={s.projectLinks}>
-          <a href={`${demo}?lang=${lang}`} target="_blank" rel="noopener" className={s.dark} {...click("project_live_clicked", p.title)}>{lang === "vi" ? "Mở bản demo" : "Open the demo"}</a>
-          <Link href={p.page!} {...click("project_page_clicked", p.title)}>{c.caseStudy}</Link>
-          {p.repo && <a href={p.repo} target="_blank" rel="noopener noreferrer" {...click("project_repo_clicked", p.title)}>{c.code}</a>}
-        </p>
-        <p className={s.note}>{c.sample}</p>
-      </div>
-    </div>
-  );
-}
-
 /** The acceptance criterion behind the visitor's last move. Not announced: the rule already says the answer. */
 function Spec({ c, ran }: { c: JourneyCopy; ran: SpecCase }) {
   return (
@@ -313,15 +232,6 @@ function Spec({ c, ran }: { c: JourneyCopy; ran: SpecCase }) {
           <div key={c.spec.words[i]}><dt>{c.spec.words[i]}</dt><dd>{line}</dd></div>
         ))}
       </dl>
-    </div>
-  );
-}
-
-function Fact({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div>
-      <h3>{title}</h3>
-      <p>{children}</p>
     </div>
   );
 }

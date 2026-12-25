@@ -301,7 +301,7 @@ export default function RootLayout({
         <LanguageProvider>
           <PostHogProvider>
             <RouteTextPalette />
-            <OffJourney><ScrollProgress /></OffJourney>
+            <ScrollProgress />
             <BackgroundEffects />
             <OffJourney><Navbar /></OffJourney>
             <main className="flex-1 relative z-10">{children}</main>

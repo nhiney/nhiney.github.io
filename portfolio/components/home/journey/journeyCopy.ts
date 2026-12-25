@@ -7,12 +7,14 @@ export type SpecCase = ShipmentStage | "pass" | "fail" | "short" | "version" | "
 
 type Step = { status: string; body: string; /** None while the digits themselves are the buttons. */ action?: string };
 export type JourneyCopy = {
-  role: string; intro: string; cv: string; email: string;
+  role: string; tagline: string; taglineMark: string; /** `**words**` are lifted, so a skim still gets it. */ intro: string; cv: string; email: string;
   nav: { skip: string; projects: string; experience: string; certificates: string; blog: string; contact: string; menu: string; switchTo: string; switchLabel: string };
   /** The page in a few lines, for a recruiter in a hurry or to pass on to a colleague. */
   brief: { open: string; seeking: string; projects: string; also: string; copy: string; copied: string; close: string };
-  wind: { lead: string; groups: [string, string, string]; close: string };
-  tryIt: string; seeIt: string; chose: string; made: string; result: string; caseStudy: string; code: string; sample: string; screen: string;
+  /** Hard spaces keep compound words on one line. */
+  wind: { lead: string; groups: [string, string, string] };
+  work: { title: string; lead: string; problem: string; demo: string; others: string; github: string };
+  tryIt: string; chose: string; made: string; caseStudy: string; code: string; sample: string;
   shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step>; paper: string; read: string; digit: (d: string) => string; same: (d: string) => string };
   week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string; ruleLabel: string; need: (n: number) => string; version: (n: number) => string; easier: string; harder: string; lastWeek: (active: number, version: number) => string };
   slots: { group: string; kinds: Record<SlotKind, string>; start: string; startBody: string; answer: Record<SlotKind, { status: (t: string) => string; body: string }>; speak: string; speaking: string; phrase: string };
@@ -21,18 +23,20 @@ export type JourneyCopy = {
   /** One decision per product, each stated in its case study. */
   choices: [string, string, string];
   results: [string, string, string];
-  experience: { title: string; lead: string; rows: { when: string; what: string; where: string; body: string; href?: string; link?: string }[] };
+  experience: { title: string; lead: string; rows: { when: string; what: string; where: string; body: string; href?: string }[] };
   contact: { title: string; body: string; need: string; needHint: string; blow: string; blown: string; blownBody: string; again: string; subject: string; hello: (need: string) => string; copy: string; copied: string; cv: string };
 };
 
 const VI: JourneyCopy = {
   role: "Product Owner tại TP. Hồ Chí Minh",
-  intro: "Nhu cầu của người dùng bay tản mác như hạt bồ công anh. Mình gom chúng lại, đặt quy tắc rõ ràng rồi cùng đội làm thành sản phẩm.",
+  tagline: "Biến nhu cầu người dùng thành", taglineMark: "trải nghiệm số có giá trị.",
+  intro: "Từ **thấu hiểu vấn đề**, xác định **thứ tự ưu tiên** đến **hoàn thiện cùng đội ngũ**, mình tập trung tạo ra những sản phẩm **hữu ích, dễ sử dụng** và mang lại giá trị thực.",
   cv: "Xem CV", email: "Gửi email",
   nav: { skip: "Tới phần dự án", projects: "Dự án", experience: "Kinh nghiệm", certificates: "Chứng chỉ", blog: "Blog", contact: "Liên hệ", menu: "Menu", switchTo: "EN", switchLabel: "Switch to English" },
   brief: { open: "Tóm tắt 30 giây", seeking: "Đang tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", projects: "Ba sản phẩm", also: "Học vấn và chứng chỉ", copy: "Sao chép để gửi đồng nghiệp", copied: "Đã chép", close: "Đóng" },
-  wind: { lead: "Mình làm sản phẩm cho", groups: ["nhân viên hải quan,", "câu lạc bộ thể thao", "và người lớn tuổi đi khám."], close: "Mỗi nhóm có một vấn đề riêng, và mỗi sản phẩm bắt đầu từ một quy tắc." },
-  tryIt: "Thử quy tắc", seeIt: "Quy tắc nằm ở đâu trên màn hình", chose: "Quyết định quan trọng", made: "Tài liệu mình làm ra", result: "Kết quả", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.", screen: "Màn hình thật của",
+  wind: { lead: "Mình làm sản phẩm cho", groups: ["nhân\u00a0viên hải\u00a0quan,", "câu\u00a0lạc\u00a0bộ thể\u00a0thao và", "người lớn\u00a0tuổi đi\u00a0khám."] },
+  work: { title: "Từ đặc tả đến màn hình.", lead: "Chọn một quy tắc để xem nó nằm ở đâu trong sản phẩm.", problem: "Vấn đề", demo: "Mở bản demo", others: "Code các dự án khác mình để trên GitHub.", github: "Xem trên GitHub" },
+  tryIt: "Thử quy tắc", chose: "Quyết định quan trọng", made: "Tài liệu mình làm ra", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.",
   shipment: {
     papers: ["Hóa đơn", "Phiếu đóng gói", "Vận đơn"], have: "Đã có", missing: "Còn thiếu", check: "Cần xem xét", checked: "Đã kiểm",
     steps: {
@@ -90,28 +94,30 @@ const VI: JourneyCopy = {
     "Quy tắc đặt lịch ngăn trùng giờ, dùng chung cho 3 vai trò: bệnh nhân, bác sĩ và admin.",
   ],
   experience: {
-    title: "Trước khi viết quy tắc, mình học cách mọi người làm việc.",
-    lead: "Mình phỏng vấn, khảo sát, viết đặc tả rồi cùng làm ra sản phẩm.",
+    title: "Kinh nghiệm",
+    lead: "Mình tìm hiểu cách mọi người làm việc, viết đặc tả rồi cùng làm ra sản phẩm.",
     rows: [
       { when: "08/2026 – nay", what: "Business Analyst & Lập trình viên", where: "Smart-Logi", body: "Phỏng vấn đại lý giao nhận và hải quan, viết SRS, kiểm thử AI đọc chứng từ." },
       { when: "04 – 09/2026", what: "Product Owner & Lập trình viên", where: "StravaOps", body: "Vẽ user flow, đặt quy tắc tính điểm và mức phạt cho câu lạc bộ." },
       { when: "02 – 06/2026", what: "Product Owner & Lập trình viên chính", where: "ICare", body: "Khảo sát người dùng, thiết kế wireframe, làm việc cùng nhóm 4 người." },
       { when: "03/2026", what: "Đồng tác giả nghiên cứu AI sinh viên", where: "Cuộc thi NCKH sinh viên, HUIT", body: "Đề tài mạng xã hội tích hợp AI cho sinh viên; mình đóng góp kiến trúc hệ thống và tương tác cốt lõi." },
-      { when: "04 – 11/2026", what: "7 chứng chỉ Google có xác minh", where: "Coursera", body: "Business Intelligence, quản lý dự án, UX, AI, Python và digital marketing.", href: "/certificates/", link: "Xem chứng chỉ" },
-      { when: "đến 2027", what: "Cử nhân Công nghệ Thông tin", where: "Trường Đại học Công Thương TP. Hồ Chí Minh", body: "GPA 3,4 / 4,0.", href: "/resume/", link: "Xem CV đầy đủ" },
+      { when: "04 – 11/2026", what: "7 chứng chỉ Google có xác minh", where: "Coursera", body: "Business Intelligence, quản lý dự án, UX, AI, Python và digital marketing.", href: "/certificates/" },
+      { when: "đến 2027", what: "Cử nhân Công nghệ Thông tin", where: "Trường Đại học Công Thương TP. Hồ Chí Minh", body: "GPA 3,4 / 4,0.", href: "/resume/" },
     ],
   },
-  contact: { title: "Bạn đang có một nhu cầu cần gom lại?", body: "Mình tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", need: "Nhu cầu của bạn là gì?", needHint: "Ví dụ: đội mình duyệt đơn bằng tay, chậm và hay sót", blow: "Thổi", blown: "Hạt đã bay đi.", blownBody: "Câu của bạn đã nằm trong lá thư soạn sẵn, bạn chỉ cần bấm gửi. Trang này không lưu lại gì.", again: "Mở thư", subject: "Một nhu cầu cần gom lại", hello: (need) => `Chào Nhi,\n\nMình đang có nhu cầu này: ${need}\n\n`, copy: "Sao chép", copied: "Đã chép", cv: "CV (PDF)" },
+  contact: { title: "Nếu vị trí phù hợp, hãy email mình.", body: "Mình tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", need: "Nhu cầu của bạn là gì?", needHint: "Ví dụ: đội mình duyệt đơn bằng tay, chậm và hay sót", blow: "Thổi", blown: "Hạt đã bay đi.", blownBody: "Câu của bạn đã nằm trong lá thư soạn sẵn, bạn chỉ cần bấm gửi. Trang này không lưu lại gì.", again: "Mở thư", subject: "Một nhu cầu cần gom lại", hello: (need) => `Chào Nhi,\n\nMình đang có nhu cầu này: ${need}\n\n`, copy: "Sao chép", copied: "Đã chép", cv: "CV (PDF)" },
 };
 
 const EN: JourneyCopy = {
   role: "Product Owner in Ho Chi Minh City",
-  intro: "User needs drift around like dandelion seeds. I gather them, set clear rules, and help the team grow them into a product.",
+  tagline: "Turning user needs into", taglineMark: "digital experiences that matter.",
+  intro: "From **understanding the problem** and **setting priorities** to **delivering with the team**, I focus on building products that are **useful, easy to use**, and bring real value.",
   cv: "View my CV", email: "Email me",
   nav: { skip: "Skip to the projects", projects: "Projects", experience: "Experience", certificates: "Certificates", blog: "Blog", contact: "Contact", menu: "Menu", switchTo: "VI", switchLabel: "Chuyển sang tiếng Việt" },
   brief: { open: "30-second summary", seeking: "Looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", projects: "Three products", also: "Education and certificates", copy: "Copy to send to a colleague", copied: "Copied", close: "Close" },
-  wind: { lead: "I make products for", groups: ["customs staff,", "sports clubs", "and older patients."], close: "Each group has its own problem, and each product starts with one rule." },
-  tryIt: "Try the rule", seeIt: "Where the rules show on screen", chose: "The key decision", made: "What I produced", result: "Result", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.", screen: "A real screen from",
+  wind: { lead: "I make products for", groups: ["customs\u00a0staff,", "sports\u00a0clubs and", "older\u00a0patients."] },
+  work: { title: "From spec to screen.", lead: "Pick a rule to see where it sits in the product.", problem: "The problem", demo: "Open the demo", others: "Code for my other projects is on GitHub.", github: "View on GitHub" },
+  tryIt: "Try the rule", chose: "The key decision", made: "What I produced", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.",
   shipment: {
     papers: ["Invoice", "Packing list", "Bill of lading"], have: "On file", missing: "Missing", check: "Needs review", checked: "Checked",
     steps: {
@@ -169,18 +175,18 @@ const EN: JourneyCopy = {
     "Booking rules that prevent overlaps, shared by 3 roles: patient, doctor and admin.",
   ],
   experience: {
-    title: "Before I write a rule, I learn how people work.",
-    lead: "I interview, survey, write the spec, then help build the product.",
+    title: "Experience",
+    lead: "I learn how people work, write the spec, then help build it.",
     rows: [
       { when: "Aug 2026 – now", what: "Business Analyst & Developer", where: "Smart-Logi", body: "Interviewed forwarders and customs brokers, wrote the SRS, tested how the AI reads documents." },
       { when: "Apr – Sep 2026", what: "Product Owner & Developer", where: "StravaOps", body: "Drew the user flows and set the scoring and penalty rules for the club." },
       { when: "Feb – Jun 2026", what: "Product Owner & Lead Developer", where: "ICare", body: "Surveyed users, designed the wireframes, worked with a 4-member team." },
       { when: "Mar 2026", what: "Co-author, student AI research", where: "HUIT Student Research Competition", body: "An AI-integrated social network for students; I contributed the system architecture and core interactions." },
-      { when: "Apr – Nov 2026", what: "7 verified Google certificates", where: "Coursera", body: "Business intelligence, project management, UX, AI, Python and digital marketing.", href: "/certificates/", link: "See the certificates" },
-      { when: "until 2027", what: "Bachelor of Information Technology", where: "Ho Chi Minh City University of Industry and Trade", body: "GPA 3.4 / 4.0.", href: "/resume/", link: "See the full CV" },
+      { when: "Apr – Nov 2026", what: "7 verified Google certificates", where: "Coursera", body: "Business intelligence, project management, UX, AI, Python and digital marketing.", href: "/certificates/" },
+      { when: "until 2027", what: "Bachelor of Information Technology", where: "Ho Chi Minh City University of Industry and Trade", body: "GPA 3.4 / 4.0.", href: "/resume/" },
     ],
   },
-  contact: { title: "Got needs that should be gathered?", body: "I am looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", need: "What do you need?", needHint: "For example: my team approves orders by hand, slowly", blow: "Blow", blown: "The seeds are away.", blownBody: "Your words are waiting in an email, all you do is press send. This page keeps nothing.", again: "Open the email", subject: "A need to gather", hello: (need) => `Hi Nhi,\n\nHere is a need I have: ${need}\n\n`, copy: "Copy", copied: "Copied", cv: "Résumé (PDF)" },
+  contact: { title: "If the role fits, email me.", body: "I am looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", need: "What do you need?", needHint: "For example: my team approves orders by hand, slowly", blow: "Blow", blown: "The seeds are away.", blownBody: "Your words are waiting in an email, all you do is press send. This page keeps nothing.", again: "Open the email", subject: "A need to gather", hello: (need) => `Hi Nhi,\n\nHere is a need I have: ${need}\n\n`, copy: "Copy", copied: "Copied", cv: "Résumé (PDF)" },
 };
 
 export const JOURNEY_COPY: Record<"en" | "vi", JourneyCopy> = { en: EN, vi: VI };

@@ -19,7 +19,7 @@ export type StageOptions = {
   onLost: () => void;
 };
 
-const STATIONS = ["hero", "wind", "harbour", "track", "clinic", "experience", "contact"] as const;
+const STATIONS = ["hero", "wind", "harbour", "track", "clinic", "contact"] as const;
 type Station = (typeof STATIONS)[number];
 
 const clamp = THREE.MathUtils.clamp, ease = THREE.MathUtils.smoothstep;
@@ -227,8 +227,8 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     swarm.mesh.visible = form > 0 && form < 4 && !busy;
     if (swarm.mesh.visible) {
       const half = 6 * Math.tan(THREE.MathUtils.degToRad(15));
-      swarm.mesh.position.copy(field.position).add(push.set(narrow ? 0 : half * field.aspect * 0.5, narrow ? half * 0.36 : -0.04, -6));
-      swarm.mesh.scale.setScalar(narrow ? half * field.aspect * 0.8 : Math.min(half * 0.72, half * field.aspect * 0.42));
+      swarm.mesh.position.copy(field.position).add(push.set(narrow ? 0 : half * field.aspect * 0.46, half * (narrow ? 0.36 : -0.36), -6));
+      swarm.mesh.scale.setScalar(narrow ? half * field.aspect * 0.8 : Math.min(half * 0.56, half * field.aspect * 0.42));
       swarm.uniforms.uForm.value = form;
       swarm.uniforms.uTime.value = time;
     }
@@ -236,7 +236,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
     if (root.dataset.step !== step) root.dataset.step = step;
 
     // Loose seeds carry the eye between scenes and settle once a scene has arrived.
-    const flight = ease(left, 0.9, 1.6) * ease(models[0].shift, 0.05, 0.8);
+    const flight = ease(left, 0.9, 1.6) * (1 - ease(told, 1, 1.2)); // gone before there is a list to read
     const between = Math.max(0, ...models.map((m) => (m.shift > 0 && m.shift < 1 ? Math.sin(m.shift * Math.PI) : 0))) * 0.5;
     const gust = blow > 0.2 && again > 0.5 ? Math.sin(clamp((blow - 0.2) / 0.9, 0, 1) * Math.PI) * 0.5 : 0;
     wind.uniforms.uAmount.value = still ? 0 : Math.max(flight * (form > 0 && form < 4 ? 0.14 : 1), between, gust);

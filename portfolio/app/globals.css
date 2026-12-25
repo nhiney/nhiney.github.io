@@ -1614,7 +1614,7 @@ body.site-text-palette .text-gradient {
 /* Body container; positioned at the scroll point and anchored by its head. */
 .worm {
   position: absolute;
-  top: 0;
+  top: 7px; /* the whole body shows below the window's edge */
   left: 0;
   transform: translateX(-100%);
   will-change: left;
