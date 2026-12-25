@@ -102,7 +102,7 @@ export const AppleTreeMindMap = () => {
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
           A growing tree of ideas, books, and engineering principles. Each{' '}
-          <span className="font-semibold text-foreground text-primary">fruit</span> is an insight — hover to peak,
+          <span className="font-semibold text-foreground text-primary">fruit</span> is an insight — hover to peek,
           click to read.
         </p>
         <p className="mt-4 font-mono text-[11px] tracking-wider text-muted-foreground/60">

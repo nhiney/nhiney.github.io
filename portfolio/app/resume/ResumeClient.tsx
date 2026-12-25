@@ -17,7 +17,7 @@ export function ResumeClient() {
   return (
     <>
       {/* ══ Hero — kept inside the body container ═══════════════════════════ */}
-      <Container className="pb-10">
+      <Container className="pb-10 print:hidden">
         <Section className="space-y-4 pt-8 text-center">
           <FadeIn className="space-y-3 flex flex-col items-center">
             <Heading variant="hero" as="h1">
@@ -56,7 +56,7 @@ export function ResumeClient() {
       </Container>
 
       {/* The CV as text: phones cannot show an embedded PDF, and text can be searched, resized and read aloud. */}
-      <Container className="max-w-[1000px] pb-20">
+      <Container className="max-w-[1000px] pb-20 print:max-w-none print:p-0">
         <CVDocument />
       </Container>
     </>

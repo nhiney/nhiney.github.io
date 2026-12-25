@@ -77,6 +77,7 @@ export function CVDocument() {
       className="
         rounded-3xl border border-border bg-card text-[15.5px]
         p-5 sm:p-12 lg:p-16 space-y-12
+        print:space-y-5 print:border-0 print:p-0 print:text-[12px] print:[&_*]:leading-snug print:[&_li]:break-inside-avoid print:[&_h3]:break-after-avoid
         shadow-[0_2px_4px_-1px_rgba(0,0,0,0.06),0_10px_30px_-12px_rgba(0,0,0,0.18)]
         dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)]
         font-[var(--font-inter)]

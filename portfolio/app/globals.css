@@ -1374,7 +1374,18 @@ body.site-text-palette .text-gradient {
 }
 
 @media print {
-  .worm-track { display: none; }
+  .worm-track,
+  body header:has(nav),
+  body footer,
+  canvas,
+  iframe { display: none !important; }
+  /* Dark theme on white paper is pale grey: every page prints black on white. */
+  body main, body main * {
+    color: #000 !important;
+    background: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
 }
 
 /* The slime trail the worm leaves behind — this is the actual progress fill. */
