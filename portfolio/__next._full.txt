@@ -5,7 +5,7 @@ b:I[68027,["/_next/static/chunks/0ztojeroy.jv6.js","/_next/static/chunks/0d3shmw
 :HL["/_next/static/media/1bffadaabf893a1e-s.p.0.wrawgqph_ul.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/2bbe8d2671613f1f-s.p.16_h275115~9o.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/83afe278b6a6bb3c-s.p.0ppem4h4u4.as.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-2:Tab8,{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://startup.id.vn/#person","name":"Nguyễn Thị Yến Nhi","alternateName":["Nguyen Thi Yen Nhi","Yến Nhi","Yen Nhi","Nhi Yen"],"givenName":"Yến Nhi","familyName":"Nguyễn","url":"https://startup.id.vn","image":"https://startup.id.vn/avatar.jpg","jobTitle":"Product Owner","description":"Nguyen Thi Yen Nhi — Product Owner in Ho Chi Minh City. Led a 4-person team to ship a healthcare booking app, from user research and specs to sprint delivery.","email":"mailto:nhiyen.engineer@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Ho Chi Minh City","addressCountry":"VN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Ho Chi Minh City University of Industry and Trade (HUIT)","sameAs":"https://huit.edu.vn"},"knowsAbout":["Product Ownership","Product Backlog Management","User Story Writing","Product Discovery","Sprint Planning","Agile / Scrum","Requirements Analysis","Stakeholder Communication","BPMN 2.0","Product Documentation"],"hasCredential":[{"@type":"EducationalOccupationalCredential","name":"Google Business Intelligence Professional Certificate"},{"@type":"EducationalOccupationalCredential","name":"Google Project Management Professional Certificate"},{"@type":"EducationalOccupationalCredential","name":"Google UX Design Professional Certificate"},{"@type":"EducationalOccupationalCredential","name":"Google Digital Marketing & E-commerce Professional Certificate"},{"@type":"EducationalOccupationalCredential","name":"Google AI Professional Certificate"},{"@type":"EducationalOccupationalCredential","name":"Google AI Essentials"},{"@type":"EducationalOccupationalCredential","name":"Google IT Automation with Python Professional Certificate"}],"sameAs":["https://github.com/nhiney","https://www.linkedin.com/in/nhi-yen/","https://wakatime.com/@nhiney","https://startup.id.vn"]},{"@type":"ProfilePage","@id":"https://startup.id.vn/#profilepage","url":"https://startup.id.vn","name":"Nguyễn Thị Yến Nhi — Product Owner Portfolio","description":"Nguyen Thi Yen Nhi — Product Owner in Ho Chi Minh City. Led a 4-person team to ship a healthcare booking app, from user research and specs to sprint delivery.","mainEntity":{"@id":"https://startup.id.vn/#person"},"dateModified":"2026-12-25T02:45:10.356Z"},{"@type":"WebSite","@id":"https://startup.id.vn/#website","url":"https://startup.id.vn","name":"Nguyễn Thị Yến Nhi","alternateName":["Yến Nhi — Product Owner","Nguyen Thi Yen Nhi"],"description":"Nguyen Thi Yen Nhi — Product Owner in Ho Chi Minh City. Led a 4-person team to ship a healthcare booking app, from user research and specs to sprint delivery.","author":{"@id":"https://startup.id.vn/#person"}}]}0:{"P":null,"c":["","portfolio",""],"q":"","i":false,"f":[[["",{"children":["portfolio",{"children":["__PAGE__",{}]}]},"$undefined","$undefined",16],[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0ip6t-svm5kxy.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/0gywz_t5k4c_~.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/0ztojeroy.jv6.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/0d3shmwh5_nmn.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/0~itbg3xuqd-4.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"h-full antialiased","children":[["$","head",null,{"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"\n  (function() {\n    try {\n      // Dark-first site; a theme the visitor picked still wins.\n      var theme = localStorage.getItem('theme');\n      if (theme !== 'light' && theme !== 'dark') theme = 'dark';\n      document.documentElement.classList.toggle('dark', theme === 'dark');\n      document.documentElement.style.colorScheme = theme;\n    } catch (e) {}\n  })();\n"}}],["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"$2"}}],"$L3","$L4","$L5"]}],"$L6"]}]]}],{"children":["$L7",{"children":["$L8",{},null,false,null]},null,false,"$@9"]},null,false,null],"$La",false]],"m":"$undefined","G":["$b",["$Lc","$Ld"]],"S":true,"h":null,"s":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"YtmS10GQyZ7JQYQzMjcvc"}
+2:Tab8,{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://startup.id.vn/#person","name":"Nguyễn Thị Yến Nhi","alternateName":["Nguyen Thi Yen Nhi","Yến Nhi","Yen Nhi","Nhi Yen"],"givenName":"Yến Nhi","familyName":"Nguyễn","url":"https://startup.id.vn","image":"https://startup.id.vn/avatar.jpg","jobTitle":"Product Owner","description":"Nguyen Thi Yen Nhi — Product Owner in Ho Chi Minh City. Led a 4-person team to ship a healthcare booking app, from user research and specs to sprint delivery.","email":"mailto:nhiyen.engineer@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Ho Chi Minh City","addressCountry":"VN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Ho Chi Minh City University of Industry and Trade (HUIT)","sameAs":"https://huit.edu.vn"},"knowsAbout":["Product Ownership","Product Backlog Management","User Story Writing","Product Discovery","Sprint Planning","Agile / Scrum","Requirements Analysis","Stakeholder Communication","BPMN 2.0","Product Documentation"],"hasCredential":[{"@type":"EducationalOccupationalCredential","name":"Google Business Intelligence Professional Certificate"},{"@type":"EducationalOccupationalCredential","name":"Google Project Management Professional Certificate"},{"@type":"EducationalOccupationalCredential","name":"Google UX Design Professional Certificate"},{"@type":"EducationalOccupationalCredential","name":"Google Digital Marketing & E-commerce Professional Certificate"},{"@type":"EducationalOccupationalCredential","name":"Google AI Professional Certificate"},{"@type":"EducationalOccupationalCredential","name":"Google AI Essentials"},{"@type":"EducationalOccupationalCredential","name":"Google IT Automation with Python Professional Certificate"}],"sameAs":["https://github.com/nhiney","https://www.linkedin.com/in/nhi-yen/","https://wakatime.com/@nhiney","https://startup.id.vn"]},{"@type":"ProfilePage","@id":"https://startup.id.vn/#profilepage","url":"https://startup.id.vn","name":"Nguyễn Thị Yến Nhi — Product Owner Portfolio","description":"Nguyen Thi Yen Nhi — Product Owner in Ho Chi Minh City. Led a 4-person team to ship a healthcare booking app, from user research and specs to sprint delivery.","mainEntity":{"@id":"https://startup.id.vn/#person"},"dateModified":"2026-12-25T03:06:17.231Z"},{"@type":"WebSite","@id":"https://startup.id.vn/#website","url":"https://startup.id.vn","name":"Nguyễn Thị Yến Nhi","alternateName":["Yến Nhi — Product Owner","Nguyen Thi Yen Nhi"],"description":"Nguyen Thi Yen Nhi — Product Owner in Ho Chi Minh City. Led a 4-person team to ship a healthcare booking app, from user research and specs to sprint delivery.","author":{"@id":"https://startup.id.vn/#person"}}]}0:{"P":null,"c":["","portfolio",""],"q":"","i":false,"f":[[["",{"children":["portfolio",{"children":["__PAGE__",{}]}]},"$undefined","$undefined",16],[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0ip6t-svm5kxy.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/0gywz_t5k4c_~.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/0ztojeroy.jv6.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/0d3shmwh5_nmn.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/0~itbg3xuqd-4.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"h-full antialiased","children":[["$","head",null,{"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"\n  (function() {\n    try {\n      // Dark-first site; a theme the visitor picked still wins.\n      var theme = localStorage.getItem('theme');\n      if (theme !== 'light' && theme !== 'dark') theme = 'dark';\n      document.documentElement.classList.toggle('dark', theme === 'dark');\n      document.documentElement.style.colorScheme = theme;\n    } catch (e) {}\n  })();\n"}}],["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"$2"}}],"$L3","$L4","$L5"]}],"$L6"]}]]}],{"children":["$L7",{"children":["$L8",{},null,false,null]},null,false,"$@9"]},null,false,null],"$La",false]],"m":"$undefined","G":["$b",["$Lc","$Ld"]],"S":true,"h":null,"s":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"kYg_HNr8OUyMqgFOxcbx_"}
 e:I[87236,["/_next/static/chunks/0ztojeroy.jv6.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0~itbg3xuqd-4.js"],"LanguageProvider"]
 f:I[31344,["/_next/static/chunks/0ztojeroy.jv6.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0~itbg3xuqd-4.js"],"PostHogProvider"]
 10:I[64844,["/_next/static/chunks/0ztojeroy.jv6.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0~itbg3xuqd-4.js"],"RouteTextPalette"]
@@ -41,6 +41,16 @@ Smart-Logi is a customs declaration platform for freight forwarders and customs 
 
 The product has a customer portal (the screens in the demo), a backoffice for the operating team, a desktop app and a public landing page. The live site is at [smart-logi.startup.id.vn](https://smart-logi.startup.id.vn/); the portal itself sits behind a login.
 
+## My role
+
+I built Smart-Logi from August to November 2026: 523 of the repository's 528 commits are mine, across the portal, backoffice, API, shared packages and documentation.
+
+- **Business analysis:** interviewed freight forwarders and customs brokers to map how they handle documents and prepare declarations today.
+- **Requirements:** wrote the SRS with BPMN process diagrams, user flows and an ERD, and defined the four roles and what each may do.
+- **Rules:** specified the cross-check rules, the declaration sections and required fields, and when a confirmation or a "checked" mark stops being valid.
+- **Development:** built the portal and backoffice screens, the NestJS API with its document reading pipeline, cross-check and declaration logic, and the shared UI and dictionary packages.
+- **Evaluation:** set up and ran the extraction accuracy test on real shipment documents.
+
 ## What to try in the demo
 
 The demo rebuilds the portal from its source code: the same sidebar, top bar, labels (taken from the portal's Vietnamese and English dictionaries), colours, light and dark themes, and the same business rules. Companies, people and documents are invented and stay in your browser. Pick a role and a scenario in the panel on the left and it takes you to the right screen.
@@ -87,16 +97,6 @@ The demo rebuilds the portal from its source code: the same sidebar, top bar, la
 - **API:** NestJS on Fastify, Prisma, PostgreSQL 16, Redis, MinIO for document storage, and server-sent events for live updates.
 - **Document reading:** OCR with Tesseract and RapidOCR, followed by a language model (Claude Haiku 4.5 by default, Sonnet on request) that maps the text into invoice, packing list and bill of lading fields.
 - **Accuracy:** on 12 real documents from 6 shipments, run 3 times on the same OCR text, the model was 99.5% accurate on header fields and 100% on line items. The sample is small, so these numbers describe that evaluation only.
-
-## My role
-
-I built Smart-Logi from August to November 2026: 523 of the repository's 528 commits are mine, across the portal, backoffice, API, shared packages and documentation.
-
-- **Business analysis:** interviewed freight forwarders and customs brokers to map how they handle documents and prepare declarations today.
-- **Requirements:** wrote the SRS with BPMN process diagrams, user flows and an ERD, and defined the four roles and what each may do.
-- **Rules:** specified the cross-check rules, the declaration sections and required fields, and when a confirmation or a "checked" mark stops being valid.
-- **Development:** built the portal and backoffice screens, the NestJS API with its document reading pipeline, cross-check and declaration logic, and the shared UI and dictionary packages.
-- **Evaluation:** set up and ran the extraction accuracy test on real shipment documents.
 25:T1e25,
 ## Overview
 
@@ -104,6 +104,16 @@ Smart-Logi is a customs declaration platform for freight forwarders and customs 
 
 The product has a customer portal (the screens in the demo), a backoffice for the operating team, a desktop app and a public landing page. The live site is at [smart-logi.startup.id.vn](https://smart-logi.startup.id.vn/); the portal itself sits behind a login.
 
+## My role
+
+I built Smart-Logi from August to November 2026: 523 of the repository's 528 commits are mine, across the portal, backoffice, API, shared packages and documentation.
+
+- **Business analysis:** interviewed freight forwarders and customs brokers to map how they handle documents and prepare declarations today.
+- **Requirements:** wrote the SRS with BPMN process diagrams, user flows and an ERD, and defined the four roles and what each may do.
+- **Rules:** specified the cross-check rules, the declaration sections and required fields, and when a confirmation or a "checked" mark stops being valid.
+- **Development:** built the portal and backoffice screens, the NestJS API with its document reading pipeline, cross-check and declaration logic, and the shared UI and dictionary packages.
+- **Evaluation:** set up and ran the extraction accuracy test on real shipment documents.
+
 ## What to try in the demo
 
 The demo rebuilds the portal from its source code: the same sidebar, top bar, labels (taken from the portal's Vietnamese and English dictionaries), colours, light and dark themes, and the same business rules. Companies, people and documents are invented and stay in your browser. Pick a role and a scenario in the panel on the left and it takes you to the right screen.
@@ -150,66 +160,76 @@ The demo rebuilds the portal from its source code: the same sidebar, top bar, la
 - **API:** NestJS on Fastify, Prisma, PostgreSQL 16, Redis, MinIO for document storage, and server-sent events for live updates.
 - **Document reading:** OCR with Tesseract and RapidOCR, followed by a language model (Claude Haiku 4.5 by default, Sonnet on request) that maps the text into invoice, packing list and bill of lading fields.
 - **Accuracy:** on 12 real documents from 6 shipments, run 3 times on the same OCR text, the model was 99.5% accurate on header fields and 100% on line items. The sample is small, so these numbers describe that evaluation only.
+26:T1b1e,
+## Tổng quan
 
-## My role
+Smart-Logi là nền tảng khai báo hải quan cho các đại lý giao nhận và khai thuê hải quan tại Việt Nam. Mỗi lô hàng là một hồ sơ gồm hóa đơn, phiếu đóng gói và vận đơn. Hệ thống đọc các chứng từ đó, đối chiếu với nhau rồi soạn nháp tờ khai nhập hoặc xuất. Con người vẫn giữ quyền quyết định: sửa chỗ AI đọc sai, xử lý từng điểm lệch và xác nhận từng phần trước khi xuất tờ khai.
 
-I built Smart-Logi from August to November 2026: 523 of the repository's 528 commits are mine, across the portal, backoffice, API, shared packages and documentation.
+Sản phẩm có cổng khách hàng (các màn hình trong demo), trang quản trị cho đội vận hành, ứng dụng máy tính và trang giới thiệu. Trang đang chạy là [smart-logi.startup.id.vn](https://smart-logi.startup.id.vn/), còn cổng khách hàng thì cần đăng nhập.
 
-- **Business analysis:** interviewed freight forwarders and customs brokers to map how they handle documents and prepare declarations today.
-- **Requirements:** wrote the SRS with BPMN process diagrams, user flows and an ERD, and defined the four roles and what each may do.
-- **Rules:** specified the cross-check rules, the declaration sections and required fields, and when a confirmation or a "checked" mark stops being valid.
-- **Development:** built the portal and backoffice screens, the NestJS API with its document reading pipeline, cross-check and declaration logic, and the shared UI and dictionary packages.
-- **Evaluation:** set up and ran the extraction accuracy test on real shipment documents.
-26:T12c3,
-## Overview
+## Vai trò của mình
 
-StravaOps runs the weekly challenge of a sports club. Members keep training with Strava as usual. After they connect Strava once (OAuth), the server pulls their activities twice a day, checks each week against the club's rules, ranks members, and opens a penalty when a member misses the target. A Chrome extension can still push activities from strava.com. Admins manage the roster, rule sets, penalties, QR code, API keys and weekly reports from an operations console.
+Mình làm Smart-Logi từ tháng 8 đến tháng 11/2026. 523 trên 528 commit trong kho mã là của mình, trải đều ở cổng khách hàng, trang quản trị, API, các gói dùng chung và tài liệu.
 
-## What to try in the demo
+- **Phân tích nghiệp vụ:** phỏng vấn đại lý giao nhận và khai thuê hải quan để hiểu họ đang xử lý chứng từ và làm tờ khai ra sao.
+- **Yêu cầu:** viết SRS kèm sơ đồ BPMN, user flow và ERD, xác định bốn vai trò và quyền của từng vai trò.
+- **Quy tắc:** đặc tả quy tắc đối chiếu, các phần của tờ khai, trường bắt buộc, và khi nào một xác nhận hoặc dấu "đã kiểm" hết hiệu lực.
+- **Phát triển:** làm màn hình cổng khách hàng và trang quản trị, API NestJS với luồng đọc chứng từ, đối chiếu và tờ khai, cùng các gói giao diện và từ điển dùng chung.
+- **Đánh giá:** chuẩn bị và chạy bài kiểm tra độ chính xác của AI trên chứng từ lô hàng thật.
 
-The demo above rebuilds the real screens with sample people and data that stay in your browser: the public pages follow the live site, and the admin console and the extension card are rebuilt from the source code. Pick a role and a scenario in the guide panel, or [open the demo full screen](/demos/stravaops/index.html?lang=en).
+## Nên thử gì trong demo
 
-- **Guest**: see this week on the home page (top 3, telemetry, the chase for ranks 4–10), go back a week on the leaderboard, filter an athlete's weeks by PASS and FAIL, read the rules, open a QR code on the penalty wall, and switch metrics on the team progress charts.
-- **Guest**: wave hello (a name and phone number, no account) and react to a teammate's activity.
-- **Member**: connect Strava on /connect, press "Sync ngay" on your own athlete page to pull a new activity that makes the 4th active day, or run "Sync now" from the StravaOps Sync card on strava.com.
-- **Admin**: recompute the week that just ended to open penalties for FAIL weeks (a second run creates no duplicates), mark a penalty paid or revert it, publish a new rule-set version, create an API key that is shown only once, and generate the weekly report post.
+Demo dựng lại cổng khách hàng từ mã nguồn, với cùng bố cục, nhãn, màu sắc và quy tắc nghiệp vụ. Công ty, người và chứng từ đều là dữ liệu bịa, chỉ nằm trên trình duyệt của bạn. Chọn vai trò và kịch bản ở khung bên trái, demo sẽ đưa bạn tới đúng màn hình.
 
-## Key features
+- **Nhân viên, đọc chứng từ:** tải vận đơn mẫu lên và xem AI đọc. Từng trường được điền kèm một đường nối tới đúng vị trí trên giấy.
+- **Nhân viên, đối chiếu:** chạy kiểm tra và xem từng điểm lệch bên cạnh số liệu của mỗi chứng từ, ví dụ tên người mua trên hóa đơn khác vận đơn.
+- **Nhân viên, sửa lỗi:** sửa trọng lượng cả bì mà AI đọc nhầm trên phiếu đóng gói (đọc 4.085 kg, bản in là 4.685 kg). Số AI đọc vẫn được giữ để hoàn tác, và hệ thống kiểm tra lại.
+- **Nhân viên, cảnh báo:** đánh dấu đã xử lý, hoặc bỏ qua kèm lý do.
+- **Nhân viên, tờ khai:** tạo bản nháp. Trường lấy từ chứng từ có nhãn "AI", còn mã HS và xuất xứ có thể lấy từ danh mục hàng hóa của công ty.
+- **Người duyệt:** đánh dấu chứng từ đã kiểm với bản gốc, rồi xác nhận các phần còn lại cho tới khi lưu phiên bản mới.
+- **Quản trị công ty:** chuyển trạng thái lô hàng, mở bảng tổng quan và danh mục hàng hóa.
+- **Người chỉ xem:** cùng các màn hình đó, nhưng không có những nút mà vai trò này không được dùng.
 
-- **Strava sync**: OAuth with read-only scopes; scheduled jobs pull activities at 07:00 and 17:00 (Vietnam time), and a member can trigger a sync from their own page. The Manifest V3 extension shows unsynced activities on strava.com and sends them with a team API key.
-- **Weekly PASS/FAIL**: weeks run Monday to Sunday (ISO weeks). The live club counts 4 active days a week, where any sport with 30+ minutes of moving time makes a day active.
-- **Configurable rule sets**: each rule set is JSON with sport groups, metrics, multipliers and thresholds, validated against a schema before it is published. Every publish creates a new version.
-- **Leaderboard and streaks**: PASS ranks first, then the number of valid days or activities, then distance equivalent. The running week shows a progress ring; a streak counts consecutive PASS weeks.
-- **Penalty wall**: a FAIL week opens a pending penalty only after the week has ended. The penalty keeps a snapshot of the rule set and the club's QR code, so later changes do not rewrite history. Paid items leave the public wall.
-- **Team progress and reactions**: cumulative distance, hours and activities per week and per member, plus emoji reactions from teammates or checked-in guests.
-- **Operations console**: team settings, curated roster, penalties (mark paid, cancel, revert), weekly report, API keys, rule-set editor, QR upload and week recompute.
+## Một tờ khai đi qua hệ thống thế nào
 
-## How the scoring works
+1. Nhân viên tạo lô hàng, đính kèm hóa đơn, phiếu đóng gói và vận đơn.
+2. Hệ thống nhận loại và đọc từng chứng từ ở chế độ nền, trang lô hàng tự cập nhật khi đọc xong.
+3. Nhân viên xem chứng từ cạnh dữ liệu đã đọc và sửa trường sai.
+4. Hệ thống đối chiếu các chứng từ. Mỗi điểm lệch được xử lý, hoặc bỏ qua kèm lý do, và mọi quyết định đều được lưu.
+5. Người duyệt đánh dấu chứng từ đã kiểm với bản gốc.
+6. Tờ khai được tạo từ chứng từ và danh mục hàng hóa. Con người điền phần còn lại như các bên, trị giá hải quan và thuế, vì hệ thống không tự tính.
+7. Người duyệt xác nhận từng phần. Phần đã xác nhận mà bị sửa thì phải xác nhận lại.
+8. Tờ khai được xuất ra và nộp bằng phần mềm hải quan. Sau đó đội đánh dấu lô hàng Đã nộp, rồi Hoàn thành.
 
-- An activity is matched to the first rule whose sport list contains its sport type; a `*` rule matches any sport.
-- The activity is valid when its metric (distance, moving time or elapsed time) times the rule's multiplier reaches the threshold. Activities set to "Only You" are not counted.
-- In "days" mode the week counts distinct days with at least one valid activity; in "activities" mode it counts valid activities.
-- The week passes when that count reaches the weekly minimum.
-- The default rule set in the repository uses 4 sport groups in "activities" mode: run or walk from 1 km, swim with a 4× multiplier, ride with a 0.45× multiplier, and gym, yoga or badminton from 30 minutes, which counts as 4 km of distance equivalent.
-- If a later sync turns a FAIL week into a PASS, the pending penalty is cancelled automatically.
+## Tính năng chính
 
-## Technical stack
+- **Danh sách lô hàng:** lọc nhanh theo việc của tôi, chưa phân công, sắp đến hạn, quá hạn; tìm theo mã, tên hoặc số vận đơn; thấy tiến độ chứng từ và tờ khai của từng lô.
+- **AI đọc chứng từ:** nhận loại chứng từ và đọc ở chế độ nền. Sửa được từng trường ngay tại chỗ, có lưu người sửa và số AI đọc ban đầu.
+- **Đối chiếu chứng từ:** so người bán, người mua, trọng lượng (lệch tối đa 2%), số kiện (phải khớp), thể tích (5%), tên hàng, tổng tiền và chứng từ còn thiếu.
+- **Kiểm với bản gốc:** dấu "đã kiểm" gắn với nội dung chứng từ, nên chứng từ thay đổi thì chuyển thành "kiểm tra lại".
+- **Tờ khai hải quan:** bảy phần cùng danh sách hàng, tạo từ chứng từ mà không ghi đè phần con người đã nhập hoặc xác nhận. Xuất ra Excel hoặc HTML, kèm cảnh báo những điểm chưa xử lý.
+- **Tra cứu và trợ lý mã HS:** chỉ trả lời bằng các dòng có trong biểu thuế đang dùng (19.409 dòng ở sản phẩm thật), ghi rõ độ tin cậy và hỏi thêm khi mô tả quá chung.
+- **Hỏi đáp chứng từ:** câu trả lời luôn kèm chứng từ nguồn.
+- **Phân quyền:** bốn vai trò. Giao diện ẩn nút không được dùng, và API kiểm tra quyền thêm một lần nữa.
 
-- **Web app**: Next.js (App Router), React, TypeScript and Tailwind CSS, with Vietnamese and English text.
-- **Data**: PostgreSQL with Drizzle ORM; zod schemas validate rule sets and API input.
-- **Strava**: OAuth for server-side sync, and a Manifest V3 Chrome extension that calls the public sync API with a team API key.
-- **Jobs and tests**: Vercel cron jobs sync Strava and recompute weeks; the rule engine is covered by Vitest unit tests.
+## Công nghệ
 
-## My role
-
-- Analyzed the running club's workflow and drew user flows for members and admins: tracking, weekly scoring, leaderboards and penalties.
-- Defined the scoring rules, weekly targets, penalties and edge cases, and shaped them into a rule set other clubs can configure.
-- Built the Strava activity sync and contributed to the scoring, leaderboard and penalty features.
+- **Cổng khách hàng và trang quản trị:** Next.js 14, gói giao diện dùng chung (Tailwind, Radix) và từ điển Việt/Anh.
+- **Ứng dụng máy tính:** Electron.
+- **API:** NestJS trên Fastify, Prisma, PostgreSQL 16, Redis, MinIO để lưu chứng từ, và server-sent events để cập nhật trực tiếp.
+- **Đọc chứng từ:** OCR bằng Tesseract và RapidOCR, sau đó một mô hình ngôn ngữ (mặc định Claude Haiku 4.5, có thể chọn Sonnet) xếp chữ vào đúng trường.
+- **Độ chính xác:** trên 12 chứng từ thật từ 6 lô hàng, chạy 3 lần với cùng phần chữ OCR, mô hình đúng 99,5% ở trường thông tin chung và 100% ở chi tiết hàng hóa. Mẫu còn nhỏ, nên con số này chỉ nói về lần đánh giá đó.
 27:T12c3,
 ## Overview
 
 StravaOps runs the weekly challenge of a sports club. Members keep training with Strava as usual. After they connect Strava once (OAuth), the server pulls their activities twice a day, checks each week against the club's rules, ranks members, and opens a penalty when a member misses the target. A Chrome extension can still push activities from strava.com. Admins manage the roster, rule sets, penalties, QR code, API keys and weekly reports from an operations console.
 
+## My role
+
+- Analyzed the running club's workflow and drew user flows for members and admins: tracking, weekly scoring, leaderboards and penalties.
+- Defined the scoring rules, weekly targets, penalties and edge cases, and shaped them into a rule set other clubs can configure.
+- Built the Strava activity sync and contributed to the scoring, leaderboard and penalty features.
+
 ## What to try in the demo
 
 The demo above rebuilds the real screens with sample people and data that stay in your browser: the public pages follow the live site, and the admin console and the extension card are rebuilt from the source code. Pick a role and a scenario in the guide panel, or [open the demo full screen](/demos/stravaops/index.html?lang=en).
@@ -244,16 +264,103 @@ The demo above rebuilds the real screens with sample people and data that stay i
 - **Data**: PostgreSQL with Drizzle ORM; zod schemas validate rule sets and API input.
 - **Strava**: OAuth for server-side sync, and a Manifest V3 Chrome extension that calls the public sync API with a team API key.
 - **Jobs and tests**: Vercel cron jobs sync Strava and recompute weeks; the rule engine is covered by Vitest unit tests.
+28:T12c3,
+## Overview
+
+StravaOps runs the weekly challenge of a sports club. Members keep training with Strava as usual. After they connect Strava once (OAuth), the server pulls their activities twice a day, checks each week against the club's rules, ranks members, and opens a penalty when a member misses the target. A Chrome extension can still push activities from strava.com. Admins manage the roster, rule sets, penalties, QR code, API keys and weekly reports from an operations console.
 
 ## My role
 
 - Analyzed the running club's workflow and drew user flows for members and admins: tracking, weekly scoring, leaderboards and penalties.
 - Defined the scoring rules, weekly targets, penalties and edge cases, and shaped them into a rule set other clubs can configure.
 - Built the Strava activity sync and contributed to the scoring, leaderboard and penalty features.
-28:Tcc2,
+
+## What to try in the demo
+
+The demo above rebuilds the real screens with sample people and data that stay in your browser: the public pages follow the live site, and the admin console and the extension card are rebuilt from the source code. Pick a role and a scenario in the guide panel, or [open the demo full screen](/demos/stravaops/index.html?lang=en).
+
+- **Guest**: see this week on the home page (top 3, telemetry, the chase for ranks 4–10), go back a week on the leaderboard, filter an athlete's weeks by PASS and FAIL, read the rules, open a QR code on the penalty wall, and switch metrics on the team progress charts.
+- **Guest**: wave hello (a name and phone number, no account) and react to a teammate's activity.
+- **Member**: connect Strava on /connect, press "Sync ngay" on your own athlete page to pull a new activity that makes the 4th active day, or run "Sync now" from the StravaOps Sync card on strava.com.
+- **Admin**: recompute the week that just ended to open penalties for FAIL weeks (a second run creates no duplicates), mark a penalty paid or revert it, publish a new rule-set version, create an API key that is shown only once, and generate the weekly report post.
+
+## Key features
+
+- **Strava sync**: OAuth with read-only scopes; scheduled jobs pull activities at 07:00 and 17:00 (Vietnam time), and a member can trigger a sync from their own page. The Manifest V3 extension shows unsynced activities on strava.com and sends them with a team API key.
+- **Weekly PASS/FAIL**: weeks run Monday to Sunday (ISO weeks). The live club counts 4 active days a week, where any sport with 30+ minutes of moving time makes a day active.
+- **Configurable rule sets**: each rule set is JSON with sport groups, metrics, multipliers and thresholds, validated against a schema before it is published. Every publish creates a new version.
+- **Leaderboard and streaks**: PASS ranks first, then the number of valid days or activities, then distance equivalent. The running week shows a progress ring; a streak counts consecutive PASS weeks.
+- **Penalty wall**: a FAIL week opens a pending penalty only after the week has ended. The penalty keeps a snapshot of the rule set and the club's QR code, so later changes do not rewrite history. Paid items leave the public wall.
+- **Team progress and reactions**: cumulative distance, hours and activities per week and per member, plus emoji reactions from teammates or checked-in guests.
+- **Operations console**: team settings, curated roster, penalties (mark paid, cancel, revert), weekly report, API keys, rule-set editor, QR upload and week recompute.
+
+## How the scoring works
+
+- An activity is matched to the first rule whose sport list contains its sport type; a `*` rule matches any sport.
+- The activity is valid when its metric (distance, moving time or elapsed time) times the rule's multiplier reaches the threshold. Activities set to "Only You" are not counted.
+- In "days" mode the week counts distinct days with at least one valid activity; in "activities" mode it counts valid activities.
+- The week passes when that count reaches the weekly minimum.
+- The default rule set in the repository uses 4 sport groups in "activities" mode: run or walk from 1 km, swim with a 4× multiplier, ride with a 0.45× multiplier, and gym, yoga or badminton from 30 minutes, which counts as 4 km of distance equivalent.
+- If a later sync turns a FAIL week into a PASS, the pending penalty is cancelled automatically.
+
+## Technical stack
+
+- **Web app**: Next.js (App Router), React, TypeScript and Tailwind CSS, with Vietnamese and English text.
+- **Data**: PostgreSQL with Drizzle ORM; zod schemas validate rule sets and API input.
+- **Strava**: OAuth for server-side sync, and a Manifest V3 Chrome extension that calls the public sync API with a team API key.
+- **Jobs and tests**: Vercel cron jobs sync Strava and recompute weeks; the rule engine is covered by Vitest unit tests.
+29:T113b,
+## Tổng quan
+
+StravaOps vận hành thử thách hằng tuần của một câu lạc bộ thể thao. Thành viên cứ tập với Strava như thường. Sau một lần kết nối Strava (OAuth), máy chủ tự lấy hoạt động hai lần mỗi ngày, chấm từng tuần theo quy tắc của câu lạc bộ, xếp hạng thành viên và mở khoản phạt khi có người chưa đạt. Tiện ích Chrome vẫn gửi được hoạt động từ strava.com. Admin quản lý thành viên, bộ quy tắc, khoản phạt, mã QR, khóa API và báo cáo tuần trong một trang vận hành.
+
+## Vai trò của mình
+
+- Phân tích cách câu lạc bộ chạy bộ đang làm việc, vẽ user flow cho thành viên và admin: theo dõi hoạt động, chấm tuần, bảng xếp hạng và khoản phạt.
+- Xác định quy tắc tính điểm, mục tiêu tuần, mức phạt và các trường hợp đặc biệt, rồi gom thành bộ quy tắc mà câu lạc bộ khác tự cấu hình được.
+- Xây dựng phần đồng bộ hoạt động Strava, tham gia làm phần tính điểm, bảng xếp hạng và khoản phạt.
+
+## Nên thử gì trong demo
+
+Demo dựng lại màn hình thật với người và số liệu mẫu, chỉ nằm trên trình duyệt của bạn. Chọn vai trò và kịch bản ở khung hướng dẫn, hoặc [mở demo toàn màn hình](/demos/stravaops/index.html?lang=vi).
+
+- **Khách:** xem tuần này ở trang chủ, lùi lại một tuần trên bảng xếp hạng, lọc các tuần PASS và FAIL của một người, đọc quy tắc, mở mã QR ở trang quỹ phạt.
+- **Thành viên:** kết nối Strava, bấm "Sync ngay" ở trang của mình để lấy về hoạt động giúp đủ ngày thứ 4.
+- **Admin:** chấm lại tuần vừa kết thúc để mở khoản phạt (chạy lần hai không tạo trùng), đánh dấu đã đóng hoặc hoàn lại, phát hành phiên bản quy tắc mới, tạo khóa API chỉ hiện một lần, và soạn báo cáo tuần.
+
+## Cách tính điểm
+
+- Mỗi hoạt động được ghép với quy tắc đầu tiên có chứa môn đó. Quy tắc `*` khớp với mọi môn.
+- Hoạt động hợp lệ khi chỉ số của nó (quãng đường hoặc thời gian) nhân hệ số đạt ngưỡng. Hoạt động để chế độ "Only You" không được tính.
+- Chế độ "days" đếm số ngày có ít nhất một hoạt động hợp lệ. Chế độ "activities" đếm số hoạt động hợp lệ.
+- Tuần đạt khi con số đó chạm mức tối thiểu.
+- Nếu lần đồng bộ sau biến một tuần FAIL thành PASS, khoản phạt đang chờ sẽ tự hủy.
+
+## Tính năng chính
+
+- **Đồng bộ Strava:** chỉ xin quyền đọc. Hệ thống lấy hoạt động lúc 07:00 và 17:00 giờ Việt Nam, thành viên cũng tự đồng bộ được từ trang của mình.
+- **PASS/FAIL theo tuần:** tuần tính từ thứ Hai đến Chủ nhật. Câu lạc bộ đang chạy tính 4 ngày vận động mỗi tuần, ngày nào vận động từ 30 phút ở bất kỳ môn nào thì được tính.
+- **Bộ quy tắc tùy chỉnh:** gồm nhóm môn, chỉ số, hệ số và ngưỡng, được kiểm tra trước khi phát hành. Mỗi lần phát hành tạo một phiên bản mới.
+- **Bảng xếp hạng và chuỗi tuần:** người đạt xếp trước, rồi tới số ngày hoặc số hoạt động hợp lệ, rồi tới quãng đường quy đổi.
+- **Quỹ phạt:** chỉ mở khoản phạt sau khi tuần kết thúc. Mỗi khoản giữ bản chụp của bộ quy tắc lúc đó, nên thay đổi về sau không viết lại lịch sử.
+- **Trang vận hành:** thành viên, khoản phạt, báo cáo tuần, khóa API, bộ quy tắc, mã QR và chấm lại tuần.
+
+## Công nghệ
+
+- **Ứng dụng web:** Next.js (App Router), React, TypeScript, Tailwind CSS, có tiếng Việt và tiếng Anh.
+- **Dữ liệu:** PostgreSQL với Drizzle ORM, zod kiểm tra bộ quy tắc và dữ liệu gửi vào API.
+- **Strava:** OAuth để máy chủ đồng bộ, và tiện ích Chrome (Manifest V3) gọi API bằng khóa của đội.
+- **Tác vụ định kỳ và kiểm thử:** cron của Vercel đồng bộ và chấm lại tuần. Phần tính điểm có unit test bằng Vitest.
+2a:Tcc2,
 ## Overview
 
 ICare connects patients, doctors and the clinic front desk around one schedule. A patient books in the app, by voice, or at a kiosk in the lobby. On the day, they scan a QR code at the front desk, get a queue number, and appear in the doctor's queue at once.
+
+## My role
+
+- Surveyed users and designed Figma wireframes that keep booking to a few large, simple steps.
+- Defined the booking rules against overlapping appointments and the permissions for each role.
+- Worked with a 4-member team to clarify requirements and split tasks, then wrote test cases and tested the main flows and error cases on real devices.
 
 ## What to try in the demo
 
@@ -284,16 +391,16 @@ The demo above simulates the app's screens and business rules with sample data t
 - **Backend**: Firebase Auth (phone OTP), Cloud Firestore, Cloud Functions for role claims and clean-up jobs.
 - **Device features**: speech_to_text and flutter_tts for voice booking, mobile_scanner for QR codes, Google Maps for finding hospitals.
 - **Check-in security**: QR tokens signed with HMAC, so the device can verify a code even while offline.
+2b:Tcc2,
+## Overview
+
+ICare connects patients, doctors and the clinic front desk around one schedule. A patient books in the app, by voice, or at a kiosk in the lobby. On the day, they scan a QR code at the front desk, get a queue number, and appear in the doctor's queue at once.
 
 ## My role
 
 - Surveyed users and designed Figma wireframes that keep booking to a few large, simple steps.
 - Defined the booking rules against overlapping appointments and the permissions for each role.
 - Worked with a 4-member team to clarify requirements and split tasks, then wrote test cases and tested the main flows and error cases on real devices.
-29:Tcc2,
-## Overview
-
-ICare connects patients, doctors and the clinic front desk around one schedule. A patient books in the app, by voice, or at a kiosk in the lobby. On the day, they scan a QR code at the front desk, get a queue number, and appear in the doctor's queue at once.
 
 ## What to try in the demo
 
@@ -324,14 +431,48 @@ The demo above simulates the app's screens and business rules with sample data t
 - **Backend**: Firebase Auth (phone OTP), Cloud Firestore, Cloud Functions for role claims and clean-up jobs.
 - **Device features**: speech_to_text and flutter_tts for voice booking, mobile_scanner for QR codes, Google Maps for finding hospitals.
 - **Check-in security**: QR tokens signed with HMAC, so the device can verify a code even while offline.
+2c:Te01,
+## Tổng quan
 
-## My role
+ICare đưa bệnh nhân, bác sĩ và quầy tiếp đón về chung một lịch. Bệnh nhân đặt lịch trong app, bằng giọng nói, hoặc tại kiosk ở sảnh. Đến ngày khám, họ quét mã QR ở quầy, nhận số thứ tự và có ngay trong hàng chờ của bác sĩ.
 
-- Surveyed users and designed Figma wireframes that keep booking to a few large, simple steps.
-- Defined the booking rules against overlapping appointments and the permissions for each role.
-- Worked with a 4-member team to clarify requirements and split tasks, then wrote test cases and tested the main flows and error cases on real devices.
-1a:["$","$L23",null,{"projects":[{"slug":"smart-logi","content":"$24","title":"Smart-Logi: AI-Assisted Customs Declaration","description":"A customer portal for freight forwarders: one file per shipment, AI that reads invoices, packing lists and bills of lading, rule-based document cross-checks, HS code lookup and assistant, document Q&A, a goods catalog, and a customs declaration drafted from the documents and confirmed section by section.","date":"2026-11-30","tags":["Business Analysis","Logistics","Customs","AI extraction","Next.js","NestJS"],"image":"/projects/smartlogi-shipments.webp","problem":"Customs staff typed data from invoices, packing lists and bills of lading into declarations by hand, and checked the documents against each other by eye. It was slow, and mismatches were easy to miss.","role":"Business Analyst & Developer (Aug 2026 – present)","impact":"Documents are read into fields, compared with each other by rule, and turned into a draft declaration that a person corrects and confirms. In an evaluation on a small sample, extraction was 99.5% accurate on header fields and 100% on line items.","demo":"/demos/smart-logi/index.html","demoScreens":[{"label":"Customer portal","labelVi":"Cổng khách hàng","href":"/demos/smart-logi/index.html"}],"readingTime":"7 min read","i18n":{"en":{"title":"Smart-Logi: AI-Assisted Customs Declaration","description":"A customer portal for freight forwarders: one file per shipment, AI that reads invoices, packing lists and bills of lading, rule-based document cross-checks, HS code lookup and assistant, document Q&A, a goods catalog, and a customs declaration drafted from the documents and confirmed section by section.","content":"$25","readingTime":"7 min read"}}},{"slug":"stravaops","content":"$26","title":"StravaOps: Weekly Activity Rules for Sports Clubs","description":"A web app that syncs club members' Strava activities (OAuth, with a Chrome extension as a fallback), scores each week PASS or FAIL against a configurable rule set, ranks the club, and keeps a penalty wall with QR payments.","date":"2026-09-30","tags":["Next.js","TypeScript","PostgreSQL","Chrome Extension","Strava API"],"image":"/projects/stravaops-rules-demo.webp","problem":"Sports clubs collected activity data, checked weekly targets and tracked penalty payments by hand in chat groups and spreadsheets, which was slow and easy to dispute.","role":"Product Owner & Developer (Apr – Sep 2026)","impact":"Weekly results, rankings and penalties now come from one rule set that admins edit as versioned JSON, so every PASS, FAIL and penalty can be traced to the rules that produced it.","demo":"/demos/stravaops/index.html","demoScreens":[{"label":"Club app","labelVi":"Ứng dụng CLB","href":"/demos/stravaops/index.html"}],"readingTime":"5 min read","i18n":{"en":{"title":"StravaOps: Weekly Activity Rules for Sports Clubs","description":"A web app that syncs club members' Strava activities (OAuth, with a Chrome extension as a fallback), scores each week PASS or FAIL against a configurable rule set, ranks the club, and keeps a penalty wall with QR payments.","content":"$27","readingTime":"5 min read"}}},{"slug":"smart-medical-booking-app","content":"$28","title":"ICare: Smart Clinic Booking","description":"A clinic booking app for older patients, built with Flutter and Firebase: 4-step and voice booking, overlap-free scheduling, QR check-in with a priority queue, plus a lobby kiosk and a front-desk check-in device.","date":"2026-06-15","tags":["Flutter","Firebase","Healthcare","Mobile","Voice UI"],"image":"/projects/clinic.webp","problem":"Older patients and people new to technology find online booking hard, and clinics lose time to double-booked slots and paper queue tickets.","role":"Product Owner & Lead Developer in a 4-member team (Feb – Jun 2026)","impact":"One booking flow shared by the app, the lobby kiosk and the QR device, with rules that block overlapping appointments and a queue that puts patients aged 65+ first.","github":"https://github.com/nhiney/smart-clinic-booking-app","demo":"/demos/icare/index.html","demoScreens":[{"label":"Patient app","labelVi":"App bệnh nhân","href":"/demos/icare/index.html"},{"label":"Lobby kiosk","labelVi":"Kiosk tại sảnh","href":"/demos/icare/kiosk/index.html"},{"label":"Check-in device","labelVi":"Máy check-in","href":"/demos/icare/checkin/index.html"}],"readingTime":"3 min read","i18n":{"en":{"title":"ICare: Smart Clinic Booking","description":"A clinic booking app for older patients, built with Flutter and Firebase: 4-step and voice booking, overlap-free scheduling, QR check-in with a priority queue, plus a lobby kiosk and a front-desk check-in device.","content":"$29","readingTime":"3 min read"}}},{"slug":"sports-field-booking","content":"\n## Overview\n\nA robust web application for field owners and sports enthusiasts to manage and book fields easily.\n\n## Key Features\n\n- **Automated Validation**: Real-time checking of field availability during booking.\n- **Admin Dashboard**: Comprehensive management of users, fields, and revenue reports.\n- **Dynamic Pricing**: Support for different rates based on peak hours and field types.\n- **Secure Auth**: Laravel-based authentication for both users and administrators.\n\n## Technical Stack\n\n- **Framework**: Laravel 10\n- **Database**: MySQL with optimized indexing for time-range queries.\n- **Templating**: Blade / Tailwind CSS\n","title":"SportField: Booking & Admin","description":"A centralized platform for managing sports field rentals, featuring time-slot validation, admin dashboards, and dynamic field pricing.","date":"2024-03-20","tags":["Laravel","PHP","MySQL","Admin Panel"],"image":"/projects/sports.webp","problem":"Traditional phone-call based booking systems are prone to double-booking and inefficient field utilization.","role":"Backend Lead","impact":"Implemented an automated conflict-resolution engine that completely eliminated double-booking issues.","github":"https://github.com/nhiney/sports-field-booking-system","demo":"#","readingTime":"1 min read","i18n":{"en":{"title":"SportField: Booking & Admin","description":"A centralized platform for managing sports field rentals, featuring time-slot validation, admin dashboards, and dynamic field pricing.","content":"\n## Overview\n\nA robust web application for field owners and sports enthusiasts to manage and book fields easily.\n\n## Key Features\n\n- **Automated Validation**: Real-time checking of field availability during booking.\n- **Admin Dashboard**: Comprehensive management of users, fields, and revenue reports.\n- **Dynamic Pricing**: Support for different rates based on peak hours and field types.\n- **Secure Auth**: Laravel-based authentication for both users and administrators.\n\n## Technical Stack\n\n- **Framework**: Laravel 10\n- **Database**: MySQL with optimized indexing for time-range queries.\n- **Templating**: Blade / Tailwind CSS\n","readingTime":"1 min read"}}}]}]
+## Vai trò của mình
+
+- Khảo sát người dùng và thiết kế wireframe Figma, giữ việc đặt lịch trong vài bước lớn và đơn giản.
+- Xác định quy tắc chống trùng lịch hẹn và quyền của từng vai trò.
+- Cùng nhóm 4 người làm rõ yêu cầu và chia việc, sau đó viết test case, kiểm thử các luồng chính và trường hợp lỗi trên thiết bị thật.
+
+## Nên thử gì trong demo
+
+Demo mô phỏng màn hình và quy tắc của app với dữ liệu mẫu, chỉ nằm trên trình duyệt của bạn. Mở mỗi màn hình ở một tab riêng, bạn sẽ thấy đặt lịch hay check-in ở tab này được cập nhật ngay ở tab kia.
+
+- [**App bệnh nhân, bác sĩ, admin**](/demos/icare/index.html?lang=vi): đặt lịch bốn bước, thử đặt giờ bị trùng, check-in bằng QR, theo dõi thuốc, đổi vai trò để khám hoặc chỉnh quyền người dùng.
+- [**Kiosk đặt lịch bằng giọng nói**](/demos/icare/kiosk/index.html?lang=vi): nói hoặc gõ "khám tim mạch sáng mai", chọn giờ được gợi ý và in phiếu có mã QR.
+- [**Máy check-in QR**](/demos/icare/checkin/index.html?lang=vi): đăng nhập vai điều dưỡng (PIN 1234), quét mã của bệnh nhân, thử các trường hợp lỗi, và tra bệnh nhân bằng CCCD hoặc số điện thoại.
+
+## Tính năng chính
+
+- **Đặt lịch bốn bước và bằng giọng nói:** chuyên khoa, bác sĩ, giờ, xác nhận. Hoặc nói điều mình cần, trợ lý sẽ gợi ý giờ sớm nhất.
+- **Chặn trùng lịch:** một người không thể giữ hai lịch hẹn cách nhau dưới 30 phút. Giờ khám được kiểm tra lại lúc xác nhận, nên màn hình mở lâu cũng không đặt nhầm giờ đã có người.
+- **Check-in QR và hàng chờ ưu tiên:** mã chỉ dùng được trong ngày khám, mở trước giờ hẹn 60 phút. Bệnh nhân từ 65 tuổi được khám trước.
+- **Hồ sơ khám:** lịch sử khám, đơn thuốc, danh sách thuốc mỗi ngày kèm lời nhắc.
+- **Phân quyền:** bệnh nhân, bác sĩ, admin và vai trò quét mã cho máy ở quầy.
+- **Công cụ quản trị:** báo cáo ngày và 7 ngày, nhật ký thao tác, lịch bác sĩ, độ dài mỗi lượt khám.
+
+## Các phần của ICare
+
+- **App di động** cho bệnh nhân, bác sĩ và admin: [smart-clinic-booking-app](https://github.com/nhiney/smart-clinic-booking-app)
+- **Kiosk đặt lịch bằng giọng nói** ở sảnh bệnh viện: [icare_kiosk_web](https://github.com/nhiney/icare_kiosk_web)
+- **Máy check-in QR** cho điều dưỡng ở quầy: [icare_qr_device](https://github.com/nhiney/icare_qr_device)
+
+## Công nghệ
+
+- **App:** Flutter với Clean Architecture; flutter_bloc và Provider quản lý trạng thái, get_it, go_router.
+- **Phía máy chủ:** Firebase Auth (OTP qua điện thoại), Cloud Firestore, Cloud Functions.
+- **Tính năng thiết bị:** speech_to_text và flutter_tts cho giọng nói, mobile_scanner để quét QR, Google Maps để tìm bệnh viện.
+- **Bảo mật check-in:** mã QR được ký bằng HMAC, nên máy ở quầy xác minh được cả khi mất mạng.
+1a:["$","$L23",null,{"projects":[{"slug":"smart-logi","content":"$24","title":"Smart-Logi: AI-Assisted Customs Declaration","description":"A customer portal for freight forwarders: one file per shipment, AI that reads invoices, packing lists and bills of lading, rule-based document cross-checks, HS code lookup and assistant, document Q&A, a goods catalog, and a customs declaration drafted from the documents and confirmed section by section.","date":"2026-11-30","tags":["Business Analysis","Logistics","Customs","AI extraction","Next.js","NestJS"],"image":"/projects/smartlogi-shipments.webp","problem":"Customs staff typed data from invoices, packing lists and bills of lading into declarations by hand, and checked the documents against each other by eye. It was slow, and mismatches were easy to miss.","role":"Business Analyst & Developer (Aug 2026 – present)","impact":"Documents are read into fields, compared with each other by rule, and turned into a draft declaration that a person corrects and confirms. In an evaluation on a small sample, extraction was 99.5% accurate on header fields and 100% on line items.","demo":"/demos/smart-logi/index.html","demoScreens":[{"label":"Customer portal","labelVi":"Cổng khách hàng","href":"/demos/smart-logi/index.html"}],"readingTime":"7 min read","i18n":{"en":{"title":"Smart-Logi: AI-Assisted Customs Declaration","description":"A customer portal for freight forwarders: one file per shipment, AI that reads invoices, packing lists and bills of lading, rule-based document cross-checks, HS code lookup and assistant, document Q&A, a goods catalog, and a customs declaration drafted from the documents and confirmed section by section.","content":"$25","readingTime":"7 min read"},"vi":{"title":"Smart-Logi: Khai báo hải quan có hỗ trợ AI","description":"Cổng khách hàng cho đại lý giao nhận: AI đọc chứng từ, đối chiếu theo quy tắc và soạn nháp tờ khai để con người xác nhận.","content":"$26","readingTime":"6 min read"}}},{"slug":"stravaops","content":"$27","title":"StravaOps: Weekly Activity Rules for Sports Clubs","description":"A web app that syncs club members' Strava activities (OAuth, with a Chrome extension as a fallback), scores each week PASS or FAIL against a configurable rule set, ranks the club, and keeps a penalty wall with QR payments.","date":"2026-09-30","tags":["Next.js","TypeScript","PostgreSQL","Chrome Extension","Strava API"],"image":"/projects/stravaops-rules-demo.webp","problem":"Sports clubs collected activity data, checked weekly targets and tracked penalty payments by hand in chat groups and spreadsheets, which was slow and easy to dispute.","role":"Product Owner & Developer (Apr – Sep 2026)","impact":"Weekly results, rankings and penalties now come from one rule set that admins edit as versioned JSON, so every PASS, FAIL and penalty can be traced to the rules that produced it.","demo":"/demos/stravaops/index.html","demoScreens":[{"label":"Club app","labelVi":"Ứng dụng CLB","href":"/demos/stravaops/index.html"}],"readingTime":"5 min read","i18n":{"en":{"title":"StravaOps: Weekly Activity Rules for Sports Clubs","description":"A web app that syncs club members' Strava activities (OAuth, with a Chrome extension as a fallback), scores each week PASS or FAIL against a configurable rule set, ranks the club, and keeps a penalty wall with QR payments.","content":"$28","readingTime":"5 min read"},"vi":{"title":"StravaOps: Quy tắc tính điểm tuần cho câu lạc bộ thể thao","description":"Ứng dụng đồng bộ hoạt động Strava, chấm đạt hay không đạt mỗi tuần theo bộ quy tắc tùy chỉnh, xếp hạng và theo dõi quỹ phạt.","content":"$29","readingTime":"4 min read"}}},{"slug":"smart-medical-booking-app","content":"$2a","title":"ICare: Smart Clinic Booking","description":"A clinic booking app for older patients, built with Flutter and Firebase: 4-step and voice booking, overlap-free scheduling, QR check-in with a priority queue, plus a lobby kiosk and a front-desk check-in device.","date":"2026-06-15","tags":["Flutter","Firebase","Healthcare","Mobile","Voice UI"],"image":"/projects/clinic.webp","problem":"Older patients and people new to technology find online booking hard, and clinics lose time to double-booked slots and paper queue tickets.","role":"Product Owner & Lead Developer in a 4-member team (Feb – Jun 2026)","impact":"One booking flow shared by the app, the lobby kiosk and the QR device, with rules that block overlapping appointments and a queue that puts patients aged 65+ first.","github":"https://github.com/nhiney/smart-clinic-booking-app","demo":"/demos/icare/index.html","demoScreens":[{"label":"Patient app","labelVi":"App bệnh nhân","href":"/demos/icare/index.html"},{"label":"Lobby kiosk","labelVi":"Kiosk tại sảnh","href":"/demos/icare/kiosk/index.html"},{"label":"Check-in device","labelVi":"Máy check-in","href":"/demos/icare/checkin/index.html"}],"readingTime":"3 min read","i18n":{"en":{"title":"ICare: Smart Clinic Booking","description":"A clinic booking app for older patients, built with Flutter and Firebase: 4-step and voice booking, overlap-free scheduling, QR check-in with a priority queue, plus a lobby kiosk and a front-desk check-in device.","content":"$2b","readingTime":"3 min read"},"vi":{"title":"ICare: Đặt lịch khám thông minh","description":"Ứng dụng đặt lịch khám cho người lớn tuổi: đặt lịch bốn bước hoặc bằng giọng nói, chặn trùng lịch, check-in bằng QR và hàng chờ ưu tiên.","content":"$2c","readingTime":"3 min read"}}},{"slug":"sports-field-booking","content":"\n## Overview\n\nA robust web application for field owners and sports enthusiasts to manage and book fields easily.\n\n## Key Features\n\n- **Automated Validation**: Real-time checking of field availability during booking.\n- **Admin Dashboard**: Comprehensive management of users, fields, and revenue reports.\n- **Dynamic Pricing**: Support for different rates based on peak hours and field types.\n- **Secure Auth**: Laravel-based authentication for both users and administrators.\n\n## Technical Stack\n\n- **Framework**: Laravel 10\n- **Database**: MySQL with optimized indexing for time-range queries.\n- **Templating**: Blade / Tailwind CSS\n","title":"SportField: Booking & Admin","description":"A centralized platform for managing sports field rentals, featuring time-slot validation, admin dashboards, and dynamic field pricing.","date":"2024-03-20","tags":["Laravel","PHP","MySQL","Admin Panel"],"image":"/projects/sports.webp","problem":"Traditional phone-call based booking systems are prone to double-booking and inefficient field utilization.","role":"Backend Lead","impact":"Implemented an automated conflict-resolution engine that completely eliminated double-booking issues.","github":"https://github.com/nhiney/sports-field-booking-system","demo":"#","readingTime":"1 min read","i18n":{"en":{"title":"SportField: Booking & Admin","description":"A centralized platform for managing sports field rentals, featuring time-slot validation, admin dashboards, and dynamic field pricing.","content":"\n## Overview\n\nA robust web application for field owners and sports enthusiasts to manage and book fields easily.\n\n## Key Features\n\n- **Automated Validation**: Real-time checking of field availability during booking.\n- **Admin Dashboard**: Comprehensive management of users, fields, and revenue reports.\n- **Dynamic Pricing**: Support for different rates based on peak hours and field types.\n- **Secure Auth**: Laravel-based authentication for both users and administrators.\n\n## Technical Stack\n\n- **Framework**: Laravel 10\n- **Database**: MySQL with optimized indexing for time-range queries.\n- **Templating**: Blade / Tailwind CSS\n","readingTime":"1 min read"}}}]}]
 20:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#FAF9F7","media":"(prefers-color-scheme: light)"}],["$","meta","3",{"name":"theme-color","content":"#080808","media":"(prefers-color-scheme: dark)"}]]
-2a:I[27201,["/_next/static/chunks/0ztojeroy.jv6.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0~itbg3xuqd-4.js"],"IconMark"]
+2d:I[27201,["/_next/static/chunks/0ztojeroy.jv6.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0~itbg3xuqd-4.js"],"IconMark"]
 1d:null
-22:[["$","title","0",{"children":"Portfolio · Yến Nhi"}],["$","meta","1",{"name":"description","content":"The bit of me that doesn't fit on a CV — engineering principles, working process, what I'm currently exploring, and what fuels the work beyond the code."}],["$","meta","2",{"name":"application-name","content":"Nguyễn Thị Yến Nhi"}],["$","link","3",{"rel":"author","href":"https://startup.id.vn"}],["$","meta","4",{"name":"author","content":"Nguyễn Thị Yến Nhi"}],["$","link","5",{"rel":"manifest","href":"/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","6",{"name":"keywords","content":"portfolio,engineering portfolio,software projects,backend systems,Nguyen Thi Yen Nhi portfolio"}],["$","meta","7",{"name":"creator","content":"Nguyễn Thị Yến Nhi"}],["$","meta","8",{"name":"publisher","content":"Nguyễn Thị Yến Nhi"}],["$","meta","9",{"name":"robots","content":"index, follow"}],["$","meta","10",{"name":"googlebot","content":"index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"}],["$","meta","11",{"name":"category","content":"technology"}],["$","link","12",{"rel":"canonical","href":"https://startup.id.vn/portfolio/"}],["$","meta","13",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","14",{"name":"apple-mobile-web-app-title","content":"Yến Nhi"}],["$","meta","15",{"name":"apple-mobile-web-app-status-bar-style","content":"default"}],["$","meta","16",{"property":"og:title","content":"Portfolio — Nguyen Thi Yen Nhi"}],["$","meta","17",{"property":"og:description","content":"Engineering principles, working process, and what fuels the work beyond the code."}],["$","meta","18",{"property":"og:url","content":"https://startup.id.vn/portfolio/"}],["$","meta","19",{"property":"og:image","content":"https://startup.id.vn/og/portfolio.png?v=2"}],["$","meta","20",{"property":"og:image:width","content":"1200"}],["$","meta","21",{"property":"og:image:height","content":"630"}],["$","meta","22",{"property":"og:image:alt","content":"Portfolio — Nguyen Thi Yen Nhi"}],["$","meta","23",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","24",{"name":"twitter:title","content":"Portfolio — Nguyen Thi Yen Nhi"}],["$","meta","25",{"name":"twitter:description","content":"Engineering principles, working process, and what fuels the work beyond the code."}],["$","meta","26",{"name":"twitter:image","content":"https://startup.id.vn/og/portfolio.png?v=2"}],["$","link","27",{"rel":"icon","href":"/favicon.ico?favicon.16wmv-w60__jo.ico","sizes":"48x48","type":"image/x-icon"}],["$","link","28",{"rel":"icon","href":"/icon.png?icon.13a8ap53iwjwa.png","sizes":"512x512","type":"image/png"}],["$","link","29",{"rel":"apple-touch-icon","href":"/apple-icon.png?apple-icon.0etb3d20u5-9x.png","sizes":"180x180","type":"image/png"}],["$","$L2a","30",{}]]
+22:[["$","title","0",{"children":"Portfolio · Yến Nhi"}],["$","meta","1",{"name":"description","content":"The bit of me that doesn't fit on a CV — engineering principles, working process, what I'm currently exploring, and what fuels the work beyond the code."}],["$","meta","2",{"name":"application-name","content":"Nguyễn Thị Yến Nhi"}],["$","link","3",{"rel":"author","href":"https://startup.id.vn"}],["$","meta","4",{"name":"author","content":"Nguyễn Thị Yến Nhi"}],["$","link","5",{"rel":"manifest","href":"/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","6",{"name":"keywords","content":"portfolio,engineering portfolio,software projects,backend systems,Nguyen Thi Yen Nhi portfolio"}],["$","meta","7",{"name":"creator","content":"Nguyễn Thị Yến Nhi"}],["$","meta","8",{"name":"publisher","content":"Nguyễn Thị Yến Nhi"}],["$","meta","9",{"name":"robots","content":"index, follow"}],["$","meta","10",{"name":"googlebot","content":"index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"}],["$","meta","11",{"name":"category","content":"technology"}],["$","link","12",{"rel":"canonical","href":"https://startup.id.vn/portfolio/"}],["$","meta","13",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","14",{"name":"apple-mobile-web-app-title","content":"Yến Nhi"}],["$","meta","15",{"name":"apple-mobile-web-app-status-bar-style","content":"default"}],["$","meta","16",{"property":"og:title","content":"Portfolio — Nguyen Thi Yen Nhi"}],["$","meta","17",{"property":"og:description","content":"Engineering principles, working process, and what fuels the work beyond the code."}],["$","meta","18",{"property":"og:url","content":"https://startup.id.vn/portfolio/"}],["$","meta","19",{"property":"og:image","content":"https://startup.id.vn/og/portfolio.png?v=2"}],["$","meta","20",{"property":"og:image:width","content":"1200"}],["$","meta","21",{"property":"og:image:height","content":"630"}],["$","meta","22",{"property":"og:image:alt","content":"Portfolio — Nguyen Thi Yen Nhi"}],["$","meta","23",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","24",{"name":"twitter:title","content":"Portfolio — Nguyen Thi Yen Nhi"}],["$","meta","25",{"name":"twitter:description","content":"Engineering principles, working process, and what fuels the work beyond the code."}],["$","meta","26",{"name":"twitter:image","content":"https://startup.id.vn/og/portfolio.png?v=2"}],["$","link","27",{"rel":"icon","href":"/favicon.ico?favicon.16wmv-w60__jo.ico","sizes":"48x48","type":"image/x-icon"}],["$","link","28",{"rel":"icon","href":"/icon.png?icon.13a8ap53iwjwa.png","sizes":"512x512","type":"image/png"}],["$","link","29",{"rel":"apple-touch-icon","href":"/apple-icon.png?apple-icon.0etb3d20u5-9x.png","sizes":"180x180","type":"image/png"}],["$","$L2d","30",{}]]
