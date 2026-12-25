@@ -39,7 +39,7 @@ export type JourneyCopy = {
 
 const VI: JourneyCopy = {
   role: "Product Owner tại TP. Hồ Chí Minh",
-  seeking: "Đang tìm vị trí Product Owner, TP.HCM hoặc từ xa.",
+  seeking: "Đang tìm vị trí Product\u00a0Owner, TP.HCM hoặc từ xa.",
   tagline: "Biến nhu cầu người dùng thành", taglineMark: "trải nghiệm số có giá trị.",
   intro: "Từ **thấu hiểu vấn đề**, xác định **thứ tự ưu tiên** đến **hoàn thiện cùng đội ngũ**, mình tập trung tạo ra những sản phẩm **hữu ích, dễ sử dụng** và mang lại giá trị thực.",
   cv: "Xem CV", email: "Gửi email",
@@ -153,7 +153,7 @@ const VI: JourneyCopy = {
 
 const EN: JourneyCopy = {
   role: "Product Owner in Ho Chi Minh City",
-  seeking: "Open to Product Owner roles, HCMC or remote.",
+  seeking: "Open to Product\u00a0Owner roles, HCMC or remote.",
   tagline: "Turning user needs into", taglineMark: "digital experiences that matter.",
   intro: "From **understanding the problem** and **setting priorities** to **delivering with the team**, I focus on building products that are **useful, easy to use**, and bring real value.",
   cv: "View my CV", email: "Email me",

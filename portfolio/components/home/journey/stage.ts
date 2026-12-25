@@ -200,7 +200,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       last.copy(ray);
       tapped = false;
       dandelion.settle(Math.min(delta, 0.034));
-      gathered = Math.min(1, gathered + delta / 3.4);
+      gathered = Math.min(1, gathered + delta / 2.6);
       dandelion.uniforms.uGather.value = gathered;
     }
 
@@ -327,7 +327,7 @@ export function createStage(canvas: HTMLCanvasElement, { root, papers, days, sti
       frame(at[m.name].top);
     }
     if (gone) return;
-    gathered = still ? 1 : 0;
+    gathered = still ? 1 : 0.15; // the first moments of the gathering show nothing yet
     frame(window.scrollY);
     watch();
   };
