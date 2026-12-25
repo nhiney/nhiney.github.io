@@ -717,10 +717,8 @@
   .decision dt { font-weight: 600; color: var(--ink); }
   .decision dd { max-width: 34rem; color: var(--body); text-wrap: pretty; }
   .decision [data-price] dt { color: var(--gold); }
-  @media (min-width: 1024px) {
-    &.principles li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
-    .decision { grid-template-columns: 1fr 1fr; gap: 2rem; }
-  }
+  @media (min-width: 700px) { .decision { grid-template-columns: 1fr 1fr; gap: 2rem; } }
+  @media (min-width: 1024px) { &.principles li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } }
 
   /* A case study: the decision under the frame, and the way on at the end. */
   &.keyDecision, &.next { margin-top: 1.5rem; border: 1px solid var(--line-strong); border-radius: 18px; background: #0d0d0f; }

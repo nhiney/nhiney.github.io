@@ -143,7 +143,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           )}
           {screens ? <DemoEmbed screens={screens} title={project.title} /> : null}
           {story >= 0 ? <CaseDetails /> : null}
-          <div className="prose prose-zinc dark:prose-invert max-w-none">
+          <div className={`prose prose-zinc dark:prose-invert ${story >= 0 ? "max-w-3xl" : "max-w-none"}`}>
             <MDXRemote source={project.content as string} components={components} />
           </div>
           {story >= 0 ? <CaseNext index={story} /> : null}
