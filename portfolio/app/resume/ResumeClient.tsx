@@ -5,7 +5,6 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { Heading } from "@/components/ui/Heading";
-import { Badge } from "@/components/ui/Badge";
 import { useLanguage } from "@/context/LanguageContext";
 import { CVDocument } from "./CVDocument";
 
@@ -21,12 +20,6 @@ export function ResumeClient() {
       <Container className="pb-10">
         <Section className="space-y-4 pt-8 text-center">
           <FadeIn className="space-y-3 flex flex-col items-center">
-            <Badge
-              variant="outline"
-              className="px-6 py-2 bg-primary/10 border-primary/20 text-primary font-bold tracking-widest uppercase text-[10px]"
-            >
-              {t("pages.resume.hero.badge")}
-            </Badge>
             <Heading variant="hero" as="h1">
               {t("pages.resume.hero.title")}
             </Heading>

@@ -133,7 +133,7 @@ function ArticleRow({ post }: { post: Post }) {
           <time className="block">
             <LocalDate date={post.date} />
           </time>
-          <span className="mt-1 flex items-center gap-2 text-muted-foreground/50">
+          <span className="mt-1 flex items-center gap-2 text-muted-foreground">
             <ReadingTimeLabel readingTime={post.readingTime} i18n={post.i18n} />
           </span>
         </div>
@@ -273,7 +273,7 @@ export function BlogClient({ posts }: BlogClientProps) {
               placeholder={t("blogPage.search_placeholder")}
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              className="h-10 w-full border-0 border-b border-transparent bg-transparent pl-7 pr-7 text-sm outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-border"
+              className="h-10 w-full border-0 border-b border-transparent bg-transparent pl-7 pr-7 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-border"
             />
             {searchQuery && (
               <button
@@ -307,7 +307,7 @@ export function BlogClient({ posts }: BlogClientProps) {
             onSelectTag={selectTag}
           />
 
-          <main id="blog-posts" className="min-w-0 flex-1 scroll-mt-24">
+          <section id="blog-posts" className="min-w-0 flex-1 scroll-mt-24">
             {filteredPosts.length === 0 ? (
               <FadeIn>
                 <div className="flex flex-col items-center justify-center gap-3 py-28 text-center">
@@ -339,7 +339,7 @@ export function BlogClient({ posts }: BlogClientProps) {
                 ))}
               </div>
             )}
-          </main>
+          </section>
         </div>
       </div>
       <BlogIndexQuickNav postsTargetId="blog-posts" searchTargetId="blog-search" />
@@ -375,7 +375,7 @@ function TopicSidebar({
   const allActive = !selectedTopic && !selectedTag;
 
   return (
-    <aside className="lg:w-52 lg:shrink-0">
+    <div className="lg:w-52 lg:shrink-0">
       {/* Mobile: horizontal scroll of chips */}
       <div className="relative lg:hidden">
         <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 pr-10">
@@ -407,7 +407,7 @@ function TopicSidebar({
 
       {/* Desktop: vertical sidebar */}
       <nav className="sticky top-24 hidden lg:block" aria-label={t("blogPage.topics")}>
-        <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground/50">
+        <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
           {t("blogPage.topics")}
         </p>
         <ul className="space-y-0.5">
@@ -437,7 +437,7 @@ function TopicSidebar({
           )}
         </ul>
       </nav>
-    </aside>
+    </div>
   );
 }
 
@@ -467,7 +467,7 @@ function TopicItem({
           <span className={cn("h-3 w-px shrink-0 transition-colors", active ? "bg-primary" : "bg-transparent")} />
           {label}
         </span>
-        <span className={cn("shrink-0 text-xs tabular-nums", active ? "text-primary" : "text-muted-foreground/40")}>
+        <span className={cn("shrink-0 text-xs tabular-nums", active ? "text-primary" : "text-muted-foreground")}>
           {count}
         </span>
       </button>
@@ -528,7 +528,7 @@ function MoreSection({
                   )}
                 >
                   <span className="text-left">{translateTag(t, tag)}</span>
-                  <span className={cn("shrink-0 text-xs tabular-nums", active ? "text-primary" : "text-muted-foreground/40")}>
+                  <span className={cn("shrink-0 text-xs tabular-nums", active ? "text-primary" : "text-muted-foreground")}>
                     {tagCounts[tag]}
                   </span>
                 </button>
@@ -564,7 +564,7 @@ function TagChip({
           : "border-border/60 site-soft hover:border-border hover:text-foreground",
       )}
     >
-      {label} <span className="text-muted-foreground/50">{count}</span>
+      {label} <span className="text-muted-foreground">{count}</span>
     </button>
   );
 }

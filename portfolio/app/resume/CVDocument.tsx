@@ -138,7 +138,7 @@ export function CVDocument() {
                   href={cv.contact.github.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold not-italic text-primary hover:underline"
+                  className="font-semibold not-italic text-foreground underline underline-offset-4"
                 >
                   github.com/{cv.contact.github.handle}
                 </a>

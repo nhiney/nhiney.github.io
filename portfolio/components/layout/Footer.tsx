@@ -89,7 +89,7 @@ export function Footer() {
           <span className="hidden sm:block h-4 w-px bg-border/60" />
           <FooterLanguageSelector />
           <span className="hidden md:block h-4 w-px bg-border/60" />
-          <span className="hidden md:block text-xs text-muted-foreground/40 whitespace-nowrap">
+          <span className="hidden md:block text-xs text-muted-foreground whitespace-nowrap">
             © 2026 {SITE_CONFIG.name}
           </span>
         </div>

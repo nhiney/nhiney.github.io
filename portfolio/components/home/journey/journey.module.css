@@ -44,6 +44,7 @@
 .links a:hover, .menu nav a:hover { color: var(--ink); }
 .lang { min-width: 2.75rem; min-height: 2.75rem; font-weight: 500; font-size: 0.9375rem; color: var(--body); }
 .lang:hover { color: var(--ink); }
+.page .barCv { color: #fff; }
 .barCv { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1.1rem; background: var(--violet); border-radius: 8px; font-weight: 600; font-size: 0.9375rem; transition: background 0.2s; }
 .barCv:hover { background: #6f3ff5; }
 .menu { display: none; }

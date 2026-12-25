@@ -21,7 +21,6 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { Heading } from "@/components/ui/Heading";
-import { Badge } from "@/components/ui/Badge";
 import { useLanguage } from "@/context/LanguageContext";
 import certificatesData from "@/data/certificates.json";
 
@@ -134,12 +133,6 @@ export function CertificatesClient() {
         <div className="pointer-events-none absolute inset-x-0 -top-12 -z-10 mx-auto h-64 max-w-3xl bg-[radial-gradient(60%_100%_at_50%_0%,hsl(var(--primary)/0.13),transparent_70%)] blur-2xl" />
 
         <FadeIn className="space-y-5 flex flex-col items-center">
-          <Badge
-            variant="outline"
-            className="px-5 py-1.5 bg-transparent border-border/60 text-muted-foreground font-medium tracking-[0.2em] uppercase text-[10px]"
-          >
-            {t("pages.certificates.hero.badge")}
-          </Badge>
           <Heading variant="hero" as="h1">
             {t("pages.certificates.hero.title")}
           </Heading>
@@ -169,7 +162,7 @@ export function CertificatesClient() {
               const realUrl = cert.verifyUrl ?? cert.url;
               return (
                 <FadeIn key={cert.id} delay={i * 0.05} className="h-full">
-                  <article
+                  <div
                     onClick={(e) => { opener.current = e.currentTarget; setActive(cert); }}
                     role="button"
                     tabIndex={0}
@@ -195,9 +188,9 @@ export function CertificatesClient() {
 
                     {/* Caption */}
                     <div className="flex flex-1 flex-col px-2 pb-2 pt-3.5">
-                      <h3 className="text-base font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+                      <h2 className="text-base font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
                         {cert.title}
-                      </h3>
+                      </h2>
                       <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
                         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotColor(cert.category)}`} />
                         <span>{cert.issuer}</span>
@@ -205,7 +198,7 @@ export function CertificatesClient() {
                         <span className="shrink-0">{locDate(cert.date)}</span>
                       </div>
                     </div>
-                  </article>
+                  </div>
                 </FadeIn>
               );
             })}
