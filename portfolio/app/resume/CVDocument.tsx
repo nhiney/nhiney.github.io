@@ -1,6 +1,6 @@
 "use client";
 
-import { Phone, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/widgets/Icons";
 import { useCV, type Project } from "@/data/cv";
 import { useLanguage } from "@/context/LanguageContext";
@@ -10,9 +10,8 @@ import { useLanguage } from "@/context/LanguageContext";
 function CVSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-5">
-      <h2 className="font-sans text-sm font-black uppercase tracking-[0.28em] text-primary">
+      <h2 className="font-sans text-xl font-semibold tracking-tight text-foreground">
         {title}
-        <span className="ml-3 inline-block h-px w-12 align-middle bg-gradient-to-r from-primary/60 to-transparent" />
       </h2>
       {children}
     </section>
@@ -37,7 +36,7 @@ function ProjectBlock({ project, t }: { project: Project; t: (key: string) => st
             <span className="text-base italic text-muted-foreground">— {project.role}</span>
           )}
         </div>
-        <span className="font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground shrink-0">
+        <span className="font-sans text-sm font-medium text-muted-foreground shrink-0">
           {project.period}
         </span>
       </header>
@@ -48,7 +47,7 @@ function ProjectBlock({ project, t }: { project: Project; t: (key: string) => st
       </p>
 
       <div className="space-y-2">
-        <p className="font-sans text-[11px] font-bold uppercase tracking-widest text-foreground/70">{t("pages.resume.cv.contributions")}</p>
+        <p className="font-sans font-semibold text-foreground">{t("pages.resume.cv.contributions")}</p>
         <ul className="space-y-2">
           {project.contributions.map((c, i) => (
             <Bullet key={i}>{c}</Bullet>
@@ -57,12 +56,15 @@ function ProjectBlock({ project, t }: { project: Project; t: (key: string) => st
       </div>
 
       <p className="leading-7">
-        <span className="font-sans font-bold uppercase tracking-widest text-[11px] text-foreground/70">{t("pages.resume.cv.tech")}: </span>
+        <span className="font-sans font-semibold text-foreground">{t("pages.resume.cv.tech")}: </span>
         <span className="text-foreground/80">{project.tech}</span>
       </p>
     </article>
   );
 }
+
+/** The PDF holds these three; the older coursework stays on the projects page. */
+const CV_PROJECTS = 3;
 
 // ─── Main document ────────────────────────────────────────────────────────────
 
@@ -74,7 +76,7 @@ export function CVDocument() {
     <article
       className="
         rounded-3xl border border-border bg-card text-[15.5px]
-        p-8 sm:p-12 lg:p-16 space-y-12
+        p-5 sm:p-12 lg:p-16 space-y-12
         shadow-[0_2px_4px_-1px_rgba(0,0,0,0.06),0_10px_30px_-12px_rgba(0,0,0,0.18)]
         dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)]
         font-[var(--font-inter)]
@@ -83,13 +85,10 @@ export function CVDocument() {
 
       {/* ── Header ────────────────────────────────────────────────── */}
       <header className="space-y-5 border-b border-border pb-8 text-center">
-        <h1 className="font-sans text-4xl sm:text-5xl lg:text-[2.75rem] font-black tracking-tight uppercase text-foreground">
+        <h2 className="font-sans text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
           {cv.name}
-        </h1>
+        </h2>
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] text-foreground/75">
-          <a href={`tel:${cv.contact.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1.5 transition-colors hover:text-primary">
-            <Phone size={13} /> {cv.contact.phone}
-          </a>
           <a href={`mailto:${cv.contact.email}`} className="inline-flex items-center gap-1.5 transition-colors hover:text-primary">
             <Mail size={13} /> {cv.contact.email}
           </a>
@@ -126,7 +125,7 @@ export function CVDocument() {
       {/* ── Projects ──────────────────────────────────────────────── */}
       <CVSection title={t("pages.resume.cv.projects")}>
         <div className="space-y-10">
-          {cv.projects.map((p) => (
+          {cv.projects.slice(0, CV_PROJECTS).map((p) => (
             <ProjectBlock key={p.title} project={p} t={t} />
           ))}
         </div>
@@ -155,7 +154,7 @@ export function CVDocument() {
           <div key={edu.school} className="space-y-3">
             <header className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <h3 className="font-sans text-lg font-bold tracking-tight text-foreground">{edu.school}</h3>
-              <span className="font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground shrink-0">
+              <span className="font-sans text-sm font-medium text-muted-foreground shrink-0">
                 {edu.location}
               </span>
             </header>
@@ -163,7 +162,7 @@ export function CVDocument() {
               <span>
                 {edu.degree} | <span className="font-semibold not-italic text-foreground">{t("pages.resume.cv.gpa")}: {edu.gpa}</span>
               </span>
-              <span className="font-sans text-xs font-semibold uppercase tracking-widest not-italic shrink-0">
+              <span className="font-sans text-sm font-medium not-italic shrink-0">
                 {t("pages.resume.cv.expected")}: {edu.expected}
               </span>
             </div>
@@ -183,7 +182,7 @@ export function CVDocument() {
             <div key={cert.title} className="space-y-3">
               <header className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                 <h3 className="font-sans text-lg font-bold tracking-tight text-foreground">{cert.title}</h3>
-                <span className="font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground shrink-0">
+                <span className="font-sans text-sm font-medium text-muted-foreground shrink-0">
                   {cert.period}
                 </span>
               </header>
@@ -203,7 +202,7 @@ export function CVDocument() {
           <div className="space-y-3">
             <header className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <h3 className="font-sans text-lg font-bold tracking-tight text-foreground">{cv.research.title}</h3>
-              <span className="font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground shrink-0">
+              <span className="font-sans text-sm font-medium text-muted-foreground shrink-0">
                 {cv.research.period}
               </span>
             </header>

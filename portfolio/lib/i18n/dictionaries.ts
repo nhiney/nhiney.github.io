@@ -4,6 +4,7 @@ export const dictionaries = {
   en: {
     nav: {
       about: "About",
+      experience: "Experience",
       fellowship: "Fellowship VNNIC",
       portfolio: "Portfolio",
       projects: "Projects",
@@ -902,7 +903,7 @@ export const dictionaries = {
         hero: {
           badge: "Credentials",
           title: "Resume",
-          description: "My Product Owner profile in a single document — requirements analysis, user stories, system flows, and product delivery.",
+          description: "Three products, my skills and certificates. Read it below or download the PDF.",
           download: "Download PDF",
           open_tab: "Open in new tab",
         },
@@ -952,6 +953,7 @@ export const dictionaries = {
   vi: {
     nav: {
       about: "Giới thiệu",
+      experience: "Kinh nghiệm",
       fellowship: "Học Bổng VNNIC",
       portfolio: "Portfolio",
       projects: "Dự án",
@@ -1851,7 +1853,7 @@ export const dictionaries = {
         hero: {
           badge: "Hồ sơ",
           title: "Hồ sơ năng lực",
-          description: "Một bản tổng hợp gọn gàng về hành trình học tập và phát triển của mình — từ việc phân tích yêu cầu, thiết kế hệ thống, làm việc với cơ sở dữ liệu đến xây dựng và triển khai các ứng dụng phục vụ người dùng, đảm bảo tính rõ ràng, có cấu trúc và khả năng mở rộng.",
+          description: "Ba sản phẩm, kỹ năng và chứng chỉ của mình. CV viết bằng tiếng Anh, bạn có thể đọc ngay bên dưới hoặc tải PDF.",
           download: "Tải PDF",
           open_tab: "Mở trong tab mới",
         },

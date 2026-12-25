@@ -1,6 +1,6 @@
 # Journey homepage
 
-Black from top to bottom, one dandelion of light. `Journey.tsx` is the page, `Frames.tsx` its ruled parts (sentence with pictures, experience list, project frames), `stage.ts` draws the single canvas behind it.
+Black from top to bottom, one dandelion of light. `Journey.tsx` is the page, `Frames.tsx` its ruled parts (sentence with pictures, experience list, project frames, how she decides), `Backlog.tsx` the planning exercise, `stage.ts` draws the single canvas behind it.
 
 - **Turn it off:** set `JOURNEY_HOME` to `false` in `lib/constants.ts`. The earlier homepage, bar and footer return.
 - **Look:** violet acts, amber marks what to remember, hairlines instead of cards, Sora headings over Inter. No white panels, no daylight scenes. The caterpillar on top is the site's `ScrollProgress`.

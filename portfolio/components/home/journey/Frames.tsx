@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUpRight, Scan } from "lucide-react";
 
 import { SITE_CONFIG } from "@/lib/constants";
 import type { HomeProject, ProductRule } from "../homeProjects";
-import type { JourneyCopy } from "./journeyCopy";
+import type { JourneyCopy, Principle } from "./journeyCopy";
 import s from "./frames.module.css";
 
 /** Seconds on each rule while the frame plays through them by itself. */
@@ -152,8 +152,10 @@ function useRuleTour(stage: RefObject<HTMLElement | null>, rules: ProductRule[],
   return { active, touring, pick };
 }
 
-/** One ruled frame per product: name, result, real screens, the rules they show, the problem, what she produced, links. */
-export function ProjectFrame({ project: p, index, count, demo, c, lang }: { project: HomeProject; index: number; count: number; demo: string; c: JourneyCopy; lang: string }) {
+/** One ruled frame per product: name, result, real screens, the rules they show, the problem, what she produced, links.
+ *  On the product's own page (`own`) it is the page's heading and the demo is further down. */
+export function ProjectFrame({ project: p, index, count, demo, c, lang, own = false }: { project: HomeProject; index: number; count: number; demo: string; c: JourneyCopy; lang: string; own?: boolean }) {
+  const Title = own ? "h1" : "h3";
   const stage = useRef<HTMLAnchorElement>(null);
   const { kind, src, size } = p.visual, id = slug(p.title);
   const { active, touring, pick } = useRuleTour(stage, p.rules, size[0]);
@@ -166,7 +168,7 @@ export function ProjectFrame({ project: p, index, count, demo, c, lang }: { proj
             <span>{p.period}</span>
             {p.status && <span data-tone={p.status.tone}>{p.status.label}</span>}
           </p>
-          <h3 id={`${id}-title`} className={s.sheetTitle}>{p.title}</h3>
+          <Title id={`${id}-title`} className={s.sheetTitle}>{p.title}</Title>
           <p className={s.sheetSub}>{p.subtitle}</p>
           <p className={s.sheetRole}>{p.role}</p>
         </div>
@@ -177,7 +179,7 @@ export function ProjectFrame({ project: p, index, count, demo, c, lang }: { proj
         </p>
 
         {/* Repeats the case-study link for the mouse, so keyboards and screen readers skip it. */}
-        <Link ref={stage} href={p.page!} className={s.stage} data-kind={kind} data-project={id} tabIndex={-1} aria-hidden="true">
+        <Link ref={stage} href={own ? "#demo" : p.page!} className={s.stage} data-kind={kind} data-project={id} tabIndex={-1} aria-hidden="true">
           <span className={s.camera}>
             {src.map((img) => (
               <span key={img} className={s.screen}>
@@ -204,12 +206,42 @@ export function ProjectFrame({ project: p, index, count, demo, c, lang }: { proj
         <p className={s.cellMade}><strong>{c.made}</strong>{p.artifacts.join(", ")}.</p>
 
         <div className={s.cellLinks}>
-          <a href={`${demo}?lang=${lang}`} target="_blank" rel="noopener" className={s.btnPrimary} {...click("project_live_clicked", p.title)}>{c.work.demo} <ArrowUpRight aria-hidden="true" /></a>
-          <Link href={p.page!} className={s.btnGhost} {...click("project_page_clicked", p.title)}>{c.caseStudy} <ArrowRight aria-hidden="true" /></Link>
+          <a href={own ? "#demo" : `${demo}?lang=${lang}`} target={own ? undefined : "_blank"} rel="noopener" className={s.btnPrimary} {...click("project_live_clicked", p.title)}>{c.work.demo} <ArrowUpRight aria-hidden="true" /></a>
+          {!own && <Link href={p.page!} className={s.btnGhost} {...click("project_page_clicked", p.title)}>{c.caseStudy} <ArrowRight aria-hidden="true" /></Link>}
           {p.repo && <a href={p.repo} target="_blank" rel="noopener noreferrer" className={s.textLink} {...click("project_repo_clicked", p.title)}>{c.code} <ArrowUpRight aria-hidden="true" /></a>}
         </div>
       </div>
     </div>
+  );
+}
+
+/** What the three products have in common: the belief, the choice that proves it, and its price. */
+export function Principles({ c, projects }: { c: JourneyCopy; projects: HomeProject[] }) {
+  const t = c.principles;
+  return (
+    <section className={`${s.frames} ${s.sheets} ${s.principles}`} aria-labelledby="principles-title">
+      <h2 id="principles-title" className={s.h2}>{t.title} <span>{t.lead}</span></h2>
+      <ol>
+        {t.items.map((item, i) => (
+          <li key={item.line}>
+            <div>
+              <h3>{item.line}</h3>
+              <a href={`#${slug(projects[i].title)}`}>{projects[i].title}</a>
+            </div>
+            <Decision item={item} c={c} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function Decision({ item, c }: { item: Principle; c: JourneyCopy }) {
+  return (
+    <dl className={s.decision}>
+      <div><dt>{c.principles.chose}</dt><dd>{item.choice}</dd></div>
+      <div data-price=""><dt>{c.principles.price}</dt><dd>{item.price}</dd></div>
+    </dl>
   );
 }
 

@@ -64,7 +64,7 @@
 /* Hero */
 .hero { display: flex; align-items: center; min-height: 100svh; padding: 6rem var(--edge) 4rem; }
 /* Room to fly through the flower before the next words arrive. */
-@media screen and (prefers-reduced-motion: no-preference) { .page[data-flat="false"] .hero { margin-bottom: 75svh; } }
+@media screen and (prefers-reduced-motion: no-preference) { .page[data-flat="false"] .hero { margin-bottom: 55svh; } }
 .heroText { width: min(41rem, 52vw); }
 .page.page.page .role { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; font-size: 0.8125rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); }
 .role::before { content: ""; width: 1.75rem; height: 1px; background: currentColor; }
@@ -76,6 +76,9 @@
 .page.page.page .intro { margin-top: 1.25rem; max-width: 32rem; line-height: 1.7; color: var(--body); }
 .page .intro strong { font-weight: 500; }
 .actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.page.page.page .seeking { margin-top: 1.5rem; font-size: 0.9375rem; color: var(--body); }
+.seeking::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.6rem; border-radius: 50%; background: var(--amber); }
 
 .brief { width: min(42rem, 100% - 1.5rem); max-height: calc(100dvh - 1.5rem); margin: auto; padding: 0; border: 1px solid var(--line-strong); border-radius: 14px; background: #101013; color: var(--body); overscroll-behavior: contain; }
 .brief h2:focus { outline: none; }
@@ -95,14 +98,14 @@
 .wind > div > * { max-width: 82rem; margin-inline: auto; }
 /* Held on screen while the seeds draw the people each picture is about. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .page[data-flat="false"] .wind { min-height: 330svh; }
+  .page[data-flat="false"] .wind { min-height: 290svh; }
   .page[data-flat="false"] .wind > div { position: sticky; top: 0; min-height: 100svh; }
   .page:is([data-step="1"], [data-step="2"], [data-step="3"]) .wind [data-group] { opacity: 0.4; }
   .page[data-step="1"] .wind [data-group="1"], .page[data-step="2"] .wind [data-group="2"], .page[data-step="3"] .wind [data-group="3"] { opacity: 1 !important; }
 }
 
 /* The rule to play, beside its model, under each product's frame. */
-.play { position: relative; min-height: 150svh; margin-bottom: 12svh; padding: 5rem var(--edge) 0; }
+.play { position: relative; min-height: 125svh; margin-bottom: 10svh; padding: 5rem var(--edge) 0; }
 .desk { position: sticky; top: 4.75rem; display: flex; align-items: center; gap: 1.5rem; min-height: calc(100svh - 5.75rem); }
 .sheet { flex: none; width: 26rem; }
 .page.page.page .title { font-family: var(--display); font-size: clamp(1.9rem, 2.6vw, 2.5rem); line-height: 1.15; letter-spacing: -0.035em; }
@@ -225,7 +228,10 @@
   .page.page.page .name { font-size: clamp(1.75rem, 9vw, 3rem); }
   .page.page.page .intro { margin-top: 0.9rem; }
   .actions { margin-top: 1.4rem; }
-  .actions .quiet { padding: 0; }
+  .actions { gap: 0.5rem 0.75rem; }
+  .actions .quiet { min-height: 2.5rem; padding: 0; }
+  .page.page.page .seeking { margin-top: 0.4rem; font-size: 0.875rem; white-space: nowrap; }
+  .page.page.page .intro { line-height: 1.6; }
   .week { gap: 0.2rem; }
   .week button { font-size: 0.875rem; letter-spacing: -0.02em; }
   .speak { font-size: 0.9375rem; padding: 0 0.5rem; }

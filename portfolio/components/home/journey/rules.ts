@@ -44,3 +44,25 @@ export const SLOTS: readonly { time: string; kind: SlotKind }[] = [
 export const SPOKEN_SLOT = 2;
 /** Only a free time can be booked; the other two answer with a reason. */
 export const canBook = (index: number) => SLOTS[index]?.kind === "free";
+
+// A planning exercise around a clinic booking app. The points are sample numbers.
+export type TaskId = "map" | "booking" | "news" | "voice" | "reminder" | "clash";
+export const SPRINT = 10;
+export const BACKLOG: readonly { id: TaskId; points: number }[] = [
+  { id: "map", points: 3 },
+  { id: "booking", points: 4 },
+  { id: "news", points: 2 },
+  { id: "voice", points: 3 },
+  { id: "reminder", points: 2 },
+  { id: "clash", points: 3 },
+];
+export const pointsOf = (ids: readonly TaskId[]) => BACKLOG.reduce((sum, task) => sum + (ids.includes(task.id) ? task.points : 0), 0);
+export const fits = (ids: readonly TaskId[], id: TaskId) => pointsOf([...ids, id]) <= SPRINT;
+export type Verdict = "empty" | "nobody" | "clash" | "left" | "ready";
+/** The most serious thing still wrong for the people waiting; "ready" when nothing is. */
+export function reviewSprint(ids: readonly TaskId[]): Verdict {
+  if (!ids.length) return "empty";
+  if (!ids.includes("booking")) return "nobody";
+  if (!ids.includes("clash")) return "clash";
+  return ids.includes("voice") ? "ready" : "left";
+}

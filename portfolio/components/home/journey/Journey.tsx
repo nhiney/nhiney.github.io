@@ -9,7 +9,8 @@ import { SITE_CONFIG } from "@/lib/constants";
 import { HOME_PROJECTS, type HomeProject } from "../homeProjects";
 import { Rich } from "../Rich";
 import { JOURNEY_COPY, type JourneyCopy, type SpecCase } from "./journeyCopy";
-import { Audience, Experience, More, ProjectFrame, WorkTitle } from "./Frames";
+import { Backlog } from "./Backlog";
+import { Audience, Experience, More, Principles, ProjectFrame, WorkTitle } from "./Frames";
 import { ShipmentRule, SlotRule, WeekRule } from "./Playables";
 import { resetSignals, signal, signals } from "./signals";
 import s from "./journey.module.css";
@@ -65,6 +66,20 @@ export function Journey() {
 
   useEffect(() => resetSignals, []);
 
+  // Arriving at /#projects from elsewhere: the browser aims before the fonts are in and before the saved language
+  // replaces the prerendered English, so aim again after each, until the visitor touches the page.
+  const touched = useRef(false);
+  useEffect(() => {
+    const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    if (!target || touched.current) return;
+    const off = new AbortController();
+    for (const type of ["wheel", "touchmove", "keydown", "pointerdown"]) window.addEventListener(type, () => { touched.current = true; }, { passive: true, signal: off.signal });
+    document.fonts.ready.then(() => requestAnimationFrame(() => {
+      if (!off.signal.aborted && !touched.current) target.scrollIntoView({ behavior: "instant" });
+    }));
+    return () => off.abort();
+  }, [lang]);
+
   // The bar gets its glass once the page moves; one attribute, no re-render.
   useEffect(() => {
     const el = root.current!;
@@ -92,6 +107,7 @@ export function Journey() {
             <a href={`mailto:${EMAIL}`} className={s.secondary} {...click("contact_channel_clicked", "email_button")}>{c.email}</a>
             <button type="button" className={s.quiet} onClick={() => { brief.current?.showModal(); brief.current?.querySelector("h2")?.focus(); }} {...click("hero_cta_clicked", "summary")}>{c.brief.open}</button>
           </p>
+          <p className={s.seeking}>{c.seeking}</p>
         </div>
         <Brief ref={brief} c={c} projects={projects} />
       </section>
@@ -109,11 +125,14 @@ export function Journey() {
         {projects.map((project, i) => (
           <article key={project.title} id={project.title.toLowerCase()} aria-labelledby={`${project.title.toLowerCase()}-title`}>
             <ProjectFrame project={project} index={i} count={projects.length} demo={SCENES[i].demo} c={c} lang={lang} />
-            <Play project={project} scene={SCENES[i]} choice={c.choices[i]} c={c} flat={flat} />
+            <Play project={project} scene={SCENES[i]} c={c} flat={flat} />
           </article>
         ))}
         <More c={c} />
       </div>
+
+      <Principles c={c} projects={projects} />
+      <Backlog c={c} />
 
       <Contact c={c} flat={flat} />
     </div>
@@ -186,7 +205,7 @@ function Bar({ c, lang }: { c: JourneyCopy; lang: "en" | "vi" }) {
 }
 
 /** The product's first rule, playable beside its model. */
-function Play({ project: p, scene, choice, c, flat }: { project: HomeProject; scene: (typeof SCENES)[number]; choice: string; c: JourneyCopy; flat: boolean }) {
+function Play({ project: p, scene, c, flat }: { project: HomeProject; scene: (typeof SCENES)[number]; c: JourneyCopy; flat: boolean }) {
   const { station, Rule, opening } = scene;
   const [ran, setRan] = useState<SpecCase>(opening);
   const picture = <img src={`/journey/${station}.webp`} width={1200} height={900} alt="" className={s.stillPicture} />; // eslint-disable-line @next/next/no-img-element -- static export
@@ -196,7 +215,7 @@ function Play({ project: p, scene, choice, c, flat }: { project: HomeProject; sc
         <div className={s.sheet}>
           <div>
             <h3 className={s.title}>{p.rules[0].title}</h3>
-            <p className={s.problem}><strong>{c.chose}.</strong> {choice}</p>
+            <p className={s.problem}>{p.rules[0].text}</p>
           </div>
           {/* On phones the model stands in the space above the rule, so both are in view while playing. */}
           <div className={s.stand} data-stand>

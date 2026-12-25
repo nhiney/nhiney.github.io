@@ -57,6 +57,8 @@ export const NAV_ITEMS = [
   // To re-enable, uncomment the line below.
   // { name: "Fellowship", href: "/nguyenthiyennhi-fellowship-vnnic-hcm" },
 
+  { name: "Experience", href: "/#experience" },
+  { name: "Projects", href: "/#projects" },
   { name: "Certificates", href: "/certificates" },
   { name: "Blog", href: "/blog" },
   { name: "Contact", href: "/waitlist" },

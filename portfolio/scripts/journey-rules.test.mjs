@@ -1,7 +1,7 @@
 // Run: node --test scripts/journey-rules.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FIRST_VERSION, LAST_WEEK, SLOTS, SPOKEN_SLOT, WEEK, WEIGHTS, canBook, judgeWeek, misread, nextStage, publish } from "../components/home/journey/rules.ts";
+import { BACKLOG, SPRINT, fits, pointsOf, reviewSprint, FIRST_VERSION, LAST_WEEK, SLOTS, SPOKEN_SLOT, WEEK, WEIGHTS, canBook, judgeWeek, misread, nextStage, publish } from "../components/home/journey/rules.ts";
 
 const days = (n) => Array.from({ length: 7 }, (_, i) => i < n);
 
@@ -35,4 +35,14 @@ test("only free times can be booked, and the spoken request asks for a free one"
   SLOTS.forEach((slot, i) => assert.equal(canBook(i), slot.kind === "free"));
   assert.ok(canBook(SPOKEN_SLOT));
   assert.equal(canBook(99), false);
+});
+
+test("a sprint is judged by its worst gap, and the good one fits exactly", () => {
+  assert.equal(reviewSprint([]), "empty");
+  assert.equal(reviewSprint(["clash", "voice"]), "nobody");
+  assert.equal(reviewSprint(["booking", "voice"]), "clash");
+  assert.equal(reviewSprint(["booking", "clash", "news"]), "left");
+  assert.equal(reviewSprint(["booking", "clash", "voice"]), "ready");
+  assert.equal(pointsOf(["booking", "clash", "voice"]), SPRINT);
+  for (const { id } of BACKLOG.filter((t) => !["booking", "clash", "voice"].includes(t.id))) assert.equal(fits(["booking", "clash", "voice"], id), false);
 });

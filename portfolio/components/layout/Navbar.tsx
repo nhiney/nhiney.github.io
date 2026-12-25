@@ -55,8 +55,10 @@ export function Navbar() {
         <div className="flex items-center gap-3 shrink-0">
           <Link
             href="/"
-            className="text-base font-black tracking-tight transition-opacity hover:opacity-80 whitespace-nowrap"
+            className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight transition-opacity hover:opacity-80 whitespace-nowrap"
           >
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export, small local avatar */}
+            <img src="/avatar.jpg" alt="" width={28} height={28} className="h-7 w-7 max-[359px]:hidden rounded-full object-cover ring-1 ring-border" />
             {t("home.hero.name")}
           </Link>
 
@@ -72,7 +74,7 @@ export function Navbar() {
         </div>
 
         {/* ② Right — nav links + controls (natural width, empty space in the middle) */}
-        <div className="hidden items-center gap-2 md:flex shrink-0">
+        <div className="hidden items-center gap-2 lg:flex shrink-0">
           <nav className="flex items-center gap-5">
             {desktopItems.map((item) =>
               item.name === "Books" ? (
@@ -100,10 +102,16 @@ export function Navbar() {
           <div className="h-6 w-[1px] bg-border/60 mx-1" />
 
           <ThemeToggle />
+          <Link href="/resume/" className="ml-1 inline-flex h-9 items-center rounded-lg bg-[#8052ff] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#6f3ff5]">
+            CV
+          </Link>
         </div>
 
         {/* Mobile controls */}
-        <div className="flex items-center gap-2 md:hidden shrink-0">
+        <div className="flex items-center gap-2 lg:hidden shrink-0">
+          <Link href="/resume/" className="inline-flex h-9 items-center rounded-lg bg-[#8052ff] px-3 text-sm font-semibold text-white">
+            CV
+          </Link>
           <ThemeToggle />
           <button
             type="button"
@@ -155,7 +163,7 @@ export function Navbar() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-x-0 top-16 bottom-0 z-40 bg-background/40 backdrop-blur-sm md:hidden"
+              className="fixed inset-x-0 top-16 bottom-0 z-40 bg-background/40 backdrop-blur-sm lg:hidden"
             />
             {/* panel */}
             <motion.nav
@@ -165,7 +173,7 @@ export function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
-              className="absolute left-0 right-0 top-full z-50 border-b border-border/40 bg-background/95 backdrop-blur-md md:hidden"
+              className="absolute left-0 right-0 top-full z-50 border-b border-border/40 bg-background/95 backdrop-blur-md lg:hidden"
             >
               <Container className="py-3">
                 <ul className="flex flex-col">

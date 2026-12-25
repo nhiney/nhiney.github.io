@@ -7,6 +7,7 @@ import { FadeIn } from "@/components/ui/FadeIn";
 import { Heading } from "@/components/ui/Heading";
 import { Badge } from "@/components/ui/Badge";
 import { useLanguage } from "@/context/LanguageContext";
+import { CVDocument } from "./CVDocument";
 
 const CV_PATH = "/NguyenThiYenNhi_ProductOwner_CV.pdf";
 const CV_FILENAME = "NguyenThiYenNhi_ProductOwner_CV.pdf";
@@ -40,7 +41,7 @@ export function ResumeClient() {
                 download={CV_FILENAME}
                 data-analytics-event="cv_downloaded"
                 data-analytics-label="resume_page"
-                className="group inline-flex items-center justify-center gap-3 rounded-full bg-primary px-9 py-4 text-sm font-black uppercase tracking-widest text-white transition-all hover:scale-105 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))] active:scale-95"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-lg bg-primary px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-primary/85"
               >
                 <Download size={16} className="transition-transform group-hover:-translate-y-0.5" />
                 {t("pages.resume.hero.download")}
@@ -51,7 +52,7 @@ export function ResumeClient() {
                 rel="noopener noreferrer"
                 data-analytics-event="cv_opened"
                 data-analytics-label="resume_page"
-                className="group inline-flex items-center justify-center gap-3 rounded-full border border-border/60 px-9 py-4 text-sm font-black uppercase tracking-widest transition-all hover:border-primary/40 hover:bg-primary/5 active:scale-95"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-lg border border-border px-6 py-3 text-base font-semibold transition-colors hover:border-foreground"
               >
                 <ExternalLink size={15} className="transition-transform group-hover:translate-x-0.5" />
                 {t("pages.resume.hero.open_tab")}
@@ -61,45 +62,10 @@ export function ResumeClient() {
         </Section>
       </Container>
 
-      {/* ══ CV PDF — rendered inline via the browser's native viewer ════════ */}
-      <section className="pb-20">
-        <Container className="max-w-[1100px]">
-          <FadeIn>
-            <div
-              className="
-                overflow-hidden rounded-3xl border border-border bg-card
-                shadow-[0_2px_4px_-1px_rgba(0,0,0,0.06),0_10px_30px_-12px_rgba(0,0,0,0.18)]
-                dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)]
-              "
-            >
-              <object
-                data={`${CV_PATH}#view=FitH`}
-                type="application/pdf"
-                className="h-[72vh] min-h-[420px] w-full sm:min-h-[600px]"
-                aria-label={t("pages.resume.hero.title")}
-              >
-                {/* Fallback — many mobile browsers can't embed PDFs inline */}
-                <div className="flex flex-col items-center gap-4 px-6 py-16 text-center">
-                  <p className="max-w-md text-base text-muted-foreground leading-relaxed">
-                    {t("pages.resume.hero.description")}
-                  </p>
-                  <a
-                    href={CV_PATH}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-analytics-event="cv_opened"
-                    data-analytics-label="resume_fallback"
-                    className="group inline-flex items-center justify-center gap-3 rounded-full bg-primary px-9 py-4 text-sm font-black uppercase tracking-widest text-white transition-all hover:scale-105 active:scale-95"
-                  >
-                    <ExternalLink size={15} />
-                    {t("pages.resume.hero.open_tab")}
-                  </a>
-                </div>
-              </object>
-            </div>
-          </FadeIn>
-        </Container>
-      </section>
+      {/* The CV as text: phones cannot show an embedded PDF, and text can be searched, resized and read aloud. */}
+      <Container className="max-w-[1000px] pb-20">
+        <CVDocument />
+      </Container>
     </>
   );
 }

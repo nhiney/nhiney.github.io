@@ -1,4 +1,4 @@
-import type { ShipmentStage, SlotKind } from "./rules";
+import type { ShipmentStage, SlotKind, TaskId, Verdict } from "./rules";
 
 // Words for the journey homepage. Project facts stay in homeProjects.ts; every number here
 // is a rule from rules.ts or a fact stated in data/cv-en.ts and lib/i18n/dictionaries.ts.
@@ -6,22 +6,28 @@ import type { ShipmentStage, SlotKind } from "./rules";
 export type SpecCase = ShipmentStage | "pass" | "fail" | "short" | "version" | "pick" | SlotKind;
 
 type Step = { status: string; body: string; /** None while the digits themselves are the buttons. */ action?: string };
+export type Principle = { line: string; choice: string; price: string };
 export type JourneyCopy = {
-  role: string; tagline: string; taglineMark: string; /** `**words**` are lifted, so a skim still gets it. */ intro: string; cv: string; email: string;
+  role: string; /** What she is looking for, in one line under the buttons. */ seeking: string; tagline: string; taglineMark: string; /** `**words**` are lifted, so a skim still gets it. */ intro: string; cv: string; email: string;
   nav: { skip: string; projects: string; experience: string; certificates: string; blog: string; contact: string; menu: string; switchTo: string; switchLabel: string };
   /** The page in a few lines, for a recruiter in a hurry or to pass on to a colleague. */
   brief: { open: string; seeking: string; projects: string; also: string; copy: string; copied: string; close: string };
   /** Hard spaces keep compound words on one line. */
   wind: { lead: string; groups: [string, string, string] };
   work: { title: string; lead: string; problem: string; demo: string; others: string; github: string };
-  tryIt: string; chose: string; made: string; caseStudy: string; code: string; sample: string;
+  tryIt: string; made: string; caseStudy: string; code: string; sample: string;
   shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step>; paper: string; read: string; digit: (d: string) => string; same: (d: string) => string };
   week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string; ruleLabel: string; need: (n: number) => string; version: (n: number) => string; easier: string; harder: string; lastWeek: (active: number, version: number) => string };
   slots: { group: string; kinds: Record<SlotKind, string>; start: string; startBody: string; answer: Record<SlotKind, { status: (t: string) => string; body: string }>; speak: string; speaking: string; phrase: string };
   /** The requirement behind what the visitor just did: given, when, then. */
   spec: { title: string; words: [string, string, string]; cases: Record<SpecCase, [string, string, string]> };
-  /** One decision per product, each stated in its case study. */
-  choices: [string, string, string];
+  /** One belief per product, the choice that proves it and what that choice cost. */
+  principles: { title: string; lead: string; chose: string; price: string; items: [Principle, Principle, Principle] };
+  backlog: {
+    title: string; lead: string; sprint: string; points: (n: number) => string; note: string; again: string;
+    tasks: Record<TaskId, [string, string]>; verdicts: Record<Verdict, [string, string]>;
+    fullTitle: string; full: (task: string, needs: number, left: number) => string;
+  };
   results: [string, string, string];
   experience: { title: string; lead: string; rows: { when: string; what: string; where: string; body: string; href?: string }[] };
   contact: { title: string; body: string; need: string; needHint: string; blow: string; blown: string; blownBody: string; again: string; subject: string; hello: (need: string) => string; copy: string; copied: string; cv: string };
@@ -29,6 +35,7 @@ export type JourneyCopy = {
 
 const VI: JourneyCopy = {
   role: "Product Owner tại TP. Hồ Chí Minh",
+  seeking: "Đang tìm vị trí Product Owner, TP.HCM hoặc từ xa.",
   tagline: "Biến nhu cầu người dùng thành", taglineMark: "trải nghiệm số có giá trị.",
   intro: "Từ **thấu hiểu vấn đề**, xác định **thứ tự ưu tiên** đến **hoàn thiện cùng đội ngũ**, mình tập trung tạo ra những sản phẩm **hữu ích, dễ sử dụng** và mang lại giá trị thực.",
   cv: "Xem CV", email: "Gửi email",
@@ -36,7 +43,7 @@ const VI: JourneyCopy = {
   brief: { open: "Tóm tắt 30 giây", seeking: "Đang tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", projects: "Ba sản phẩm", also: "Học vấn và chứng chỉ", copy: "Sao chép để gửi đồng nghiệp", copied: "Đã chép", close: "Đóng" },
   wind: { lead: "Mình làm sản phẩm cho", groups: ["nhân\u00a0viên hải\u00a0quan,", "câu\u00a0lạc\u00a0bộ thể\u00a0thao và", "người lớn\u00a0tuổi đi\u00a0khám."] },
   work: { title: "Từ đặc tả đến màn hình.", lead: "Chọn một quy tắc để xem nó nằm ở đâu trong sản phẩm.", problem: "Vấn đề", demo: "Mở bản demo", others: "Code các dự án khác mình để trên GitHub.", github: "Xem trên GitHub" },
-  tryIt: "Thử quy tắc", chose: "Quyết định quan trọng", made: "Tài liệu mình làm ra", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.",
+  tryIt: "Thử quy tắc", made: "Tài liệu mình làm ra", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.",
   shipment: {
     papers: ["Hóa đơn", "Phiếu đóng gói", "Vận đơn"], have: "Đã có", missing: "Còn thiếu", check: "Cần xem xét", checked: "Đã kiểm",
     steps: {
@@ -83,11 +90,30 @@ const VI: JourneyCopy = {
       own: ["bệnh nhân đã có lịch khám vào giờ này", "họ chọn đúng giờ đó với bác sĩ khác", "báo trùng lịch, không tạo lịch mới"],
     },
   },
-  choices: [
-    "AI không tự chốt tờ khai. Người phụ trách sửa và xác nhận từng mục rồi mới xuất file. Số AI đọc vẫn được giữ lại để hoàn tác.",
-    "Tuần cũ không bị chấm lại bằng quy tắc mới. Mỗi khoản góp quỹ giữ nguyên bản quy tắc đã sinh ra nó.",
-    "Màn hình mở lâu có thể đã cũ, nên app kiểm tra lại giờ khám ngay lúc xác nhận.",
-  ],
+  principles: {
+    title: "Cách mình ra quyết định.", lead: "Ba sản phẩm khác nhau, một niềm tin chung: phần mềm gánh việc lặp lại, con người giữ quyền quyết định.", chose: "Mình chọn", price: "Cái giá",
+    items: [
+      { line: "AI gợi ý, con người quyết định.", choice: "Smart-Logi không tự chốt tờ khai. Người phụ trách sửa và xác nhận từng phần, số AI đã đọc vẫn được giữ lại để hoàn tác.", price: "Chậm hơn một nút “tự động hết”. Đổi lại, tờ khai nào cũng có người kiểm và chịu trách nhiệm." },
+      { line: "Quy tắc đổi được, lịch sử thì không.", choice: "StravaOps cho câu lạc bộ đổi quy tắc lúc nào cũng được, nhưng tuần cũ giữ nguyên bản quy tắc đã chấm nó.", price: "Mỗi lần đổi phải lưu thêm một phiên bản. Đổi lại, ai thắc mắc cũng xem được vì sao." },
+      { line: "Làm cho người khó dùng nhất trước.", choice: "ICare chia việc đặt lịch thành bốn bước lớn, và người lớn tuổi có thể nói thay vì gõ.", price: "Nhiều bước hơn một màn hình gom hết. Đổi lại, mỗi lúc chỉ phải quyết định một việc." },
+    ],
+  },
+  backlog: {
+    title: "Thử làm Product Owner một phút.", lead: "Một app đặt lịch khám, một sprint 10 điểm, sáu việc đang chờ. Bạn làm gì trước?",
+    sprint: "Sprint đầu tiên", points: (n) => `${n} điểm`, note: "Số điểm là ví dụ.", again: "Chọn lại",
+    tasks: {
+      map: ["Bản đồ phòng khám", "Tìm nơi khám gần nhà"], booking: ["Đặt lịch bốn bước", "Chọn khoa, bác sĩ, giờ rồi xác nhận"], news: ["Tin tức y khoa", "Bài đọc mỗi ngày"],
+      voice: ["Đặt lịch bằng giọng nói", "Nói thay vì gõ"], reminder: ["Nhắc uống thuốc", "Thông báo theo đơn thuốc"], clash: ["Chặn trùng lịch", "Một giờ khám chỉ một người giữ"],
+    },
+    verdicts: {
+      empty: ["Sprint đang trống", "Chọn vài việc ở danh sách, mình sẽ nói điều gì xảy ra với người bệnh."],
+      nobody: ["Chưa ai đặt được lịch", "Các việc này có ích, nhưng thiếu phần đặt lịch thì người bệnh vẫn phải gọi điện hoặc xếp hàng."],
+      clash: ["Hai người, cùng một giờ khám", "Đặt được rồi, nhưng chưa có gì chặn trùng. Lỗi này lộ ra ngay ở quầy, trước mặt người bệnh."],
+      left: ["Chạy được, nhưng còn sót một nhóm", "Đặt được và không trùng. Người lớn tuổi, nhóm gặp khó nhất, vẫn phải tự gõ từng bước."],
+      ready: ["Đặt được, không trùng, ai cũng dùng được", "Vừa đủ 10 điểm. Đây cũng là ba phần cốt lõi của ICare. Bản đồ, tin tức và nhắc thuốc đợi sprint sau."],
+    },
+    fullTitle: "Sprint không còn chỗ", full: (task, needs, left) => `“${task}” cần ${needs} điểm mà chỉ còn ${left}. Muốn thêm thì phải bỏ bớt một việc.`,
+  },
   results: [
     "Chính xác 99,5% ở trường thông tin chung và 100% ở chi tiết hàng hóa, trong mẫu 12 chứng từ thật từ 6 lô hàng.",
     "Quy tắc tính điểm cho 4 nhóm môn, câu lạc bộ khác có thể cấu hình lại.",
@@ -110,6 +136,7 @@ const VI: JourneyCopy = {
 
 const EN: JourneyCopy = {
   role: "Product Owner in Ho Chi Minh City",
+  seeking: "Open to Product Owner roles, HCMC or remote.",
   tagline: "Turning user needs into", taglineMark: "digital experiences that matter.",
   intro: "From **understanding the problem** and **setting priorities** to **delivering with the team**, I focus on building products that are **useful, easy to use**, and bring real value.",
   cv: "View my CV", email: "Email me",
@@ -117,7 +144,7 @@ const EN: JourneyCopy = {
   brief: { open: "30-second summary", seeking: "Looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", projects: "Three products", also: "Education and certificates", copy: "Copy to send to a colleague", copied: "Copied", close: "Close" },
   wind: { lead: "I make products for", groups: ["customs\u00a0staff,", "sports\u00a0clubs and", "older\u00a0patients."] },
   work: { title: "From spec to screen.", lead: "Pick a rule to see where it sits in the product.", problem: "The problem", demo: "Open the demo", others: "Code for my other projects is on GitHub.", github: "View on GitHub" },
-  tryIt: "Try the rule", chose: "The key decision", made: "What I produced", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.",
+  tryIt: "Try the rule", made: "What I produced", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.",
   shipment: {
     papers: ["Invoice", "Packing list", "Bill of lading"], have: "On file", missing: "Missing", check: "Needs review", checked: "Checked",
     steps: {
@@ -164,11 +191,30 @@ const EN: JourneyCopy = {
       own: ["a patient with a visit at this time", "they pick the same time with another doctor", "warn about the clash and create nothing"],
     },
   },
-  choices: [
-    "The AI never closes a declaration by itself. A person corrects it and confirms each section before export. What the AI read is kept, so a change can be undone.",
-    "Past weeks are not judged again by new rules. Each payment keeps the version of the rules that caused it.",
-    "A screen left open can be out of date, so the app checks the time again at the moment of confirming.",
-  ],
+  principles: {
+    title: "How I decide.", lead: "Three different products, one belief: software carries the repeated work, people keep the decision.", chose: "I chose", price: "The price",
+    items: [
+      { line: "AI suggests, people decide.", choice: "Smart-Logi never closes a declaration by itself. A person corrects and confirms each section, and what the AI read is kept so it can be undone.", price: "Slower than one “do it all” button. In return, every declaration has someone who checked it and answers for it." },
+      { line: "Rules can change, history cannot.", choice: "StravaOps lets a club change its rules at any time, but a past week keeps the version that judged it.", price: "Every change means storing one more version. In return, anyone who asks can see why." },
+      { line: "Start with whoever finds it hardest.", choice: "ICare splits booking into four large steps, and older patients can speak instead of typing.", price: "More steps than one screen with everything. In return, there is only one thing to decide at a time." },
+    ],
+  },
+  backlog: {
+    title: "Be the Product Owner for a minute.", lead: "A clinic booking app, one sprint of 10 points, six tasks waiting. What comes first?",
+    sprint: "The first sprint", points: (n) => `${n} points`, note: "The points are examples.", again: "Start over",
+    tasks: {
+      map: ["Clinic map", "Find a clinic near home"], booking: ["Four-step booking", "Department, doctor, time, confirm"], news: ["Medical news", "Something to read every day"],
+      voice: ["Booking by voice", "Speak instead of typing"], reminder: ["Medicine reminders", "Alerts from the prescription"], clash: ["Block double bookings", "One person holds each time"],
+    },
+    verdicts: {
+      empty: ["The sprint is empty", "Pick a few tasks from the list and I will tell you what happens to the patients."],
+      nobody: ["Nobody can book yet", "These tasks help, but without booking patients still have to call or queue."],
+      clash: ["Two people, the same time", "Booking works, but nothing stops a clash. This one shows up at the front desk, in front of the patients."],
+      left: ["It works, but leaves a group out", "People can book, and times never clash. Older patients, who struggle most, still have to type every step."],
+      ready: ["Bookable, no clashes, usable by everyone", "Exactly 10 points. These are also the three core parts of ICare. The map, news and reminders wait for the next sprint."],
+    },
+    fullTitle: "The sprint is full", full: (task, needs, left) => `“${task}” needs ${needs} points and only ${left} are left. To add it, take something out.`,
+  },
   results: [
     "99.5% accuracy on header fields and 100% on line items, in a sample of 12 real documents from 6 shipments.",
     "Scoring rules for 4 sport groups, which other clubs can configure for themselves.",
