@@ -203,7 +203,7 @@ export function ProjectFrame({ project: p, index, count, demo, c, lang, own = fa
         </ul>
 
         <p className={s.cellProblem}><strong>{c.work.problem}</strong>{p.problem}</p>
-        <p className={s.cellMade}><strong>{c.made}</strong>{p.artifacts.join(", ")}.</p>
+        <p className={s.cellMade}><strong>{c.made}</strong>{p.artifacts.join(", ")}. <Link href={own ? "#flow" : `${p.page}#flow`} {...click("project_flow_clicked", p.title)}>{c.flow}</Link></p>
 
         <div className={s.cellLinks}>
           <a href={own ? "#demo" : `${demo}?lang=${lang}`} target={own ? undefined : "_blank"} rel="noopener" className={s.btnPrimary} {...click("project_live_clicked", p.title)}>{c.work.demo} <ArrowUpRight aria-hidden="true" /></a>

@@ -56,17 +56,6 @@ The demo rebuilds the portal from its source code: the same sidebar, top bar, la
 - **Goods catalog:** goods from confirmed declarations, with HS code, origin and units, used to fill empty cells in new declarations. Entries can be edited or removed.
 - **Roles:** company admin, operator, approver and viewer. The portal hides actions a role cannot use, and the API checks the permission again.
 
-## How a declaration moves through the system
-
-1. An operator creates the shipment and attaches the invoice, packing list and bill of lading.
-2. Each document is classified and read in the background; the shipment page updates live as reading finishes.
-3. The operator previews each document beside the data read from it and corrects misread fields.
-4. The cross-check compares the documents. Each mismatch is handled or dismissed with a reason, and every decision is kept.
-5. An approver marks the documents as checked against the originals.
-6. The declaration is generated from the documents and the goods catalog. People fill in the rest, such as parties, customs valuation and taxes, which the system does not calculate.
-7. An approver confirms the sections. If a confirmed section or the goods list changes, it needs confirming again, and each confirmation saves a new version.
-8. The declaration is exported and filed in the customs software. The team then marks the shipment as Submitted and, later, Completed.
-
 ## Technical stack
 
 - **Portal and backoffice:** Next.js 14 with a shared UI package (Tailwind, Radix primitives) and a Vietnamese/English dictionary package.

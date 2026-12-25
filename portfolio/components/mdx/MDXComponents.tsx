@@ -20,7 +20,8 @@ type ListItemProps = ComponentPropsWithoutRef<"li">;
 type PreProps = ComponentPropsWithoutRef<"pre">;
 
 const CustomLink = ({ href, ...props }: LinkProps) => {
-  if (href?.startsWith("/")) {
+  // Demos are static files outside the app: the router would look for route data that does not exist.
+  if (href?.startsWith("/") && !href.startsWith("/demos/")) {
     return (
       <Link 
         href={href} 

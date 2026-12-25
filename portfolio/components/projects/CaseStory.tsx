@@ -11,13 +11,16 @@ import f from "@/components/home/journey/frames.module.css";
 import { useLanguage } from "@/context/LanguageContext";
 import { SITE_CONFIG } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { FlowChart } from "./FlowChart";
+import { FLOWS } from "./flows";
+import s from "./flow.module.css";
 
 function useStory(index: number) {
-  const lang = useLanguage().language === "vi" ? "vi" : "en";
+  const lang: "en" | "vi" = useLanguage().language === "vi" ? "vi" : "en";
   return { lang, c: JOURNEY_COPY[lang], projects: HOME_PROJECTS[lang], project: HOME_PROJECTS[lang][index] };
 }
 
-/** The top of a case study: the homepage's frame for this product, then its key decision and one requirement as it is written. */
+/** The top of a case study: the homepage's frame for this product, then its key decision, one requirement as it is written and how work moves through it. */
 export function CaseStory({ index }: { index: number }) {
   const { lang, c, projects, project } = useStory(index);
   const item = c.principles.items[index], trace = c.trace.items[index];
@@ -43,6 +46,7 @@ export function CaseStory({ index }: { index: number }) {
           ))}
         </div>
       </div>
+      <FlowChart flow={FLOWS[lang][index]} />
     </div>
   );
 }
@@ -51,7 +55,7 @@ export function CaseStory({ index }: { index: number }) {
 export function CaseDetails({ bodies }: { bodies: Record<string, ReactNode> }) {
   const { language } = useLanguage();
   const shown = bodies[language] ? language : "en";
-  return <div lang={shown} className="prose prose-zinc dark:prose-invert max-w-3xl">{bodies[shown]}</div>;
+  return <div lang={shown} className={cn("prose prose-zinc dark:prose-invert max-w-none", s.details)}>{bodies[shown]}</div>;
 }
 
 /** Ends the page with the next product and a way to write, instead of a dead end. */
