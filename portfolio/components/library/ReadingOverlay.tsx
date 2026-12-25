@@ -16,6 +16,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import type { Language } from "@/lib/i18n/dictionaries";
 import BookViewer3D from "./BookViewer3D";
 import { FlipBookReader } from "./FlipBookReader";
+import "./reader.css";
 import { ThemeToggle } from "@/components/widgets/ThemeToggle";
 import { LOCALE_LABEL, type LibBookFull } from "@/lib/library/types";
 import { authoredReadingLocales, resolveReadingLocale } from "@/lib/library/readingLocale";
