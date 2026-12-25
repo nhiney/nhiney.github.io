@@ -16,6 +16,12 @@ demoScreens:
 
 StravaOps runs the weekly challenge of a sports club. Members keep training with Strava as usual. After they connect Strava once (OAuth), the server pulls their activities twice a day, checks each week against the club's rules, ranks members, and opens a penalty when a member misses the target. A Chrome extension can still push activities from strava.com. Admins manage the roster, rule sets, penalties, QR code, API keys and weekly reports from an operations console.
 
+## My role
+
+- Analyzed the running club's workflow and drew user flows for members and admins: tracking, weekly scoring, leaderboards and penalties.
+- Defined the scoring rules, weekly targets, penalties and edge cases, and shaped them into a rule set other clubs can configure.
+- Built the Strava activity sync and contributed to the scoring, leaderboard and penalty features.
+
 ## What to try in the demo
 
 The demo above rebuilds the real screens with sample people and data that stay in your browser: the public pages follow the live site, and the admin console and the extension card are rebuilt from the source code. Pick a role and a scenario in the guide panel, or [open the demo full screen](/demos/stravaops/index.html?lang=en).
@@ -50,9 +56,3 @@ The demo above rebuilds the real screens with sample people and data that stay i
 - **Data**: PostgreSQL with Drizzle ORM; zod schemas validate rule sets and API input.
 - **Strava**: OAuth for server-side sync, and a Manifest V3 Chrome extension that calls the public sync API with a team API key.
 - **Jobs and tests**: Vercel cron jobs sync Strava and recompute weeks; the rule engine is covered by Vitest unit tests.
-
-## My role
-
-- Analyzed the running club's workflow and drew user flows for members and admins: tracking, weekly scoring, leaderboards and penalties.
-- Defined the scoring rules, weekly targets, penalties and edge cases, and shaped them into a rule set other clubs can configure.
-- Built the Strava activity sync and contributed to the scoring, leaderboard and penalty features.

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -31,15 +32,11 @@ export function CaseStory({ index }: { index: number }) {
   );
 }
 
-/** The written details exist in English only; say so to Vietnamese readers. */
-export function CaseDetails() {
+/** The written details in the visitor's language; every translation is prerendered, English is the fallback. */
+export function CaseDetails({ bodies }: { bodies: Record<string, ReactNode> }) {
   const { language } = useLanguage();
-  return language === "vi" ? (
-    <div className="mb-8 border-t border-border/60 pt-10">
-      <h2 className="text-2xl font-bold tracking-tight text-foreground">Tài liệu chi tiết</h2>
-      <p className="mt-1 text-muted-foreground">Tính năng, luồng xử lý và phần việc của mình. Phần này mình viết bằng tiếng Anh.</p>
-    </div>
-  ) : null;
+  const shown = bodies[language] ? language : "en";
+  return <div lang={shown} className="prose prose-zinc dark:prose-invert max-w-3xl">{bodies[shown]}</div>;
 }
 
 /** Ends the page with the next product and a way to write, instead of a dead end. */

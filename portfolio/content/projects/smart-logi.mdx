@@ -18,6 +18,16 @@ Smart-Logi is a customs declaration platform for freight forwarders and customs 
 
 The product has a customer portal (the screens in the demo), a backoffice for the operating team, a desktop app and a public landing page. The live site is at [smart-logi.startup.id.vn](https://smart-logi.startup.id.vn/); the portal itself sits behind a login.
 
+## My role
+
+I built Smart-Logi from August to November 2026: 523 of the repository's 528 commits are mine, across the portal, backoffice, API, shared packages and documentation.
+
+- **Business analysis:** interviewed freight forwarders and customs brokers to map how they handle documents and prepare declarations today.
+- **Requirements:** wrote the SRS with BPMN process diagrams, user flows and an ERD, and defined the four roles and what each may do.
+- **Rules:** specified the cross-check rules, the declaration sections and required fields, and when a confirmation or a "checked" mark stops being valid.
+- **Development:** built the portal and backoffice screens, the NestJS API with its document reading pipeline, cross-check and declaration logic, and the shared UI and dictionary packages.
+- **Evaluation:** set up and ran the extraction accuracy test on real shipment documents.
+
 ## What to try in the demo
 
 The demo rebuilds the portal from its source code: the same sidebar, top bar, labels (taken from the portal's Vietnamese and English dictionaries), colours, light and dark themes, and the same business rules. Companies, people and documents are invented and stay in your browser. Pick a role and a scenario in the panel on the left and it takes you to the right screen.
@@ -64,13 +74,3 @@ The demo rebuilds the portal from its source code: the same sidebar, top bar, la
 - **API:** NestJS on Fastify, Prisma, PostgreSQL 16, Redis, MinIO for document storage, and server-sent events for live updates.
 - **Document reading:** OCR with Tesseract and RapidOCR, followed by a language model (Claude Haiku 4.5 by default, Sonnet on request) that maps the text into invoice, packing list and bill of lading fields.
 - **Accuracy:** on 12 real documents from 6 shipments, run 3 times on the same OCR text, the model was 99.5% accurate on header fields and 100% on line items. The sample is small, so these numbers describe that evaluation only.
-
-## My role
-
-I built Smart-Logi from August to November 2026: 523 of the repository's 528 commits are mine, across the portal, backoffice, API, shared packages and documentation.
-
-- **Business analysis:** interviewed freight forwarders and customs brokers to map how they handle documents and prepare declarations today.
-- **Requirements:** wrote the SRS with BPMN process diagrams, user flows and an ERD, and defined the four roles and what each may do.
-- **Rules:** specified the cross-check rules, the declaration sections and required fields, and when a confirmation or a "checked" mark stops being valid.
-- **Development:** built the portal and backoffice screens, the NestJS API with its document reading pipeline, cross-check and declaration logic, and the shared UI and dictionary packages.
-- **Evaluation:** set up and ran the extraction accuracy test on real shipment documents.

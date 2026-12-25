@@ -1,0 +1,46 @@
+---
+title: "StravaOps: Quy tắc tính điểm tuần cho câu lạc bộ thể thao"
+description: "Ứng dụng đồng bộ hoạt động Strava, chấm đạt hay không đạt mỗi tuần theo bộ quy tắc tùy chỉnh, xếp hạng và theo dõi quỹ phạt."
+---
+
+## Tổng quan
+
+StravaOps vận hành thử thách hằng tuần của một câu lạc bộ thể thao. Thành viên cứ tập với Strava như thường. Sau một lần kết nối Strava (OAuth), máy chủ tự lấy hoạt động hai lần mỗi ngày, chấm từng tuần theo quy tắc của câu lạc bộ, xếp hạng thành viên và mở khoản phạt khi có người chưa đạt. Tiện ích Chrome vẫn gửi được hoạt động từ strava.com. Admin quản lý thành viên, bộ quy tắc, khoản phạt, mã QR, khóa API và báo cáo tuần trong một trang vận hành.
+
+## Vai trò của mình
+
+- Phân tích cách câu lạc bộ chạy bộ đang làm việc, vẽ user flow cho thành viên và admin: theo dõi hoạt động, chấm tuần, bảng xếp hạng và khoản phạt.
+- Xác định quy tắc tính điểm, mục tiêu tuần, mức phạt và các trường hợp đặc biệt, rồi gom thành bộ quy tắc mà câu lạc bộ khác tự cấu hình được.
+- Xây dựng phần đồng bộ hoạt động Strava, tham gia làm phần tính điểm, bảng xếp hạng và khoản phạt.
+
+## Nên thử gì trong demo
+
+Demo dựng lại màn hình thật với người và số liệu mẫu, chỉ nằm trên trình duyệt của bạn. Chọn vai trò và kịch bản ở khung hướng dẫn, hoặc [mở demo toàn màn hình](/demos/stravaops/index.html?lang=vi).
+
+- **Khách:** xem tuần này ở trang chủ, lùi lại một tuần trên bảng xếp hạng, lọc các tuần PASS và FAIL của một người, đọc quy tắc, mở mã QR ở trang quỹ phạt.
+- **Thành viên:** kết nối Strava, bấm "Sync ngay" ở trang của mình để lấy về hoạt động giúp đủ ngày thứ 4.
+- **Admin:** chấm lại tuần vừa kết thúc để mở khoản phạt (chạy lần hai không tạo trùng), đánh dấu đã đóng hoặc hoàn lại, phát hành phiên bản quy tắc mới, tạo khóa API chỉ hiện một lần, và soạn báo cáo tuần.
+
+## Cách tính điểm
+
+- Mỗi hoạt động được ghép với quy tắc đầu tiên có chứa môn đó. Quy tắc `*` khớp với mọi môn.
+- Hoạt động hợp lệ khi chỉ số của nó (quãng đường hoặc thời gian) nhân hệ số đạt ngưỡng. Hoạt động để chế độ "Only You" không được tính.
+- Chế độ "days" đếm số ngày có ít nhất một hoạt động hợp lệ. Chế độ "activities" đếm số hoạt động hợp lệ.
+- Tuần đạt khi con số đó chạm mức tối thiểu.
+- Nếu lần đồng bộ sau biến một tuần FAIL thành PASS, khoản phạt đang chờ sẽ tự hủy.
+
+## Tính năng chính
+
+- **Đồng bộ Strava:** chỉ xin quyền đọc. Hệ thống lấy hoạt động lúc 07:00 và 17:00 giờ Việt Nam, thành viên cũng tự đồng bộ được từ trang của mình.
+- **PASS/FAIL theo tuần:** tuần tính từ thứ Hai đến Chủ nhật. Câu lạc bộ đang chạy tính 4 ngày vận động mỗi tuần, ngày nào vận động từ 30 phút ở bất kỳ môn nào thì được tính.
+- **Bộ quy tắc tùy chỉnh:** gồm nhóm môn, chỉ số, hệ số và ngưỡng, được kiểm tra trước khi phát hành. Mỗi lần phát hành tạo một phiên bản mới.
+- **Bảng xếp hạng và chuỗi tuần:** người đạt xếp trước, rồi tới số ngày hoặc số hoạt động hợp lệ, rồi tới quãng đường quy đổi.
+- **Quỹ phạt:** chỉ mở khoản phạt sau khi tuần kết thúc. Mỗi khoản giữ bản chụp của bộ quy tắc lúc đó, nên thay đổi về sau không viết lại lịch sử.
+- **Trang vận hành:** thành viên, khoản phạt, báo cáo tuần, khóa API, bộ quy tắc, mã QR và chấm lại tuần.
+
+## Công nghệ
+
+- **Ứng dụng web:** Next.js (App Router), React, TypeScript, Tailwind CSS, có tiếng Việt và tiếng Anh.
+- **Dữ liệu:** PostgreSQL với Drizzle ORM, zod kiểm tra bộ quy tắc và dữ liệu gửi vào API.
+- **Strava:** OAuth để máy chủ đồng bộ, và tiện ích Chrome (Manifest V3) gọi API bằng khóa của đội.
+- **Tác vụ định kỳ và kiểm thử:** cron của Vercel đồng bộ và chấm lại tuần. Phần tính điểm có unit test bằng Vitest.

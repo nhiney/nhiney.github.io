@@ -1,0 +1,44 @@
+---
+title: "ICare: Đặt lịch khám thông minh"
+description: "Ứng dụng đặt lịch khám cho người lớn tuổi: đặt lịch bốn bước hoặc bằng giọng nói, chặn trùng lịch, check-in bằng QR và hàng chờ ưu tiên."
+---
+
+## Tổng quan
+
+ICare đưa bệnh nhân, bác sĩ và quầy tiếp đón về chung một lịch. Bệnh nhân đặt lịch trong app, bằng giọng nói, hoặc tại kiosk ở sảnh. Đến ngày khám, họ quét mã QR ở quầy, nhận số thứ tự và có ngay trong hàng chờ của bác sĩ.
+
+## Vai trò của mình
+
+- Khảo sát người dùng và thiết kế wireframe Figma, giữ việc đặt lịch trong vài bước lớn và đơn giản.
+- Xác định quy tắc chống trùng lịch hẹn và quyền của từng vai trò.
+- Cùng nhóm 4 người làm rõ yêu cầu và chia việc, sau đó viết test case, kiểm thử các luồng chính và trường hợp lỗi trên thiết bị thật.
+
+## Nên thử gì trong demo
+
+Demo mô phỏng màn hình và quy tắc của app với dữ liệu mẫu, chỉ nằm trên trình duyệt của bạn. Mở mỗi màn hình ở một tab riêng, bạn sẽ thấy đặt lịch hay check-in ở tab này được cập nhật ngay ở tab kia.
+
+- [**App bệnh nhân, bác sĩ, admin**](/demos/icare/index.html?lang=vi): đặt lịch bốn bước, thử đặt giờ bị trùng, check-in bằng QR, theo dõi thuốc, đổi vai trò để khám hoặc chỉnh quyền người dùng.
+- [**Kiosk đặt lịch bằng giọng nói**](/demos/icare/kiosk/index.html?lang=vi): nói hoặc gõ "khám tim mạch sáng mai", chọn giờ được gợi ý và in phiếu có mã QR.
+- [**Máy check-in QR**](/demos/icare/checkin/index.html?lang=vi): đăng nhập vai điều dưỡng (PIN 1234), quét mã của bệnh nhân, thử các trường hợp lỗi, và tra bệnh nhân bằng CCCD hoặc số điện thoại.
+
+## Tính năng chính
+
+- **Đặt lịch bốn bước và bằng giọng nói:** chuyên khoa, bác sĩ, giờ, xác nhận. Hoặc nói điều mình cần, trợ lý sẽ gợi ý giờ sớm nhất.
+- **Chặn trùng lịch:** một người không thể giữ hai lịch hẹn cách nhau dưới 30 phút. Giờ khám được kiểm tra lại lúc xác nhận, nên màn hình mở lâu cũng không đặt nhầm giờ đã có người.
+- **Check-in QR và hàng chờ ưu tiên:** mã chỉ dùng được trong ngày khám, mở trước giờ hẹn 60 phút. Bệnh nhân từ 65 tuổi được khám trước.
+- **Hồ sơ khám:** lịch sử khám, đơn thuốc, danh sách thuốc mỗi ngày kèm lời nhắc.
+- **Phân quyền:** bệnh nhân, bác sĩ, admin và vai trò quét mã cho máy ở quầy.
+- **Công cụ quản trị:** báo cáo ngày và 7 ngày, nhật ký thao tác, lịch bác sĩ, độ dài mỗi lượt khám.
+
+## Các phần của ICare
+
+- **App di động** cho bệnh nhân, bác sĩ và admin: [smart-clinic-booking-app](https://github.com/nhiney/smart-clinic-booking-app)
+- **Kiosk đặt lịch bằng giọng nói** ở sảnh bệnh viện: [icare_kiosk_web](https://github.com/nhiney/icare_kiosk_web)
+- **Máy check-in QR** cho điều dưỡng ở quầy: [icare_qr_device](https://github.com/nhiney/icare_qr_device)
+
+## Công nghệ
+
+- **App:** Flutter với Clean Architecture; flutter_bloc và Provider quản lý trạng thái, get_it, go_router.
+- **Phía máy chủ:** Firebase Auth (OTP qua điện thoại), Cloud Firestore, Cloud Functions.
+- **Tính năng thiết bị:** speech_to_text và flutter_tts cho giọng nói, mobile_scanner để quét QR, Google Maps để tìm bệnh viện.
+- **Bảo mật check-in:** mã QR được ký bằng HMAC, nên máy ở quầy xác minh được cả khi mất mạng.
