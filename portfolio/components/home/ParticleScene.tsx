@@ -460,7 +460,6 @@ function ShapePoints({ count, env, pointer }: { count: number; env: Env; pointer
 
 // ─── Ambient seeds ───────────────────────────────────────────────────────────
 
-// Also used on the inner pages (components/effects/SeedField.tsx).
 export function AmbientField({ count, env }: { count: number; env: Env }) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const { gl } = useThree();

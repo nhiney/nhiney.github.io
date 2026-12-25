@@ -1,7 +1,7 @@
 // Run: node --test scripts/journey-rules.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BACKLOG, SPRINT, fits, pointsOf, reviewSprint, FIRST_VERSION, LAST_WEEK, SLOTS, SPOKEN_SLOT, WEEK, WEIGHTS, canBook, judgeWeek, misread, nextStage, publish } from "../components/home/journey/rules.ts";
+import { BACKLOG, DRAFT, SPRINT, fits, pointsOf, reviewSprint, FIRST_VERSION, LAST_WEEK, SLOTS, SPOKEN_SLOT, WEEK, WEIGHTS, canBook, judgeWeek, misread, nextStage, publish } from "../components/home/journey/rules.ts";
 
 const days = (n) => Array.from({ length: 7 }, (_, i) => i < n);
 
@@ -45,4 +45,9 @@ test("a sprint is judged by its worst gap, and the good one fits exactly", () =>
   assert.equal(reviewSprint(["booking", "clash", "voice"]), "ready");
   assert.equal(pointsOf(["booking", "clash", "voice"]), SPRINT);
   for (const { id } of BACKLOG.filter((t) => !["booking", "clash", "voice"].includes(t.id))) assert.equal(fits(["booking", "clash", "voice"], id), false);
+});
+
+test("the draft sprint starts bookable but open to a clash, and the fix does not fit without a swap", () => {
+  assert.equal(reviewSprint(DRAFT), "clash");
+  assert.equal(fits(DRAFT, "clash"), false);
 });

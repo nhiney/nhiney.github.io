@@ -29,10 +29,6 @@
 .page button { cursor: pointer; }
 .page strong { font-weight: 600; color: var(--ink); }
 
-.canvas { position: fixed; inset: 0; width: 100%; height: 100lvh; opacity: 0; transition: opacity 0.9s; pointer-events: none; }
-.canvas[data-ready] { opacity: 1; }
-.page > :not(.canvas) { position: relative; z-index: 1; }
-
 /* Bar */
 .page.page > .bar { position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: 1.5rem; min-height: 4rem; padding: 0.5rem var(--edge); border-bottom: 1px solid transparent; transition: background 0.3s, border-color 0.3s; }
 .page[data-bar="glass"] .bar { background: rgb(9 9 10 / 0.78); backdrop-filter: blur(12px); border-color: var(--line); }
@@ -41,7 +37,9 @@
 .bar .brand { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; margin-right: auto; white-space: nowrap; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em; }
 .links { display: flex; gap: 1.75rem; font-size: 0.9375rem; color: var(--body); }
 .links a, .menu nav a { padding: 0.5rem 0; transition: color 0.2s; }
-.links a:hover, .menu nav a:hover { color: var(--ink); }
+.links a:hover, .menu nav a:hover, .bar nav a[data-here] { color: var(--ink); }
+.links a { border-bottom: 2px solid transparent; }
+.links a[data-here] { border-color: var(--amber); }
 .lang { min-width: 2.75rem; min-height: 2.75rem; font-weight: 500; font-size: 0.9375rem; color: var(--body); }
 .lang:hover { color: var(--ink); }
 .page .barCv { color: #fff; }
@@ -62,14 +60,13 @@
 .quiet { display: inline-flex; align-items: center; min-height: 2.875rem; padding: 0 0.5rem; color: var(--body); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.35em; }
 .quiet:hover { color: var(--ink); text-decoration-color: currentColor; }
 
-/* Hero */
-.hero { display: flex; align-items: center; min-height: 100svh; padding: 6rem var(--edge) 4rem; }
-/* Room to fly through the flower before the next words arrive. */
-@media screen and (prefers-reduced-motion: no-preference) { .page[data-flat="false"] .hero { margin-bottom: 55svh; } }
-.heroText { width: min(41rem, 52vw); }
+/* Hero: her words, and beside them the three products. */
+.hero { display: grid; align-items: center; gap: 3rem clamp(2.5rem, 5vw, 5rem); padding: 7rem var(--edge) 4rem; background: radial-gradient(60rem 40rem at 78% 42%, rgb(128 82 255 / 0.16), transparent 70%); }
+@media (min-width: 1024px) { .hero { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); min-height: min(100svh, 60rem); } }
+@media (min-width: 1024px) and (max-height: 720px) { .hero { padding-block: 5rem 1.5rem; } }
 .page.page.page .role { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; font-size: 0.8125rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); }
 .role::before { content: ""; width: 1.75rem; height: 1px; background: currentColor; }
-.page.page.page .name { margin-top: 1rem; font-weight: 500; font-size: clamp(2.1rem, 4.3vw, 4.4rem); line-height: 1.12; letter-spacing: -0.035em; white-space: nowrap; }
+.page.page.page .name { margin-top: 1rem; font-weight: 500; font-size: clamp(2.1rem, 3.5vw, 3.5rem); line-height: 1.12; letter-spacing: -0.035em; white-space: nowrap; }
 .page.page.page .tagline { margin-top: 1.25rem; max-width: 32rem; font-weight: 500; font-size: clamp(1.25rem, 1.8vw, 1.6rem); line-height: 1.4; letter-spacing: -0.02em; text-wrap: balance; }
 .mark { color: #c4b1ff; background: linear-gradient(transparent 58%, rgb(128 82 255 / 0.3) 58% 92%, transparent 92%) no-repeat 0 0 / 100% 100%; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 @media (prefers-reduced-motion: no-preference) { .mark { animation: mark 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both; } }
@@ -94,31 +91,18 @@
 .briefActions .dark { background: none; border-color: var(--line-strong); }
 
 /* Who it is for */
-.wind { padding: 0 var(--edge); }
-.wind > div { padding-block: clamp(5.5rem, 14svh, 9rem) 4rem; }
-.wind > div > * { max-width: 82rem; margin-inline: auto; }
-/* Held on screen while the seeds draw the people each picture is about. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  .page[data-flat="false"] .wind { min-height: 290svh; }
-  .page[data-flat="false"] .wind > div { position: sticky; top: 0; min-height: 100svh; }
-  .page:is([data-step="1"], [data-step="2"], [data-step="3"]) .wind [data-group] { opacity: 0.4; }
-  .page[data-step="1"] .wind [data-group="1"], .page[data-step="2"] .wind [data-group="2"], .page[data-step="3"] .wind [data-group="3"] { opacity: 1 !important; }
-}
+.wind { padding: clamp(4rem, 9vw, 8rem) var(--edge) clamp(2rem, 4vw, 4rem); }
 
-/* The rule to play, beside its model, under each product's frame. */
-.play { position: relative; min-height: 125svh; margin-bottom: 10svh; padding: 5rem var(--edge) 0; }
-.desk { position: sticky; top: 4.75rem; display: flex; align-items: center; gap: 1.5rem; min-height: calc(100svh - 5.75rem); }
-.sheet { flex: none; width: 26rem; }
-.page.page.page .title { font-family: var(--display); font-size: clamp(1.9rem, 2.6vw, 2.5rem); line-height: 1.15; letter-spacing: -0.035em; }
-.page.page.page .meta { margin-top: 0.6rem; font-size: 0.9375rem; color: var(--soft); }
+/* A rule to try under each product's frame: what to do, the controls, the requirement they run. */
+.projects article + article { margin-top: clamp(5rem, 9vw, 8rem); }
+.play { display: grid; gap: 1.5rem clamp(2rem, 4vw, 4rem); margin: 0 var(--edge); padding: clamp(1.75rem, 3vw, 2.5rem) 0; }
+.play > * { min-width: 0; }
+@media (min-width: 768px) { .play { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+@media (min-width: 768px) and (max-width: 1099px) { .play { grid-template-rows: auto 1fr; } .play > :nth-child(2) { grid-area: 1 / 2 / 3; } }
+@media (min-width: 1100px) { .play { grid-template-columns: minmax(0, 7fr) minmax(0, 9fr) minmax(0, 8fr); padding-inline: 2rem; } }
+.page.page.page .title { font-family: var(--display); font-size: clamp(1.5rem, 2vw, 1.875rem); line-height: 1.2; letter-spacing: -0.03em; }
 .page.page.page .problem { margin-top: 0.8rem; font-size: 1rem; line-height: 1.55; color: var(--body); }
-.backdrop img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; mask-image: linear-gradient(#000 80%, transparent); }
-.contact .backdrop img { object-position: 75% 100%; mask-image: linear-gradient(transparent, #000 20%); }
-.stillPicture { position: absolute; z-index: -1; right: calc(-1 * var(--edge)); top: 7svh; width: min(62vw, 60rem); height: auto; mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent), linear-gradient(transparent, #000 12% 88%, transparent); mask-composite: intersect; }
 
-.rule { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
-.page.page.page .rule h3 { font-size: 1.0625rem; }
-.papers { margin-top: 0.4rem; }
 .papers li { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--line); font-size: 1rem; }
 .papers li span:last-child { color: var(--soft); }
 .papers li[data-warn="true"] span:last-child { color: var(--amber); font-weight: 600; }
@@ -132,7 +116,7 @@
 .compare button { min-height: 2.75rem; border: 1px solid var(--line-strong); border-radius: 8px; font-weight: 600; transition: border-color 0.2s, color 0.2s; }
 .compare button:hover { border-color: var(--amber); color: var(--amber); }
 
-.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; margin-top: 0.8rem; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; }
 .week button { width: 100%; border: 1px solid var(--line-strong); border-radius: 50%; aspect-ratio: 1; min-width: 0; padding: 0; font-weight: 600; font-size: 0.9375rem; color: var(--body); transition: background 0.2s, border-color 0.2s; }
 .week button:hover { border-color: var(--ink); }
 .week button[aria-pressed="true"] { border: 2px solid var(--lilac); color: var(--ink); }
@@ -148,7 +132,7 @@
 .version button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 .lastWeek { margin-top: 0.4rem; }
 
-.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.8rem; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
 .slots button { min-height: 2.9rem; border: 1px solid var(--line-strong); border-radius: 8px; font-weight: 600; font-size: 1rem; transition: border-color 0.2s; }
 .slots button:hover { border-color: var(--ink); }
 .slots button[data-kind="taken"] { color: var(--soft); border-color: var(--line); text-decoration: line-through; }
@@ -158,10 +142,10 @@
 .speak:hover { border-color: var(--ink); }
 .speak svg { color: var(--lilac); }
 
-.spec { align-self: flex-end; width: 27rem; margin-left: auto; padding: 0.9rem 0 1rem; font-size: 0.9375rem; }
-.page.page.page .spec h3 { font-size: 0.9375rem; color: var(--soft); font-weight: 500; }
+.spec { font-size: 1rem; }
+.page.page.page .spec h3 { font-size: 1.0625rem; }
 .spec dl { margin-top: 0.4rem; line-height: 1.45; color: var(--body); }
-.spec dl > div { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); padding: 0.35rem 0; border-top: 1px solid var(--line); animation: ran 0.5s both; }
+.spec dl > div { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); padding: 0.6rem 0; border-top: 1px solid var(--line); animation: ran 0.5s both; }
 .spec dl > div:nth-child(2) { animation-delay: 0.12s; }
 .spec dl > div:nth-child(3) { animation-delay: 0.24s; }
 .spec dt { font-weight: 600; color: var(--lilac); }
@@ -171,20 +155,20 @@
 .contactLinks a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.3em; transition: text-decoration-color 0.2s; }
 .contactLinks a:hover { text-decoration-color: currentColor; }
 .page.page.page .contact h2 { font-family: var(--display); font-size: clamp(2.2rem, 4.2vw, 4.2rem); line-height: 1.1; letter-spacing: -0.04em; }
-.contact { min-height: 100svh; padding: 15vh var(--edge) 7rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
-.contactText { width: 100%; max-width: 38rem; }
-.need [role="status"]:focus { outline: none; }
-.page.page.page .contactText > p { margin-top: 1.25rem; color: var(--body); }
+.contact { position: relative; display: grid; gap: 3rem clamp(2.5rem, 5vw, 5rem); padding: clamp(5rem, 10vw, 9rem) var(--edge) 9rem; border-top: 1px solid var(--line); }
+@media (min-width: 1024px) { .contact { grid-template-columns: minmax(0, 13fr) minmax(0, 11fr); } }
+.page.page.page .contactText > p { margin-top: 1.5rem; color: var(--body); }
 .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .mail a { font-weight: 600; font-size: clamp(1.2rem, 2.1vw, 1.8rem); letter-spacing: -0.02em; color: var(--amber); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 .mail button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 8px; font-weight: 500; font-size: 0.9375rem; color: var(--ink); transition: border-color 0.2s; }
 .mail button:hover { border-color: var(--ink); }
 .contactLinks { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
-.need { margin-top: 2rem; padding-top: 1.5rem; max-width: 34rem; border-top: 1px solid var(--line-strong); color: var(--body); }
-.need label { font-weight: 600; font-size: 1.125rem; color: var(--ink); }
-.need > div:not([role]) { display: flex; gap: 0.6rem; margin-top: 0.8rem; }
-.need input { flex: 1; min-width: 0; min-height: 2.875rem; padding: 0 0.9rem; border: 1px solid var(--line-strong); border-radius: 8px; background: rgb(9 9 10 / 0.6); color: var(--ink); font-size: 1.0625rem; }
-.need .dark:is(a) { margin-top: 0.8rem; }
+.contactFacts dl > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
+.contactFacts dt { color: var(--soft); }
+.page.page.page .contactFacts h3 { margin-top: 2rem; font-size: 1.0625rem; }
+.contactFacts ul { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+.contactFacts li a { display: inline-flex; align-items: center; min-height: 2.875rem; padding: 0 1.1rem; border: 1px solid var(--line-strong); border-radius: 8px; font-weight: 600; transition: border-color 0.2s; }
+.contactFacts li a:hover { border-color: var(--ink); }
 .foot { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.2rem var(--edge); border-top: 1px solid var(--line); background: var(--glass); font-size: 0.875rem; color: var(--soft); }
 .page .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--body); font-size: 0.875rem; }
 
@@ -195,41 +179,9 @@
   .menu summary { display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.25rem; font-weight: 500; font-size: 0.9375rem; list-style: none; cursor: pointer; }
   .menu summary::-webkit-details-marker { display: none; }
   .menu nav { position: absolute; inset: 100% 0 auto; display: grid; padding: 0.5rem var(--edge) 1rem; background: #0d0d0f; border-bottom: 1px solid var(--line-strong); font-size: 1.125rem; }
-  .spec { width: 20rem; }
-}
-/* Small laptops: the whole rule, its button included, fits under the bar. */
-@media (min-width: 768px) and (max-height: 720px) and (min-aspect-ratio: 9/10) {
-  .play { padding-top: 4.5rem; }
-  .desk { top: 4.25rem; min-height: calc(100svh - 4.75rem); }
-  .sheet { width: 28rem; }
-  .page.page.page .title { font-size: 1.9rem; }
-  .page.page.page .problem { margin-top: 0.4rem; font-size: 0.9375rem; line-height: 1.45; }
-  .rule { margin-top: 0.8rem; padding-top: 0.7rem; }
-  .spec { width: 24rem; padding: 0.6rem 1rem; background: rgb(9 9 10 / 0.86); border: 1px solid var(--line); border-radius: 10px; }
-}
-/* Phones and upright tablets: about the project, then its model, then the rule. stage.ts asks the same question. */
-@media (max-width: 767px), (max-aspect-ratio: 9/10) {
-  .play { min-height: 0; padding: 1rem var(--edge); }
-  .desk { position: relative; top: auto; display: block; min-height: 0; }
-  .sheet { width: auto; max-width: 30rem; margin: 0 auto; }
-  .stand { position: relative; padding-top: 44svh; }
-  .rule { margin-top: 0; }
-  .spec { width: auto; max-width: 30rem; margin: 0.6rem auto 0; }
-  .stillPicture { top: 8svh; right: 0; width: 100%; }
-  /* The figures are drawn above the sentence. */
-  .wind > div { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 3rem; }
-  .wind > div > * { margin-inline: 0; }
-  .hero { align-items: flex-end; padding-bottom: 2rem; }
-  /* Room under the form, so the flower the visitor blows on is in plain sight. */
-  .contact { padding: 6rem var(--edge) 46svh; }
-}
-/* Short phones: the flower ends up behind the words, so the night gets darker there. */
-@media (max-width: 767px) and (max-height: 700px) {
-  .heroText { position: relative; z-index: 0; }
-  .heroText::before { content: ""; position: absolute; z-index: -1; inset: -2.5rem -1.25rem -2rem; background: linear-gradient(transparent, rgb(9 9 10 / 0.78) 4rem); }
 }
 @media (max-width: 767px) {
-  .heroText { width: 100%; }
+  .hero { padding-top: 6rem; }
   .brand span { display: none; }
   .page.page.page .name { font-size: clamp(1.75rem, 9vw, 3rem); }
   .page.page.page .intro { margin-top: 0.9rem; }
@@ -243,18 +195,17 @@
   .speak { font-size: 0.9375rem; padding: 0 0.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .canvas { transition: none; }
   .spec dl > div { animation: none; }
 }
 
-/* Printed or saved as PDF: ink on white paper, without the scene, the controls or the empty scrolling space. */
+/* Printed or saved as PDF: ink on white paper, without the controls. */
 @media print {
   :has(.page) { background: #fff !important; color-scheme: light !important; }
   .page.page.page :is(p, span, small, a) { color: #000 !important; }
   .page.page.page .dark { min-height: 0; padding: 0; background: none; text-decoration: underline; }
   .page.page { --ink: #000; --body: #000; --soft: #444; --amber: #000; --edge: 0px; background: none; color: #000; font-size: 10.5pt; line-height: 1.45; }
-  .page.page.page :is(.canvas, .bar, .backdrop, .actions, .play, .need, .foot, .mail button, .stillPicture) { display: none; }
-  .page.page.page :is(.hero, .wind, .wind > div, .contact) { display: block; position: static; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; color: #000; box-shadow: none; }
+  .page.page.page :is(.bar, .actions, .play, .foot, .mail button, .contactFacts ul, .contactFacts h3) { display: none; }
+  .page.page.page :is(.hero, .wind, .contact) { display: block; position: static; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; color: #000; box-shadow: none; }
   .page.page.page :is(.wind, .contact), .page.page.page article { margin-top: 18pt; }
   .page.page.page :is(h1, h2) { font-size: 17pt; color: #000; }
   .page.page.page .name { font-size: 24pt; }

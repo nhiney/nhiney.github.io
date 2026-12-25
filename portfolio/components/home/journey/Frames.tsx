@@ -18,6 +18,39 @@ const click = (event: string, label: string) => ({ "data-analytics-event": event
 const localNumber = (value: string, lang: string) => (lang === "vi" ? value.replace(/(\d)\.(\d)/g, "$1,$2") : value);
 const slug = (title: string) => title.toLowerCase();
 
+/** The three products on the first screen: their real screens together, three results. Pointing at a result shows that product alone (frames.module.css). */
+export function Showcase({ projects, lang }: { projects: HomeProject[]; lang: string }) {
+  return (
+    <div className={`${s.frames} ${s.showcase}`}>
+      <div className={s.shots} aria-hidden="true">
+        <div data-kind="all">
+          {[1, 0, 2].map((i) => {
+            const { src, size } = projects[i].visual, img = src.at(i === 2 ? 1 : 0)!;
+            return <img key={i} src={img} alt="" width={size[0]} height={size[1]} />; // eslint-disable-line @next/next/no-img-element -- static export, pre-sized webp
+          })}
+        </div>
+        {projects.map(({ title, visual: { kind, src, size } }) => (
+          <div key={title} data-kind={kind} data-project={slug(title)}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp */}
+            {src.map((img) => <img key={img} src={img} alt="" width={size[0]} height={size[1]} />)}
+          </div>
+        ))}
+      </div>
+      <ul>
+        {projects.map((p) => (
+          <li key={p.title}>
+            <a href={`#${slug(p.title)}`} {...click("page_section_clicked", p.title)}>
+              <b>{p.title}</b>
+              <span>{p.subtitle}</span>
+              <span><strong>{localNumber(p.outcome.value, lang)}</strong> {p.outcome.short}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** One large sentence; a close-up of each product sits in it like a word. */
 export function Audience({ c, projects }: { c: JourneyCopy; projects: HomeProject[] }) {
   return (
@@ -61,7 +94,7 @@ export function Experience({ c, projects, lang }: { c: JourneyCopy; projects: Ho
                 <span className={s.ledgerDate}>{row.when}</span>
                 <div className={s.ledgerMain}>
                   <h3>{p ? <a href={`#${slug(p.title)}`}>{p.title}</a> : row.href ? <Link href={row.href}>{row.what}</Link> : row.what}</h3>
-                  <span>{p ? p.subtitle : row.where}</span>
+                  <span>{p ? p.role : row.where}</span>
                   <small>{row.body}</small>
                 </div>
                 {p && <span className={s.ledgerEnd}><strong>{localNumber(p.outcome.value, lang)}</strong> {p.outcome.short}</span>}
@@ -212,6 +245,32 @@ export function ProjectFrame({ project: p, index, count, demo, c, lang, own = fa
         </div>
       </div>
     </div>
+  );
+}
+
+/** What a job description asks for, and where she did it in each product. */
+export function Proof({ c, projects }: { c: JourneyCopy; projects: HomeProject[] }) {
+  const t = c.proof;
+  return (
+    <section id="skills" className={`${s.frames} ${s.sheets} ${s.proof}`} aria-labelledby="proof-title">
+      <h2 id="proof-title" className={s.h2}>{t.title} <span>{t.lead}</span></h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{t.skill}</th>
+            {projects.map((p) => <th key={p.title} scope="col"><Link href={p.page!} {...click("project_page_clicked", p.title)}>{p.title}</Link></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {t.rows.map(([skill, ...did]) => (
+            <tr key={skill}>
+              <th scope="row">{skill}</th>
+              {did.map((text, i) => <td key={projects[i].title} data-label={projects[i].title}>{text}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 

@@ -3,11 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { JourneyCopy, SpecCase } from "./journeyCopy";
 import { FIRST_VERSION, LAST_WEEK, SLOTS, SPOKEN_SLOT, WEEK, WEIGHTS, judgeWeek, misread, nextStage, publish, type RuleVersion, type ShipmentStage } from "./rules";
-import { signal } from "./signals";
 import s from "./journey.module.css";
 
-// The three rules as plain HTML controls. They work with a keyboard and without WebGL;
-// the models only follow along.
+// The three rules as plain HTML controls.
 
 export type RuleProps = { c: JourneyCopy; /** Tells the page which requirement just ran. */ onCase: (name: SpecCase) => void };
 
@@ -29,13 +27,11 @@ export function ShipmentRule({ c, onCase }: RuleProps) {
     setStage(next);
     setTried(null);
     onCase(next);
-    signal({ shipment: next });
     // The button or the digits just pressed go away: the keyboard continues from the answer.
     if (next === "open" || next === "clear") answer.current?.focus({ preventScroll: true });
   };
   return (
     <div className={s.rule}>
-      <h3>{c.tryIt}</h3>
       <ul className={s.papers}>
         {t.papers.map((paper, i) => (
           <li key={paper} data-warn={states[i].warn}><span>{paper}</span><span>{states[i].text}</span></li>
@@ -77,14 +73,12 @@ export function WeekRule({ c, onCase }: RuleProps) {
     setDays(nextDays);
     setMinutes(nextMinutes);
     setRule(nextRule);
-    const { counted, pass } = judgeWeek(nextDays, nextMinutes, nextRule.need);
+    const { pass } = judgeWeek(nextDays, nextMinutes, nextRule.need);
     onCase(nextRule !== rule ? "version" : pass ? "pass" : nextMinutes < WEEK.minutes && nextDays.some(Boolean) ? "short" : "fail");
-    signal({ counted, pass });
   };
   const short = minutes < WEEK.minutes;
   return (
     <div className={s.rule}>
-      <h3>{c.tryIt}</h3>
       <div className={s.week}>
         {t.days.map((day, i) => (
           <button
@@ -134,13 +128,11 @@ export function SlotRule({ c, onCase }: RuleProps) {
     setSaid(null);
     setSlot(index);
     onCase(SLOTS[index].kind);
-    signal({ slot: index, speaking: false });
   };
   const speak = () => {
     window.clearInterval(timer.current);
     setSlot(null);
     onCase("pick");
-    signal({ slot: null, speaking: true });
     let shown = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? words.length : 0;
     setSaid(shown);
     timer.current = window.setInterval(() => {
@@ -148,7 +140,6 @@ export function SlotRule({ c, onCase }: RuleProps) {
       window.clearInterval(timer.current);
       setSlot(SPOKEN_SLOT);
       onCase(SLOTS[SPOKEN_SLOT].kind);
-      signal({ slot: SPOKEN_SLOT, speaking: false });
     }, 230);
   };
 
@@ -156,7 +147,6 @@ export function SlotRule({ c, onCase }: RuleProps) {
   const answer = chosen && t.answer[chosen.kind];
   return (
     <div className={s.rule}>
-      <h3>{c.tryIt}</h3>
       <div role="group" aria-label={t.group} className={s.slots}>
         {SLOTS.map(({ time, kind }, i) => (
           <button key={time} type="button" data-kind={kind} aria-pressed={slot === i} aria-label={`${time}, ${t.kinds[kind]}`} onClick={() => pick(i)} {...played("ICare")}>

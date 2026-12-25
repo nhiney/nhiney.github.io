@@ -3,12 +3,12 @@
 import { useState } from "react";
 
 import type { JourneyCopy } from "./journeyCopy";
-import { BACKLOG, SPRINT, fits, pointsOf, reviewSprint, type TaskId } from "./rules";
+import { BACKLOG, DRAFT, SPRINT, fits, pointsOf, reviewSprint, type TaskId } from "./rules";
 import s from "./frames.module.css";
 
 /** One minute as a Product Owner: six tasks, one sprint, and what the choice means for the people waiting. */
 export function Backlog({ c }: { c: JourneyCopy }) {
-  const [picked, setPicked] = useState<TaskId[]>([]);
+  const [picked, setPicked] = useState<TaskId[]>(DRAFT);
   const [refused, setRefused] = useState<TaskId | null>(null);
   const t = c.backlog, used = pointsOf(picked), verdict = reviewSprint(picked), answer = t.verdicts[verdict];
 

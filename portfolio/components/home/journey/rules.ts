@@ -1,5 +1,5 @@
-// The three product rules a visitor can try. Pure logic: the HTML controls and the
-// 3D models both read it, and scripts/journey-rules.test.mjs checks it.
+// The product rules a visitor can try. Pure logic, used by the controls
+// and checked by scripts/journey-rules.test.mjs.
 
 // Smart-Logi. Figures from its sample-data demo: the paper says 4,685 kg gross, the AI read 4,085.
 export type ShipmentStage = "missing" | "review" | "open" | "clear";
@@ -56,6 +56,8 @@ export const BACKLOG: readonly { id: TaskId; points: number }[] = [
   { id: "reminder", points: 2 },
   { id: "clash", points: 3 },
 ];
+/** The sprint the visitor starts from: bookable, but two people can take the same time. */
+export const DRAFT: TaskId[] = ["map", "booking", "news"];
 export const pointsOf = (ids: readonly TaskId[]) => BACKLOG.reduce((sum, task) => sum + (ids.includes(task.id) ? task.points : 0), 0);
 export const fits = (ids: readonly TaskId[], id: TaskId) => pointsOf([...ids, id]) <= SPRINT;
 export type Verdict = "empty" | "nobody" | "clash" | "left" | "ready";

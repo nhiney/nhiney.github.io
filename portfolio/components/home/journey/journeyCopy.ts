@@ -1,6 +1,6 @@
 import type { ShipmentStage, SlotKind, TaskId, Verdict } from "./rules";
 
-// Words for the journey homepage. Project facts stay in homeProjects.ts; every number here
+// Words for the homepage. Project facts stay in homeProjects.ts; every number here
 // is a rule from rules.ts or a fact stated in data/cv-en.ts and lib/i18n/dictionaries.ts.
 
 export type SpecCase = ShipmentStage | "pass" | "fail" | "short" | "version" | "pick" | SlotKind;
@@ -9,7 +9,7 @@ type Step = { status: string; body: string; /** None while the digits themselves
 export type Principle = { line: string; choice: string; price: string };
 export type JourneyCopy = {
   role: string; /** What she is looking for, in one line under the buttons. */ seeking: string; tagline: string; taglineMark: string; /** `**words**` are lifted, so a skim still gets it. */ intro: string; cv: string; email: string;
-  nav: { skip: string; projects: string; experience: string; certificates: string; blog: string; contact: string; menu: string; switchTo: string; switchLabel: string };
+  nav: { skip: string; projects: string; skills: string; experience: string; certificates: string; blog: string; contact: string; menu: string; switchTo: string; switchLabel: string };
   /** The page in a few lines, for a recruiter in a hurry or to pass on to a colleague. */
   brief: { open: string; seeking: string; projects: string; also: string; copy: string; copied: string; close: string };
   /** Hard spaces keep compound words on one line. */
@@ -17,7 +17,7 @@ export type JourneyCopy = {
   work: { title: string; lead: string; problem: string; demo: string; others: string; github: string };
   /** What to do at each playable rule: heading and one line. */
   play: [[string, string], [string, string], [string, string]];
-  tryIt: string; made: string; /** Leads to the swimlane chart in the case study. */ flow: string; caseStudy: string; code: string; sample: string;
+  made: string; /** Leads to the swimlane chart in the case study. */ flow: string; caseStudy: string; code: string; sample: string;
   shipment: { papers: [string, string, string]; have: string; missing: string; check: string; checked: string; steps: Record<ShipmentStage, Step>; paper: string; read: string; digit: (d: string) => string; same: (d: string) => string };
   week: { days: string[]; dayNames: string[]; minutes: string; unit: string; counted: string; short: string; off: string; pass: string; passBody: (n: number) => string; fail: (missing: number) => string; failBody: string; tooShort: string; ruleLabel: string; need: (n: number) => string; version: (n: number) => string; easier: string; harder: string; lastWeek: (active: number, version: number) => string };
   slots: { group: string; kinds: Record<SlotKind, string>; start: string; startBody: string; answer: Record<SlotKind, { status: (t: string) => string; body: string }>; speak: string; speaking: string; phrase: string };
@@ -34,7 +34,9 @@ export type JourneyCopy = {
   };
   results: [string, string, string];
   experience: { title: string; lead: string; rows: { when: string; what: string; where: string; body: string; href?: string }[] };
-  contact: { title: string; body: string; need: string; needHint: string; blow: string; blown: string; blownBody: string; again: string; subject: string; hello: (need: string) => string; copy: string; copied: string; cv: string };
+  /** Skill first, then where she used it in each of the three products. */
+  proof: { title: string; lead: string; skill: string; rows: [string, string, string, string][] };
+  contact: { title: string; copy: string; copied: string; cv: string; facts: [string, string][]; letters: string; templates: { label: string; subject: string; body: string }[] };
 };
 
 const VI: JourneyCopy = {
@@ -43,7 +45,7 @@ const VI: JourneyCopy = {
   tagline: "Biến nhu cầu người dùng thành", taglineMark: "trải nghiệm số có giá trị.",
   intro: "Từ **thấu hiểu vấn đề**, xác định **thứ tự ưu tiên** đến **hoàn thiện cùng đội ngũ**, mình tập trung tạo ra những sản phẩm **hữu ích, dễ sử dụng** và mang lại giá trị thực.",
   cv: "Xem CV", email: "Gửi email",
-  nav: { skip: "Tới phần dự án", projects: "Dự án", experience: "Kinh nghiệm", certificates: "Chứng chỉ", blog: "Blog", contact: "Liên hệ", menu: "Menu", switchTo: "EN", switchLabel: "Switch to English" },
+  nav: { skip: "Tới phần dự án", projects: "Dự án", skills: "Kỹ năng", experience: "Kinh nghiệm", certificates: "Chứng chỉ", blog: "Blog", contact: "Liên hệ", menu: "Menu", switchTo: "EN", switchLabel: "Switch to English" },
   brief: { open: "Tóm tắt 30 giây", seeking: "Đang tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", projects: "Ba sản phẩm", also: "Học vấn và chứng chỉ", copy: "Sao chép để gửi đồng nghiệp", copied: "Đã chép", close: "Đóng" },
   wind: { lead: "Mình làm sản phẩm cho", groups: ["nhân\u00a0viên hải\u00a0quan,", "câu\u00a0lạc\u00a0bộ thể\u00a0thao và", "người lớn\u00a0tuổi đi\u00a0khám."] },
   work: { title: "Từ đặc tả đến màn hình.", lead: "Chọn một quy tắc để xem nó nằm ở đâu trong sản phẩm.", problem: "Vấn đề", demo: "Mở bản demo", others: "Code các dự án khác mình để trên GitHub.", github: "Xem trên GitHub" },
@@ -52,7 +54,7 @@ const VI: JourneyCopy = {
     ["Bạn thử chấm một tuần.", "Đổi số phút tập hoặc đổi quy tắc, rồi xem tuần này đạt hay chưa."],
     ["Bạn thử đặt một giờ khám.", "Chạm vào giờ đã có người, hoặc giờ trùng với lịch của chính bạn."],
   ],
-  tryIt: "Thử quy tắc", made: "Tài liệu mình làm ra", flow: "Xem sơ đồ quy trình", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.",
+  made: "Tài liệu mình làm ra", flow: "Xem sơ đồ quy trình", caseStudy: "Đọc case study", code: "Mã nguồn", sample: "Ảnh và số liệu trong phần chơi thử là dữ liệu mẫu.",
   shipment: {
     papers: ["Hóa đơn", "Phiếu đóng gói", "Vận đơn"], have: "Đã có", missing: "Còn thiếu", check: "Cần xem xét", checked: "Đã kiểm",
     steps: {
@@ -116,7 +118,7 @@ const VI: JourneyCopy = {
     ],
   },
   backlog: {
-    title: "Thử làm Product Owner một phút.", lead: "Một app đặt lịch khám, một sprint 10 điểm, sáu việc đang chờ. Bạn làm gì trước?",
+    title: "Thử làm Product Owner một phút.", lead: "Một app đặt lịch khám, một sprint 10 điểm, sáu việc đang chờ. Bản nháp này có một lỗ hổng, bạn sẽ đổi việc nào?",
     sprint: "Sprint đầu tiên", points: (n) => `${n} điểm`, note: "Số điểm là ví dụ.", again: "Chọn lại",
     tasks: {
       map: ["Bản đồ phòng khám", "Tìm nơi khám gần nhà"], booking: ["Đặt lịch bốn bước", "Chọn khoa, bác sĩ, giờ rồi xác nhận"], news: ["Tin tức y khoa", "Bài đọc mỗi ngày"],
@@ -148,7 +150,25 @@ const VI: JourneyCopy = {
       { when: "đến 2027", what: "Cử nhân Công nghệ Thông tin", where: "Trường Đại học Công Thương TP. Hồ Chí Minh", body: "GPA 3,4 / 4,0.", href: "/resume/" },
     ],
   },
-  contact: { title: "Nếu vị trí phù hợp, hãy email mình.", body: "Mình tìm vị trí Product Owner và các vị trí sản phẩm cấp junior, tại TP. Hồ Chí Minh hoặc làm từ xa (UTC+7).", need: "Nhu cầu của bạn là gì?", needHint: "Ví dụ: đội mình duyệt đơn bằng tay, chậm và hay sót", blow: "Thổi", blown: "Hạt đã bay đi.", blownBody: "Câu của bạn đã nằm trong lá thư soạn sẵn, bạn chỉ cần bấm gửi. Trang này không lưu lại gì.", again: "Mở thư", subject: "Một nhu cầu cần gom lại", hello: (need) => `Chào Nhi,\n\nMình đang có nhu cầu này: ${need}\n\n`, copy: "Sao chép", copied: "Đã chép", cv: "CV (PDF)" },
+  proof: {
+    title: "Kỹ năng, kèm việc đã làm.", lead: "Bạn đang có một bản mô tả công việc? Dò theo hàng để xem mình đã làm phần đó ở đâu.", skill: "Kỹ năng",
+    rows: [
+      ["Tìm hiểu người dùng", "Phỏng vấn đại lý giao nhận và hải quan", "Phân tích quy trình của một câu lạc bộ chạy bộ", "Khảo sát người dùng, chú ý nhóm lớn tuổi"],
+      ["Viết yêu cầu", "SRS, BPMN, user flow, ERD", "User flow cho thành viên và admin", "Wireframe Figma, kế hoạch sprint"],
+      ["Đặt quy tắc nghiệp vụ", "Quy tắc đối chiếu chứng từ, quyền của từng vai trò", "Cách tính điểm và mức phạt cho 4 nhóm môn", "Chặn trùng lịch, quyền của 3 vai trò"],
+      ["Kiểm chứng", "Thử AI trên 12 chứng từ thật từ 6 lô hàng", "Unit test cho phần tính điểm", "Test case, chạy thử trên thiết bị thật"],
+      ["Làm việc với kỹ thuật", "Next.js, NestJS, PostgreSQL", "Next.js, PostgreSQL, API của Strava", "Flutter, Firebase, cùng nhóm 4 người"],
+    ],
+  },
+  contact: {
+    title: "Nếu vị trí phù hợp, hãy email mình.", copy: "Sao chép", copied: "Đã chép", cv: "CV (PDF)",
+    facts: [["Vị trí", "Product Owner và các vị trí sản phẩm cấp junior"], ["Nơi làm việc", "TP. Hồ Chí Minh hoặc từ xa (UTC+7)"], ["Học vấn", "Cử nhân Công nghệ Thông tin, đến 2027"]],
+    letters: "Thư soạn sẵn, bạn chỉ cần điền",
+    templates: [
+      { label: "Mời phỏng vấn", subject: "Mời phỏng vấn: Product Owner", body: "Chào Nhi,\n\nCông ty: \nVị trí: \nThời gian phỏng vấn: \nHình thức (trực tiếp hay online): \n" },
+      { label: "Hỏi về một dự án", subject: "Hỏi về dự án của Nhi", body: "Chào Nhi,\n\nDự án: \nCâu hỏi: \n" },
+    ],
+  },
 };
 
 const EN: JourneyCopy = {
@@ -157,7 +177,7 @@ const EN: JourneyCopy = {
   tagline: "Turning user needs into", taglineMark: "digital experiences that matter.",
   intro: "From **understanding the problem** and **setting priorities** to **delivering with the team**, I focus on building products that are **useful, easy to use**, and bring real value.",
   cv: "View my CV", email: "Email me",
-  nav: { skip: "Skip to the projects", projects: "Projects", experience: "Experience", certificates: "Certificates", blog: "Blog", contact: "Contact", menu: "Menu", switchTo: "VI", switchLabel: "Chuyển sang tiếng Việt" },
+  nav: { skip: "Skip to the projects", projects: "Projects", skills: "Skills", experience: "Experience", certificates: "Certificates", blog: "Blog", contact: "Contact", menu: "Menu", switchTo: "VI", switchLabel: "Chuyển sang tiếng Việt" },
   brief: { open: "30-second summary", seeking: "Looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", projects: "Three products", also: "Education and certificates", copy: "Copy to send to a colleague", copied: "Copied", close: "Close" },
   wind: { lead: "I make products for", groups: ["customs\u00a0staff,", "sports\u00a0clubs and", "older\u00a0patients."] },
   work: { title: "From spec to screen.", lead: "Pick a rule to see where it sits in the product.", problem: "The problem", demo: "Open the demo", others: "Code for my other projects is on GitHub.", github: "View on GitHub" },
@@ -166,7 +186,7 @@ const EN: JourneyCopy = {
     ["Judge a week yourself.", "Change the minutes or the rule, then see whether the week passes."],
     ["Book a visit yourself.", "Press a time someone has taken, or one that clashes with your own visit."],
   ],
-  tryIt: "Try the rule", made: "What I produced", flow: "See the process chart", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.",
+  made: "What I produced", flow: "See the process chart", caseStudy: "Read the case study", code: "Source code", sample: "Screens and figures you can try here are sample data.",
   shipment: {
     papers: ["Invoice", "Packing list", "Bill of lading"], have: "On file", missing: "Missing", check: "Needs review", checked: "Checked",
     steps: {
@@ -230,7 +250,7 @@ const EN: JourneyCopy = {
     ],
   },
   backlog: {
-    title: "Be the Product Owner for a minute.", lead: "A clinic booking app, one sprint of 10 points, six tasks waiting. What comes first?",
+    title: "Be the Product Owner for a minute.", lead: "A clinic booking app, one sprint of 10 points, six tasks waiting. This draft has a gap: what would you swap?",
     sprint: "The first sprint", points: (n) => `${n} points`, note: "The points are examples.", again: "Start over",
     tasks: {
       map: ["Clinic map", "Find a clinic near home"], booking: ["Four-step booking", "Department, doctor, time, confirm"], news: ["Medical news", "Something to read every day"],
@@ -262,7 +282,25 @@ const EN: JourneyCopy = {
       { when: "until 2027", what: "Bachelor of Information Technology", where: "Ho Chi Minh City University of Industry and Trade", body: "GPA 3.4 / 4.0.", href: "/resume/" },
     ],
   },
-  contact: { title: "If the role fits, email me.", body: "I am looking for Product Owner and junior product roles, in Ho Chi Minh City or remote (UTC+7).", need: "What do you need?", needHint: "For example: my team approves orders by hand, slowly", blow: "Blow", blown: "The seeds are away.", blownBody: "Your words are waiting in an email, all you do is press send. This page keeps nothing.", again: "Open the email", subject: "A need to gather", hello: (need) => `Hi Nhi,\n\nHere is a need I have: ${need}\n\n`, copy: "Copy", copied: "Copied", cv: "Résumé (PDF)" },
+  proof: {
+    title: "Skills, with the work behind them.", lead: "Have a job description at hand? Read across a row to see where I did that part.", skill: "Skill",
+    rows: [
+      ["Learning from users", "Interviewed freight forwarders and customs brokers", "Analysed how a running club works", "User surveys, with older patients in mind"],
+      ["Writing requirements", "SRS, BPMN, user flows, ERD", "User flows for members and admins", "Figma wireframes, sprint plans"],
+      ["Setting business rules", "Document checks, access for each role", "Scoring and penalties for 4 sport groups", "No double bookings, access for 3 roles"],
+      ["Checking it works", "Tested the AI on 12 real documents from 6 shipments", "Unit tests on the scoring", "Test cases, run on real devices"],
+      ["Working with engineering", "Next.js, NestJS, PostgreSQL", "Next.js, PostgreSQL, the Strava API", "Flutter, Firebase, with a 4-member team"],
+    ],
+  },
+  contact: {
+    title: "If the role fits, email me.", copy: "Copy", copied: "Copied", cv: "Résumé (PDF)",
+    facts: [["Role", "Product Owner and junior product roles"], ["Location", "Ho Chi Minh City or remote (UTC+7)"], ["Education", "Bachelor of Information Technology, until 2027"]],
+    letters: "Emails with the questions filled in",
+    templates: [
+      { label: "Invite me to an interview", subject: "Interview invitation: Product Owner", body: "Hi Nhi,\n\nCompany: \nRole: \nInterview time: \nIn person or online: \n" },
+      { label: "Ask about a project", subject: "A question about your project", body: "Hi Nhi,\n\nProject: \nQuestion: \n" },
+    ],
+  },
 };
 
 export const JOURNEY_COPY: Record<"en" | "vi", JourneyCopy> = { en: EN, vi: VI };
