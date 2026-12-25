@@ -1596,6 +1596,10 @@ body.site-text-palette .text-gradient {
   pointer-events: none;
 }
 
+@media print {
+  .worm-track { display: none; }
+}
+
 /* The slime trail the worm leaves behind — this is the actual progress fill. */
 .worm-trail {
   position: absolute;

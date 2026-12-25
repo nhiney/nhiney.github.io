@@ -703,11 +703,11 @@
     .camera, .focusFrame { transition: none; }
   }
   @media print {
-    .stage, .cellRules, .chip, .btnPrimary, .more { display: none; }
+    .sheet .stage, .sheet .cellRules, .chip, .btnPrimary, .more { display: none; }
     .sheet { display: block; border: 0; background: none; overflow: visible; }
     .sheet > * { padding: 4pt 0; border: 0; }
+    &.section, &.work { width: auto; margin: 0; padding: 12pt 0 0; }
     .split { display: block; }
     .ledger li { break-inside: avoid; padding-block: 4pt; }
-    h2, h3, strong, p, span, small { color: #000; }
   }
 }
