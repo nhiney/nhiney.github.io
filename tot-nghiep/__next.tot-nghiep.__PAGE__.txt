@@ -1,0 +1,7 @@
+1:"$Sreact.fragment"
+2:I[14902,["/_next/static/chunks/0h01hyj0~jhj5.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0diz5af9g4iu6.js","/_next/static/chunks/0oj.90-1o~nd3.js"],"Gallery"]
+3:I[97367,["/_next/static/chunks/0h01hyj0~jhj5.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0diz5af9g4iu6.js"],"OutletBoundary"]
+4:"$Sreact.suspense"
+:HL["/_next/static/chunks/0xxho7x23ih14.css","style"]
+0:{"rsc":["$","$1","c",{"children":[["$","div",null,{"className":"eb_garamond_a1855411-module__dfg0ba__variable pinyon_script_1867f368-module__lqjC0G__variable","children":["$","$L2",null,{"event":{"name":"Nguyễn Thị Yến Nhi","school":"Trường Đại học Công Thương TP.HCM","major":"Kỹ thuật Phần mềm","start":null,"end":null,"month":"Tháng 4 năm 2027","hours":"08:00–11:30","hall":"","address":"140 Lê Trọng Tấn, P. Tây Thạnh, TP.HCM","at":"10.80692,106.628681","note":"","album":[]}}]}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0xxho7x23ih14.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/0oj.90-1o~nd3.js","async":true}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"l3rdiAQejab7ag7m9x7LK"}
+5:null
