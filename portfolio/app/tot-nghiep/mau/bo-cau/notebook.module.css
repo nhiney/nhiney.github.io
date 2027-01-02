@@ -1,0 +1,84 @@
+/* The notebook page: rough paper, a marker-pen title, and a leaf that turns. */
+.page { --w: min(94vw, (100dvh - 60px) * 0.62); position: absolute; inset: 0 0 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2.4dvh, 24px); color: #17120f; text-align: center; }
+.page :is(p, h2) { margin: 0; color: inherit; letter-spacing: 0; }
+.page :is(.title, .dear, .signed) { font-family: inherit; }
+.page .title { color: #7a1220; font-size: calc(var(--w) * 0.119); font-weight: 700; line-height: 1.12; text-transform: uppercase; }
+.title span { display: block; font-size: 1.14em; }
+.page .dear { max-width: min(88vw, 25em); font-size: clamp(16px, 2.1dvh, 20px); font-weight: 500; line-height: 1.35; text-wrap: balance; }
+
+.book { position: relative; width: var(--w); margin-top: calc(var(--w) * 0.035); container-type: inline-size; }
+.paper { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 2px rgb(60 48 36 / 0.28)) drop-shadow(0 12px 16px rgb(60 48 36 / 0.3)); }
+.book > :not(picture) { position: absolute; }
+.book { --leaf: 45%; --from: 90.9%; --back: 9.1%; --sheet: url("/images/tot-nghiep/bo-cau/so-cao.webp"); perspective: 1800px; touch-action: pan-y; }
+
+/* Both pages, and the leaf between them, sit on the paper drawn in the picture. */
+.side, .leaf { top: 1.8%; width: var(--leaf); height: 94.6%; }
+.side { left: calc(50% - var(--leaf)); }
+.right, .leaf { left: 50%; }
+.right { display: flex; justify-content: center; padding-top: 9cqw; }
+.words { overflow: hidden auto; padding: 12cqw 3.5cqw 0 3cqw; text-align: left; scrollbar-width: none; }
+.page .words p { font-family: inherit; }
+.page .to { font-size: max(17px, 3cqw); font-weight: 500; line-height: 1.2; }
+.page .who { margin: 0.1em 0 0.45em; color: #7a1220; font-size: max(22px, 4.6cqw); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.page .who[data-long] { font-size: max(18px, 3.8cqw); }
+.page .thanks { font-size: max(16px, 2.6cqw); font-weight: 500; line-height: 1.38; }
+
+.leaf { transform-origin: 0 50%; transform-style: preserve-3d; transition: transform 1s cubic-bezier(0.45, 0.05, 0.3, 1); }
+.book[data-turned] .leaf { transform: rotateY(-180deg); }
+.face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 9cqw; overflow: hidden; border-radius: 0 2.4cqw 2.4cqw 0; background: var(--sheet) var(--from) 33% / calc(10000% / 45) auto; backface-visibility: hidden; }
+.behind { border-radius: 2.4cqw 0 0 2.4cqw; background-position-x: var(--back); transform: rotateY(180deg); }
+/* The page darkens as it lifts away from the light. */
+.face::after { content: ""; position: absolute; inset: 0; background: #2a1c10; opacity: 0; transition: opacity 1s; pointer-events: none; }
+.behind::after, .book[data-turned] .face:not(.behind)::after { opacity: 0.34; }
+.book[data-turned] .behind::after { opacity: 0; }
+
+.nhi { width: 87%; height: auto; filter: drop-shadow(1px 2px 2px rgb(60 48 36 / 0.3)) drop-shadow(2px 7px 8px rgb(60 48 36 / 0.26)); }
+.page .signed { width: 92%; margin-top: 2.6cqw; font-size: max(16px, 3.2cqw); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+.page .keep { width: 76%; margin-top: 3cqw; font-family: inherit; font-size: max(17px, 3cqw); font-weight: 500; line-height: 1.4; text-wrap: balance; }
+
+/* The whole page turns; its arrow and words stay in the lower corner. */
+.bloom { width: 44%; height: auto; margin-top: 6cqw; filter: drop-shadow(1px 4px 4px rgb(60 48 36 / 0.34)); }
+.turn { position: absolute; z-index: 1; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; gap: 6px; padding: 0 4cqw 3cqw; border: 0; background: none; color: #7a1220; font: inherit; font-size: max(15px, 2.4cqw); font-weight: 600; line-height: 1.6; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.turn span { white-space: nowrap; }
+.undo { justify-content: flex-start; }
+.turn:focus-visible { outline: 2px solid #7a1220; outline-offset: -8px; border-radius: 2.4cqw; }
+.turn i { flex: none; width: max(46px, 9cqw); aspect-ratio: 12 / 5; background: url("/images/tot-nghiep/bo-cau/mui-ten-do-ngang.webp") center / contain no-repeat; animation: point 2.4s ease-in-out infinite; }
+.undo i { scale: -1 1; }
+@keyframes point { 0%, 55%, 100% { translate: 0; } 75% { translate: 4px 0; } }
+@media (hover: hover) { .book:not([data-turned]):has(.turn:hover) .leaf { transform: rotateY(-9deg); } }
+
+.print { display: flex; flex-direction: column; align-self: flex-start; width: 84%; margin: 0; padding: 1.8cqw 1.8cqw 0; background: #fffdf8; box-shadow: 0 1px 2px rgb(60 48 36 / 0.35), 0 6px 12px rgb(60 48 36 / 0.24); rotate: 1.6deg; }
+.face .print { align-self: center; rotate: -1.6deg; }
+.print :is(img, div) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #d9d2c4; }
+.print figcaption { padding: 1.4cqw 0; font-size: max(15px, 2.4cqw); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.seal { left: -1.5%; top: -5.5%; width: 17%; height: auto; filter: drop-shadow(1px 4px 4px rgb(60 20 24 / 0.4)); }
+.sunflower { right: -2.5%; top: -7%; width: 16%; height: auto; filter: drop-shadow(1px 4px 4px rgb(60 48 36 / 0.34)); }
+.pin { left: 21%; top: -7%; width: 15%; height: auto; }
+
+/* Small phones. */
+@media (max-width: 379px) { .turn { gap: 4px; padding: 0 2.5cqw 3cqw; } .turn i { width: 34px; } .bloom { width: 30%; margin-top: 2cqw; } }
+
+@media (min-width: 700px) {
+  .page { --w: min(86vw, (100dvh - 60px) * 0.8, 820px); }
+  .page .title { font-size: min(var(--w) * 0.092, 7dvh); }
+  .title span { display: inline; font-size: 1em; }
+  .page .dear { max-width: 40em; }
+  .book { --leaf: 46.2%; --from: 92.9%; --back: 7.1%; --sheet: url("/images/tot-nghiep/bo-cau/so.webp"); }
+  .face { padding-top: 6cqw; background-size: calc(10000% / 46.2) auto; }
+  .nhi { width: 80%; }
+  .words { padding: 9cqw 4.5cqw 0 4cqw; }
+  .page .to { font-size: 3.4cqw; }
+  .page .who { font-size: 5.2cqw; }
+  .page .who[data-long] { font-size: 4.2cqw; }
+  .page .thanks { font-size: max(17px, 3.1cqw); }
+  .right { padding-top: 6cqw; }
+  .print { width: 78%; }
+  .seal { width: 14%; }
+  .pin { width: 11%; }
+}
+/* A phone on its side: the page scrolls. */
+@media (max-height: 520px) {
+  .page { --w: min(86vw, 520px); position: relative; inset: auto; padding: 28px 0 16px; }
+  .page .title { font-size: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .leaf, .face::after { transition: none; } .turn i { animation: none; } }

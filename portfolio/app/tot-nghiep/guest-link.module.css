@@ -1,0 +1,43 @@
+/* The blue envelope of the invitation, face up on the linen, waiting for a name. */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 1.25rem;
+  overflow: hidden auto;
+  color: #f7f3ec;
+  background: url("/images/tot-nghiep/bang-ghim/nhung.webp") 0 0 / 520px, #e3eaee;
+  background-blend-mode: soft-light;
+  color-scheme: light;
+  font: 400 1.25rem/1.5 var(--font-garamond), Georgia, serif;
+}
+:global(main):has(.root) { z-index: 10000; }
+
+.envelope {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  justify-items: start;
+  width: min(100%, 44rem);
+  padding: clamp(1.75rem, 5vw, 3.5rem);
+  border-radius: 3px;
+  background: linear-gradient(100deg, rgb(255 255 255 / 0.07), transparent 40%, rgb(10 25 45 / 0.16)), #2c5678;
+  box-shadow: 0 1px 2px rgb(20 40 60 / 0.4), 0 26px 40px -16px rgb(20 40 60 / 0.55);
+}
+.root h1 { margin: 0; color: inherit; font: inherit; font-size: 1.5rem; font-weight: 500; }
+.root p { margin: 0; color: inherit; font: inherit; text-wrap: pretty; }
+.to { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; width: 100%; color: #f0d9d8; font: 400 clamp(2.25rem, 7vw, 3.25rem)/1.3 var(--font-pinyon), cursive; }
+.to input { flex: 1 1 8em; min-width: 0; padding: 0 0.1em; border: 0; border-bottom: 1px solid rgb(247 243 236 / 0.6); border-radius: 0; color: #f7f3ec; background: none; font: inherit; }
+.root .to input:focus { outline: none; border-bottom-color: #f0d9d8; box-shadow: 0 2px #f0d9d8; }
+.to input::placeholder { color: rgb(247 243 236 / 0.45); }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.pick select, .link { min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid rgb(247 243 236 / 0.5); border-radius: 2px; color: #f7f3ec; background: #234864; font: inherit; }
+.link { width: 100%; text-overflow: ellipsis; }
+.act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.act button { min-height: 3rem; padding: 0 1.35rem; border: 0; border-radius: 2px; color: #27465f; background: #fbf9f4; box-shadow: 0 8px 14px -6px rgb(15 30 50 / 0.4); font: inherit; font-weight: 500; cursor: pointer; }
+.act button:disabled { opacity: 0.55; cursor: default; }
+.act a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; text-decoration: underline; text-underline-offset: 5px; }
+.root :focus-visible { outline: 2px solid #f0d9d8; outline-offset: 4px; }

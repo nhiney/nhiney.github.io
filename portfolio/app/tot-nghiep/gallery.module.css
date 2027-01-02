@@ -1,0 +1,16 @@
+/* The invitation is a page of its own over the site: one scroll of its own. */
+.page {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: #f3f6f8;
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+.card { position: relative; }
+
+:global(main):has(.page) { z-index: 10000; }
+:global(body):has(.page) :global(nextjs-portal) { display: none; }
+@media (prefers-reduced-motion: reduce) { .page { scroll-behavior: auto; } }

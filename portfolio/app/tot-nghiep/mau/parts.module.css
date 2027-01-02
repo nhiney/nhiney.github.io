@@ -1,0 +1,15 @@
+/* The street plan. */
+.map { display: block; width: 100%; height: 100%; }
+.ground { fill: var(--map-ground, #e3eaed); }
+.block { fill: var(--map-block, #c9d6dc); stroke: var(--map-line, none); stroke-width: 1.4px; }
+.other { fill: var(--map-other, var(--map-block, #c9d6dc)); }
+.campus { fill: var(--map-campus, #2c4c63); stroke: var(--map-line, none); stroke-width: 2px; }
+.road { fill: none; stroke: var(--map-road, #fff); stroke-linejoin: round; stroke-linecap: round; }
+.lanes { stroke-width: var(--map-lane, 4px); }
+.streets { stroke-width: var(--map-street, 8px); }
+.main { stroke-width: var(--map-main, 21px); }
+.map text { font-size: 19px; fill: var(--map-ink, #2c4c63); }
+.map .campusName { font-size: 25px; font-weight: 600; fill: var(--map-on-campus, #fff); letter-spacing: 0.06em; }
+.map .campusNumber { fill: var(--map-on-campus, #fff); }
+.streetName text { stroke: var(--map-halo, var(--map-road, #fff)); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+.streetMain text { font-size: 22px; font-weight: 600; }

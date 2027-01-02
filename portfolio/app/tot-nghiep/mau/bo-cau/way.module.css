@@ -1,0 +1,86 @@
+/* The last page. On a phone: the map, then the album beside the giraffe. On a wide screen: all three side by side. */
+.page { position: absolute; inset: 0; display: grid; grid-template: auto minmax(0, 0.7fr) minmax(0, 1fr) / minmax(0, 1fr) 33vw; gap: clamp(12px, 2.4dvh, 24px) 8px; padding: clamp(16px, 3.4dvh, 40px) 4vw 0; color: #17120f; text-align: center; }
+.page :is(p, h2) { margin: 0; color: inherit; font-family: inherit; letter-spacing: 0; }
+.head { grid-column: 1 / -1; }
+.page .title { color: #7a1220; font-size: clamp(22px, 7.4vw, 44px); font-weight: 700; line-height: 1.15; }
+.page .address { margin-top: 0.4em; font-size: clamp(16px, 2.1dvh, 20px); font-weight: 500; line-height: 1.35; }
+
+.map { position: relative; grid-column: 1 / -1; padding: 8px 8px 0; background: #fffdf8; box-shadow: 0 1px 2px rgb(60 48 36 / 0.35), 0 8px 18px rgb(60 48 36 / 0.24); rotate: -0.8deg; }
+.plan { position: relative; height: calc(100% - 58px); overflow: hidden; background: #e6e2d8; }
+.plan iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.streets { position: absolute; inset: 0; width: 100%; height: 100%; background: #f4eee2; }
+.streets path { stroke-linejoin: round; stroke-linecap: round; }
+.streets .block { fill: #e9dfcd; }
+.streets .school { fill: #f3d3cf; stroke: #b4454f; stroke-width: 1.4px; }
+.edge, .road { fill: none; }
+.edge { stroke: #ddd1bc; }
+.road { stroke: #fff; }
+.edge .lane { stroke-width: 5.4px; } .road .lane { stroke-width: 4px; }
+.edge .street { stroke-width: 10.6px; } .road .street { stroke-width: 9px; }
+.edge .avenue { stroke: #e2bf6b; stroke-width: 24px; } .road .avenue { stroke: #fbe2a0; stroke-width: 21.6px; }
+.streets text { fill: #6b5a4a; font: 600 10.5px var(--font-inter), system-ui, sans-serif; paint-order: stroke; stroke: #fffdf8; stroke-width: 3px; stroke-linejoin: round; }
+.streets text path { fill: none; stroke: none; }
+.streets .avenueName { fill: #5a4213; font-size: 13px; font-weight: 700; stroke: #fbe2a0; }
+/* The point of the pin stands on the school; it drops in, then a ring spreads from it a few times. */
+.here { position: absolute; left: 49.5%; top: 44%; display: grid; justify-items: center; translate: -50% -100%; animation: drop 0.6s 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+.here b { margin-bottom: 3px; padding: 0 10px; border-radius: 12px; background: #fffdf8; box-shadow: 0 1px 4px rgb(60 48 36 / 0.35); color: #7a1220; font-size: 15px; line-height: 24px; }
+.here svg { width: 34px; filter: drop-shadow(0 3px 3px rgb(60 48 36 / 0.4)); }
+.here path { fill: #d93025; }
+.here circle { fill: #fff; }
+.here::after { content: ""; position: absolute; z-index: -1; left: 50%; top: 100%; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: rgb(217 48 37 / 0.4); opacity: 0; animation: ring 1.8s 1.3s ease-out 3; }
+@keyframes drop { from { transform: translateY(-70px); opacity: 0; } }
+@keyframes ring { from { transform: scale(0.1); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+.credit { position: absolute; right: 8px; top: 8px; padding: 0 5px; background: rgb(255 253 248 / 0.75); color: #5b4a3d; font: 500 11px/17px system-ui, sans-serif; }
+.credit a { color: inherit; }
+/* The whole print is the link; the button says so. */
+.go { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 9px; color: #fffdf8; font-size: 17px; font-weight: 700; line-height: 40px; text-decoration: none; }
+.go span { padding: 0 22px; border-radius: 23px; background: #7a1220; transition: background 0.2s, transform 0.2s; }
+.go:active span, .album > button:active .prints { transform: scale(0.96); }
+.go:hover span { background: #8f1a2a; }
+.go:focus-visible { outline: 2px solid #7a1220; outline-offset: 3px; }
+.sunflower, .laptop { position: absolute; height: auto; filter: drop-shadow(1px 4px 4px rgb(60 48 36 / 0.34)); pointer-events: none; }
+.sunflower { left: -13px; top: -15px; width: 36px; }
+.laptop { right: -10px; bottom: -16px; width: 58px; rotate: 4deg; }
+
+.album { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 0; margin-bottom: 56px; font-size: clamp(16px, 2.1dvh, 19px); font-weight: 500; line-height: 1.35; }
+.album > button { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: inherit; padding: 0; border: 0; background: none; color: #7a1220; font: inherit; cursor: pointer; }
+.album > button:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.album > button:focus-visible { outline: 2px solid #7a1220; outline-offset: 4px; }
+.prints { position: relative; flex: 1 1 0; min-height: 0; max-height: 200px; aspect-ratio: 5 / 6; margin-bottom: 14px; transition: transform 0.25s; }
+.print { position: absolute; inset: 0; padding: 7% 7% 20%; background: #fffdf8; box-shadow: 0 1px 2px rgb(60 48 36 / 0.35), 0 5px 10px rgb(60 48 36 / 0.22); }
+.print::before { content: ""; display: block; height: 100%; background: linear-gradient(160deg, #e3dccd, #cfc5b3); }
+.orchid { position: absolute; left: -13%; top: -10%; width: 40%; height: auto; rotate: -10deg; filter: drop-shadow(1px 4px 4px rgb(40 44 60 / 0.36)); }
+.print:nth-child(1) { rotate: -9deg; translate: -9% 2%; }
+.print:nth-child(2) { rotate: 7deg; translate: 9% 1%; }
+.print:nth-child(3) { rotate: -2deg; }
+.print img { position: absolute; left: 7%; top: 5.8%; width: 86%; height: 77.6%; object-fit: cover; }
+.print .camera { left: 14%; top: 24%; width: 72%; height: auto; filter: drop-shadow(1px 3px 3px rgb(60 48 36 / 0.34)); }
+
+/* Her neck comes up from under the edge of the screen. */
+.giraffe { display: flex; flex-direction: column; overflow: hidden; margin-right: -2vw; pointer-events: none; }
+.giraffe img { flex: none; width: 100%; height: auto; margin-top: auto; }
+
+@media (max-width: 379px) { .page .address { font-size: 15px; } .sunflower { top: -10px; width: 30px; } .laptop { right: -12px; width: 42px; } .here b { position: absolute; left: 100%; top: 5px; } .go { font-size: 16px; } .go span { padding-inline: 16px; } }
+@media (max-width: 379px) and (max-height: 600px) { .page { grid-template-rows: auto minmax(0, 0.85fr) minmax(0, 1fr); gap: 12px 8px; padding-top: 12px; } }
+
+@media (min-width: 700px) {
+  .page { grid-template: auto minmax(0, 1fr) minmax(0, 0.92fr) / minmax(0, 1fr) 30vw; padding-inline: 8vw; }
+  .page .title { font-size: 48px; }
+  .sunflower { left: -30px; top: -32px; width: 64px; }
+  .laptop { right: -30px; bottom: -40px; width: 92px; }
+  .prints { max-height: 280px; }
+}
+@media (min-width: 700px) and (min-aspect-ratio: 3 / 2) and (min-height: 521px) {
+  .page { grid-template: auto minmax(0, 1fr) / minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 3.4dvh 3vw; padding: 5dvh 3vw 0 calc(clamp(8px, 4vw, 80px) + 150px); }
+  .page .title { font-size: min(7dvh, 4.4vw); }
+  .map { grid-column: 1; margin-bottom: 13dvh; }
+  .album { justify-content: center; margin-bottom: 13dvh; }
+  .giraffe { margin-right: 0; }
+}
+/* A phone on its side: the page scrolls. */
+@media (max-height: 520px) {
+  .page { position: relative; grid-template-rows: auto 250px 230px; padding: 24px max(60px, 8vw) 0; }
+  .page .title { font-size: 34px; }
+  .giraffe { width: 170px; justify-self: end; }
+}
+@media (prefers-reduced-motion: reduce) { .here, .here::after { animation: none; } .go span, .prints { transition: none; } }

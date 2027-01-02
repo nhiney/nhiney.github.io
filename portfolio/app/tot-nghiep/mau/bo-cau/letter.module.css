@@ -1,0 +1,127 @@
+/* Three pages: the letter, the notebook, the way there. On a phone the next one lies below, on a wide screen to the right. */
+/* The open letter: embossed paper, a velvet sash and pressed flowers in two corners. */
+.scene { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: #4a3322; }
+.scene::backdrop { background: none; }
+.track { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; }
+.track::-webkit-scrollbar { display: none; }
+/* --strip is kept free under the letter for the buttons and the arrow. */
+.sheet { --free: 56px; --strip: calc(var(--free) + env(safe-area-inset-bottom)); position: relative; flex: 0 0 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
+.rough { background: #efe9e1 url("/images/tot-nghiep/bo-cau/giay-nham.webp") 0 0 / 420px; color: #4a3322; }
+.white { position: absolute; inset: 0; background: #fff; }
+
+.envelope { position: absolute; left: 0; top: 0; width: 400px; max-width: none; height: auto; aspect-ratio: 1034 / 768; perspective: 1100px; filter: drop-shadow(0 10px 14px rgb(74 51 34 / 0.16)); pointer-events: none; }
+.flap { position: absolute; inset: 4px 0 -4px; transform-origin: 50% 0; transform-style: preserve-3d; }
+.flap img { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; }
+.flap img + img { transform: rotateX(180deg) scaleY(-1); transform-origin: 50% 0; }
+
+/* The letter stands a little left and low, which leaves the open envelope its flap above and its side to the right.
+   The paper stretches a little on tall phones, so the letter fills the screen on all of them. */
+.place { --lid: clamp(16px, 100dvh - var(--strip) - 90vw * 1.84, 124px); --w: min(max(90vw, 308px), (100dvh - var(--strip) - var(--lid)) / 1.58, 560px); position: absolute; z-index: 2; left: 5px; top: var(--lid); width: var(--w); height: min(100dvh - var(--strip) - var(--lid), var(--w) * 2.02); }
+/* Where the envelope lies once the letter is out of it. */
+.beside { position: absolute; left: 17%; top: min(var(--w) * 0.52 + 8px - var(--lid), 15%); width: 92%; aspect-ratio: 1034 / 768; visibility: hidden; }
+@media (min-width: 700px) {
+  .place { --lid: 26px; left: 50%; translate: -72% 0; }
+  .beside { left: 58%; top: 31%; width: 98%; }
+}
+.card { position: absolute; inset: 0; container-type: size; }
+.paper { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1px 1px rgb(74 51 34 / 0.14)) drop-shadow(0 12px 20px rgb(74 51 34 / 0.13)); }
+
+/* The flowers and the sash lie on the paper and are trimmed with it. */
+.trim { position: absolute; inset: 0.4cqw; overflow: hidden; pointer-events: none; }
+.top, .bottom, .sash { position: absolute; height: auto; }
+.top { left: 0; top: 0; width: min(44cqw, 25cqh); filter: drop-shadow(0 3px 4px rgb(74 51 34 / 0.26)); }
+.bottom { right: 0; bottom: 0; width: min(45cqw, 28cqh); filter: drop-shadow(0 3px 4px rgb(74 51 34 / 0.26)); }
+.sash { right: 0; top: 0; width: min(28cqw, 17cqh); aspect-ratio: 510 / 1374; container-type: inline-size; filter: drop-shadow(-2px 4px 4px rgb(40 10 16 / 0.34)); }
+.sash img { display: block; width: 100%; height: 100%; }
+.sash span { position: absolute; left: 50%; top: 43.5%; color: #ffeccb; font-size: 22.5cqw; line-height: 1; white-space: nowrap; translate: -50% -50%; rotate: 73.7deg; text-shadow: 0 1px 1px rgb(40 4 12 / 0.7); }
+
+/* Sizes follow the width of the paper, and its height where a short screen leaves less of it. */
+.words { position: absolute; inset: 8cqh 11cqw 18cqh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: #6b4529; text-align: center; }
+.scene .words :is(p, h2) { margin: 0; color: inherit; line-height: 1.3; letter-spacing: 0; }
+.head, .when, .said { display: flex; flex-direction: column; align-items: center; }
+.cap { width: auto; height: min(26cqw, 14cqh); margin: 0 0 -1.6cqh -3cqw; }
+.scene .words .title { color: #15100d; margin-left: -2cqw; font-size: min(16cqw, 9cqh); line-height: 0.92; }
+.scene .words .from { color: #a57a55; font-size: min(5cqw, 2.8cqh); line-height: 1; }
+.scene .words .name { font-size: min(15.5cqw, 8.7cqh); line-height: 1; }
+/* A long guest name is set smaller, down to a readable size, and only then takes a line of its own. */
+.scene .words .dear { max-width: 74cqw; font-size: max(17px, min(6.9cqw, 3.9cqh, 164cqw / (var(--letters) + 10))); line-height: 1.2; }
+.dear span { display: inline-block; }
+.scene .words .day { min-width: 46cqw; padding: 0.5cqh 3cqw; border-block: 1.5px solid #b08a5e; color: #94694a; font-size: min(6.2cqw, 3.5cqh); letter-spacing: 0.02em; }
+.scene .words .hours { margin-top: 0.5cqh; color: #94694a; font-size: min(5.8cqw, 3.3cqh); line-height: 1.15; }
+.scene .words .note { font-size: max(14px, min(3.7cqw, 2.1cqh)); font-weight: 600; line-height: 1.2; }
+.said { max-width: 74cqw; }
+.scene .words .said p { font-family: inherit; font-size: max(15px, min(4.1cqw, 2.3cqh)); font-weight: 600; text-wrap: balance; }
+.scene .words .said .where { max-width: 13em; margin-bottom: 0.3cqh; font-size: max(17px, min(4.9cqw, 2.7cqh)); }
+
+.scene .thanks { position: absolute; left: 9cqw; bottom: 9cqh; margin: 0; color: #6b4529; font-size: min(10cqw, 5.8cqh); line-height: 1; letter-spacing: 0; }
+
+/* The second design lies on wine red. */
+.wine { color: #f3e3dc; }
+.wine .white { background: #49100f; }
+.wine .envelope { filter: drop-shadow(0 10px 14px rgb(20 2 4 / 0.4)); }
+.cream { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.pick { position: absolute; z-index: 6; left: 8px; top: max(8px, env(safe-area-inset-top)); display: flex; }
+/* A 36px disc inside a 44px target. */
+.pick button { width: 44px; height: 44px; padding: 0; border: 4px solid transparent; border-radius: 50%; background: #fff padding-box; box-shadow: inset 0 0 0 1.5px #7a1526; color: #7a1526; font: inherit; font-size: 17px; font-weight: 600; line-height: 1; text-align: center; cursor: pointer; }
+.pick button[aria-pressed="true"] { background-color: #7a1526; box-shadow: inset 0 0 0 1.5px #f3e3dc; color: #fff; }
+
+.foot { position: absolute; z-index: 6; left: 50%; translate: -50% 0; bottom: max(1px, env(safe-area-inset-bottom)); display: flex; gap: 0; }
+.foot :is(button, a) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+/* The giraffe has the right corner. */
+.last .foot { left: 2vw; translate: none; }
+.foot :is(button, a):hover { text-decoration: underline; text-underline-offset: 4px; }
+.scene :is(button, a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* What says there is more: a slim ribbon arrow that stays put and only nods the way it points.
+   Down on a phone; across on a wide screen, where the notebook has one back. */
+.next { position: absolute; z-index: 6; right: 6px; bottom: max(2px, env(safe-area-inset-bottom)); width: 30px; height: calc(var(--free) - 8px); padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.next i { display: block; width: 100%; height: 100%; background: url("/images/tot-nghiep/bo-cau/mui-ten-do-xuong.webp") center / contain no-repeat; filter: drop-shadow(0 3px 3px rgb(60 10 18 / 0.28)); animation: down 2.4s ease-in-out infinite; }
+/* The second card leaves its lower left corner free. */
+.wine .sheet:not(.rough) .next { right: auto; left: 15%; bottom: calc(46px + env(safe-area-inset-bottom)); width: 40px; height: 76px; }
+.wine .sheet:not(.rough) .next i { background-image: url("/images/tot-nghiep/bo-cau/mui-ten-hong-xuong.webp"); }
+.scene .back { display: none; }
+@keyframes down { 0%, 55%, 100% { translate: 0; } 75% { translate: 0 5px; } }
+@keyframes along { 0%, 55%, 100% { translate: 0; } 75% { translate: 6px 0; } }
+@media (min-width: 700px) and (min-height: 521px) {
+  .track { flex-direction: row; overflow: auto hidden; scroll-snap-type: x mandatory; }
+  .next, .wine .sheet:not(.rough) .next { left: auto; right: clamp(8px, 4vw, 80px); top: 50%; bottom: auto; width: 124px; height: auto; aspect-ratio: 12 / 5; margin: 0; translate: 0 -50%; }
+  .next i { background-image: url("/images/tot-nghiep/bo-cau/mui-ten-do-ngang.webp"); animation-name: along; }
+  .wine .sheet:not(.rough) .next i { background-image: url("/images/tot-nghiep/bo-cau/mui-ten-hong-ngang.webp"); }
+  .scene .back { display: block; right: auto; left: clamp(8px, 4vw, 80px); scale: -1 1; }
+  .foot .up { display: none; }
+  .last .foot { left: 50%; translate: -50% 0; }
+}
+/* A tablet or a squarish window has no free side: the arrows go to the bottom corners. */
+@media (min-width: 700px) and (max-aspect-ratio: 3 / 2) and (min-height: 521px) { .next, .wine .sheet:not(.rough) .next { top: auto; bottom: 2px; translate: none; } }
+/* Phones: the buttons make room for the arrow beside them. */
+@media (max-width: 699px) and (min-height: 521px) {
+  .foot :is(button, a) { padding: 0 6px; }
+}
+@media (max-width: 699px) and (min-height: 740px) { .sheet { --free: 74px; } }
+@media (max-width: 379px) and (min-height: 521px) {
+  .sheet:not(.rough) .foot { left: 2px; translate: none; }
+  .foot :is(button, a) { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .next i { animation: none; } }
+
+/* Small phones: less margin, so every line keeps its size. */
+@media (max-width: 380px) and (max-height: 700px) {
+  .words { inset: 7cqh 9cqw 15cqh; }
+  .bottom { width: 21cqh; }
+  .said { max-width: 78cqw; }
+  .scene .thanks { bottom: 7cqh; }
+}
+
+@media (max-width: 380px) and (max-height: 600px) { .cap { height: 11cqh; } }
+
+/* A phone on its side: the letter keeps its size and scrolls. */
+@media (max-height: 520px) {
+  .track { scroll-snap-type: none; }
+  .sheet { flex: none; }
+  .place { --w: min(100vw - 214px, 400px); position: relative; top: 0; height: calc(var(--w) * 1.75); margin: 12px 0; }
+  .foot { position: sticky; bottom: 0; left: 0; width: fit-content; height: 0; justify-content: flex-end; margin: 0 0 0 max(12px, env(safe-area-inset-left)); translate: none; flex-direction: column; align-items: flex-start; }
+  .next, .wine .sheet:not(.rough) .next { width: 40px; height: 76px; left: auto; right: max(20px, env(safe-area-inset-right)); bottom: 12px; }
+}
+@media (max-height: 520px) and (max-width: 699px) { .place { left: 140px; } }
+@media (max-height: 520px) and (min-width: 700px) { .place { translate: -69% 0; } }
